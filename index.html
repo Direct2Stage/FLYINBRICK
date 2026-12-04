@@ -136,7 +136,7 @@
       z-index: 10;
     }
 
-    /* Overlays (Start, Pauze, Game Over, Offline Uitleg) */
+    /* Overlays (Start, Pauze, Game Over) */
     .overlay {
       position: absolute;
       inset: 0;
@@ -235,8 +235,7 @@
     }
 
     .btn-primary {
-      flex: 2;
-      min-width: 160px;
+      width: 100%;
       cursor: pointer;
       background: #43a047;
       color: #fff;
@@ -249,21 +248,7 @@
       box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #111;
     }
 
-    .btn-download {
-      flex: 1;
-      min-width: 120px;
-      cursor: pointer;
-      background: #ffd500;
-      color: #111;
-      font-weight: 900;
-      font-size: 15px;
-      padding: 12px 12px;
-      border: 4px solid #111;
-      border-radius: 8px;
-      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.6), 0 5px 0 #111;
-    }
-
-    .btn-primary:active, .btn-download:active, .toggle-btn:active {
+    .btn-primary:active, .toggle-btn:active {
       transform: translateY(3px);
       box-shadow: 0 2px 0 #111;
     }
@@ -349,7 +334,6 @@
 
         <div class="action-row">
           <button class="btn-primary" id="start-btn" type="button">START VLUCHT</button>
-          <button class="btn-download" id="download-btn-start" type="button">DOWNLOAD</button>
         </div>
       </div>
     </div>
@@ -386,23 +370,6 @@
 
         <div class="action-row">
           <button class="btn-primary" id="restart-btn" type="button">OPNIEUW SPELEN</button>
-          <button class="btn-download" id="download-btn-over" type="button">DOWNLOAD</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- OFFLINE UITLEG POPUP -->
-    <div class="overlay hidden" id="download-overlay">
-      <div class="card">
-        <div class="title-logo" style="background:#43a047;">GEDOWNLOAD!</div><br />
-        <div class="credit-badge">Flyin-Brick-Manoah-B.html</div>
-        <p class="short-desc" style="text-align:left; font-size:13px;">
-          <strong>Offline spelen op mobiel &amp; tablet:</strong><br /><br />
-          • <strong>iPad / iPhone:</strong> Open de app <em>Bestanden</em> &rarr; <em>Downloads</em> &rarr; tik op <strong>Flyin-Brick-Manoah-B.html</strong>.<br />
-          • <strong>Android:</strong> Open <em>Bestanden / Mijn bestanden</em> &rarr; <em>Downloads</em> &rarr; open met Chrome.
-        </p>
-        <div class="action-row">
-          <button class="btn-primary" id="close-download-btn" type="button">SLUITEN</button>
         </div>
       </div>
     </div>
@@ -767,8 +734,6 @@
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
 
-      // Grotere logische hoogte (680 i.p.v. 560) geeft een veel ruimer zichtveld
-      // zodat je vogels en rotsen ruim van tevoren ziet aankomen!
       const H = 680;
       let W = 1140;
       const GROUND_H = 56;
@@ -785,7 +750,6 @@
       };
 
       function updatePlayerHorizontalAnchor() {
-        // Speler staat ver genoeg naar links voor maximaal zicht vooruit
         player.x = Math.max(46, Math.min(125, Math.round(W * 0.16)));
       }
 
@@ -878,9 +842,7 @@
         if (offsetX > W + 50 || offsetX + SKYLINE_WIDTH < -50) return;
         const base = PLAY_H;
 
-        // ---------------------------------------------------------
         // 1. WESTPOINT
-        // ---------------------------------------------------------
         const wpX = offsetX + 35;
         drawBrickRect(wpX, base - 310, 58, 310, "#455a64", 3);
         drawBrickRect(wpX + 8, base - 334, 42, 24, "#37474f", 2);
@@ -894,23 +856,17 @@
         }
         drawLandmarkLabel("WESTPOINT", wpX + 29, base - 22);
 
-        // ---------------------------------------------------------
-        // 2. DE STADSHEER (onderste helft rood baksteen, bovenste helft wit)
-        // ---------------------------------------------------------
+        // 2. DE STADSHEER
         const shX = offsetX + 140;
-        // Onderste deel: rood-bruine baksteen sokkel & torenbasis
         drawBrickRect(shX, base - 135, 62, 135, "#a5382b", 0);
-        // Subtiele baksteen-voeglijnen & ramen in het rode deel
         for (let r = 0; r < 5; r++) {
           for (let c = 0; c < 3; c++) {
             ctx.fillStyle = "#263238";
             ctx.fillRect(shX + 9 + c * 17, base - 122 + r * 23, 10, 13);
           }
         }
-        // Bovenste deel: slanke witte torenhelft met typerende vooruitspringende dakrand
         drawBrickRect(shX + 4, base - 270, 54, 135, "#f5f7fa", 0);
         drawBrickRect(shX, base - 282, 64, 12, "#eceff1", 3);
-        // Strakke verticale raampartijen in het witte bovendeel
         for (let r = 0; r < 6; r++) {
           for (let c = 0; c < 3; c++) {
             ctx.fillStyle = (r + c) % 4 === 0 ? "#ffd500" : "#37474f";
@@ -919,9 +875,7 @@
         }
         drawLandmarkLabel("STADSHEER", shX + 31, base - 22);
 
-        // ---------------------------------------------------------
         // 3. TILBURG CENTRAAL STATION (Kroepoekdak)
-        // ---------------------------------------------------------
         const stX = offsetX + 255;
         drawBrickRect(stX + 12, base - 72, 186, 72, "#cfd8dc", 0);
         for (let p = 0; p < 6; p++) {
@@ -936,9 +890,7 @@
         ctx.font = "900 10px sans-serif";
         ctx.fillText("TILBURG CENTRAAL", stX + 54, base - 100);
 
-        // ---------------------------------------------------------
         // 4. POPPODIUM 013
-        // ---------------------------------------------------------
         const popX = offsetX + 510;
         drawBrickRect(popX, base - 126, 148, 126, "#1c1c1c", 6);
         drawBrickRect(popX, base - 138, 148, 12, "#90a4ae", 6);
@@ -960,9 +912,7 @@
         ctx.font = "900 20px sans-serif";
         ctx.fillText("013", popX + 56, base - 73);
 
-        // ---------------------------------------------------------
         // 5. HET DRAAIEND HUIS
-        // ---------------------------------------------------------
         const dhX = offsetX + 705;
         drawBrickRect(dhX + 24, base - 48, 36, 48, "#78909c", 0);
         const spinPhase = Math.sin(frameCount * 0.025);
@@ -979,9 +929,7 @@
         ctx.strokeRect(dhX + 34 + winOffset, base - 86, 12, 14);
         drawLandmarkLabel("DRAAIEND HUIS", dhX + 42, base - 22);
 
-        // ---------------------------------------------------------
         // 6. HET WITTE PALEIS
-        // ---------------------------------------------------------
         const wpPalX = offsetX + 825;
         drawBrickRect(wpPalX, base - 122, 175, 122, "#ffffff", 0);
         drawBrickRect(wpPalX + 58, base - 150, 58, 150, "#f5f5f5", 3);
@@ -1005,9 +953,7 @@
         }
         drawLandmarkLabel("HET WITTE PALEIS", wpPalX + 87, base - 22);
 
-        // ---------------------------------------------------------
         // 7. DE KEMPENTOREN
-        // ---------------------------------------------------------
         const ktX = offsetX + 1065;
         drawBrickRect(ktX, base - 250, 12, 250, "#37474f", 1);
         drawBrickRect(ktX + 58, base - 250, 12, 250, "#37474f", 1);
@@ -1486,7 +1432,7 @@
       }
 
       /* =========================================================
-         5. BESTURING, KNOPPEN & OFFLINE DOWNLOAD
+         5. BESTURING & KNOPPEN
          ========================================================= */
       function setHolding(state) {
         if (state && !isHoldingFly && gameState === "PLAYING") {
@@ -1553,30 +1499,6 @@
         if (sfxEnabled) playSfx("coin");
       }
 
-      function downloadOfflineHtml(e) {
-        if (e) e.stopPropagation();
-        const cloneDoc = document.documentElement.cloneNode(true);
-        const startOv = cloneDoc.querySelector("#start-overlay");
-        const overOv = cloneDoc.querySelector("#gameover-overlay");
-        const dlOv = cloneDoc.querySelector("#download-overlay");
-        if (startOv) startOv.classList.remove("hidden");
-        if (overOv) overOv.classList.add("hidden");
-        if (dlOv) dlOv.classList.add("hidden");
-
-        const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
-        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "Flyin-Brick-Manoah-B.html";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-        document.getElementById("download-overlay").classList.remove("hidden");
-      }
-
       document.getElementById("start-btn").addEventListener("click", startGame);
       document.getElementById("restart-btn").addEventListener("click", startGame);
       document.getElementById("resume-btn").addEventListener("click", togglePause);
@@ -1589,12 +1511,6 @@
       document.getElementById("start-music-btn").addEventListener("click", toggleMusic);
       document.getElementById("hud-sfx-btn").addEventListener("click", toggleSfx);
       document.getElementById("start-sfx-btn").addEventListener("click", toggleSfx);
-
-      document.getElementById("download-btn-start").addEventListener("click", downloadOfflineHtml);
-      document.getElementById("download-btn-over").addEventListener("click", downloadOfflineHtml);
-      document.getElementById("close-download-btn").addEventListener("click", () => {
-        document.getElementById("download-overlay").classList.add("hidden");
-      });
 
       window.addEventListener("keydown", (e) => {
         if (["Space", "ArrowUp", "KeyW"].includes(e.code)) {
