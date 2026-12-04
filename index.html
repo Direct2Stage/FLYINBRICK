@@ -204,7 +204,7 @@
       display: flex;
       gap: 8px;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -225,6 +225,28 @@
     .toggle-btn.off {
       background: #757575;
       color: #eee;
+    }
+
+    .midi-row {
+      margin-bottom: 14px;
+    }
+
+    .midi-btn {
+      width: 100%;
+      cursor: pointer;
+      background: #ff8f00;
+      color: #111;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 9px 10px;
+      border: 3px solid #111;
+      border-radius: 8px;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 4px 0 #111;
+    }
+
+    .midi-btn.loaded {
+      background: #00c853;
+      color: #111;
     }
 
     .action-row {
@@ -248,7 +270,7 @@
       box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #111;
     }
 
-    .btn-primary:active, .toggle-btn:active {
+    .btn-primary:active, .toggle-btn:active, .midi-btn:active {
       transform: translateY(3px);
       box-shadow: 0 2px 0 #111;
     }
@@ -302,6 +324,9 @@
   <div id="game-shell">
     <canvas id="gameCanvas"></canvas>
 
+    <!-- Verborgen file input voor lokaal ELO.mid laden -->
+    <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" class="hidden" />
+
     <!-- HUD tijdens spelen -->
     <div id="hud">
       <div class="hud-group">
@@ -310,6 +335,7 @@
         <div class="brick-pill red" id="hud-level">LVL 1</div>
       </div>
       <div class="hud-group right">
+        <button class="hud-btn" id="hud-midi-btn" type="button" style="background:#ff8f00;color:#111;">📂 ELO.MID</button>
         <button class="hud-btn" id="hud-music-btn" type="button">🎵 MUZIEK: AAN</button>
         <button class="hud-btn" id="hud-sfx-btn" type="button">🔊 SFX: AAN</button>
         <button class="hud-btn" id="hud-pause-btn" type="button">⏸ PAUZE</button>
@@ -330,6 +356,10 @@
         <div class="toggle-row">
           <button class="toggle-btn" id="start-music-btn" type="button">🎵 MUZIEK: AAN</button>
           <button class="toggle-btn" id="start-sfx-btn" type="button">🔊 SFX: AAN</button>
+        </div>
+
+        <div class="midi-row">
+          <button class="midi-btn" id="start-midi-btn" type="button">📂 KIES ELO.MID BESTAND (VOOR LOKAAL SPELEN)</button>
         </div>
 
         <div class="action-row">
@@ -408,6 +438,8 @@
       let audioCtx = null;
       let customMidiEvents = null;
       let customMidiDuration = 0;
+      let customMidiFirstNoteTime = 0;
+      let loadedMidiFileName = "";
 
       function initAudio() {
         if (!audioCtx) {
@@ -533,7 +565,7 @@
             const key = ev.ch + "_" + ev.note;
             const started = activeNotes.get(key);
             if (started) {
-              const dur = Math.max(0.05, Math.min(2.5, currentSec - started.time));
+              const dur = Math.max(0.06, Math.min(2.5, currentSec - started.time));
               finishedNotes.push({
                 time: started.time,
                 duration: dur,
@@ -555,13 +587,53 @@
         }
 
         finishedNotes.sort((a, b) => a.time - b.time);
+
+        // Bepaal eerste melodische noot zodat lange stilte aan het begin wordt overgeslagen
+        const melodicNotes = finishedNotes.filter(n => n.ch !== 9);
+        const firstNoteTime = melodicNotes.length ? melodicNotes[0].time : 0;
         const totalDur = finishedNotes.length
-          ? Math.max(...finishedNotes.map(n => n.time + n.duration)) + 0.5
+          ? Math.max(...finishedNotes.map(n => n.time + n.duration)) + 0.3
           : 0;
 
-        return { notes: finishedNotes, duration: totalDur };
+        return { notes: finishedNotes, duration: totalDur, firstNoteTime };
       }
 
+      function applyLoadedMidiBuffer(buf, fileName) {
+        try {
+          const parsed = parseStandardMidi(buf);
+          if (parsed && parsed.notes && parsed.notes.length > 0) {
+            customMidiEvents = parsed.notes;
+            customMidiDuration = parsed.duration;
+            customMidiFirstNoteTime = parsed.firstNoteTime;
+            loadedMidiFileName = fileName || "ELO.mid";
+
+            // Zet cursor direct op eerste noot zodat hij meteen start zonder stilte
+            midiCursorSec = customMidiFirstNoteTime;
+            midiIndex = customMidiEvents.findIndex(n => n.time >= customMidiFirstNoteTime);
+            if (midiIndex < 0) midiIndex = 0;
+
+            updateMidiButtonsUI();
+            if (musicEnabled && gameState === "PLAYING") {
+              startMusicLoop();
+            }
+            return true;
+          }
+        } catch (err) {}
+        return false;
+      }
+
+      function updateMidiButtonsUI() {
+        const startMidiBtn = document.getElementById("start-midi-btn");
+        const hudMidiBtn = document.getElementById("hud-midi-btn");
+        if (customMidiEvents) {
+          startMidiBtn.textContent = "✅ " + loadedMidiFileName.toUpperCase() + " GELADEN!";
+          startMidiBtn.classList.add("loaded");
+          hudMidiBtn.textContent = "✅ ELO.MID";
+          hudMidiBtn.style.background = "#00c853";
+        }
+      }
+
+      // 1) Probeer automatisch ELO.mid te laden (werkt op webserver / Live Server)
       try {
         fetch("./ELO.mid")
           .then(res => {
@@ -569,14 +641,37 @@
             return res.arrayBuffer();
           })
           .then(buf => {
-            const parsed = parseStandardMidi(buf);
-            if (parsed && parsed.notes && parsed.notes.length > 0) {
-              customMidiEvents = parsed.notes;
-              customMidiDuration = parsed.duration;
-            }
+            applyLoadedMidiBuffer(buf, "ELO.mid");
           })
           .catch(() => {});
       } catch (e) {}
+
+      // 2) Handmatige bestandskiezer (werkt ook bij file:// op pc, tablet & telefoon)
+      const midiFileInput = document.getElementById("midi-file-input");
+      midiFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          if (ev.target && ev.target.result) {
+            const ok = applyLoadedMidiBuffer(ev.target.result, file.name);
+            if (ok) {
+              initAudio();
+              playSfx("coin");
+            }
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      function openMidiPicker(e) {
+        if (e) e.stopPropagation();
+        midiFileInput.value = "";
+        midiFileInput.click();
+      }
+
+      document.getElementById("start-midi-btn").addEventListener("click", openMidiPicker);
+      document.getElementById("hud-midi-btn").addEventListener("click", openMidiPicker);
 
       const BUILTIN_STEP_SEC = 60 / 176 / 2;
       const BUILTIN_MELODY = [
@@ -611,12 +706,12 @@
 
         gain.gain.setValueAtTime(0.0001, start);
         gain.gain.linearRampToValueAtTime(gainVal, start + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.04, duration));
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.05, duration));
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(start);
-        osc.stop(start + Math.max(0.05, duration + 0.02));
+        osc.stop(start + Math.max(0.06, duration + 0.02));
       }
 
       function stopMusicLoop() {
@@ -633,7 +728,7 @@
         if (!audioCtx) return;
 
         if (customMidiEvents && customMidiEvents.length > 0) {
-          const tickMs = 40;
+          const tickMs = 35;
           musicTimer = setInterval(() => {
             if (!musicEnabled || gameState !== "PLAYING") return;
             const windowStart = midiCursorSec;
@@ -643,16 +738,23 @@
               const ev = customMidiEvents[midiIndex];
               if (ev.time >= windowStart - 0.02 && ev.ch !== 9) {
                 const wave = ev.midi < 55 ? "triangle" : "square";
-                const vol = ev.midi < 55 ? 0.08 : 0.055;
-                play8BitNote(midiToFreq(ev.midi), Math.min(ev.duration, 0.6), wave, vol, Math.max(0, ev.time - windowStart));
+                const vol = ev.midi < 55 ? 0.095 : 0.07;
+                play8BitNote(
+                  midiToFreq(ev.midi),
+                  Math.min(ev.duration, 0.75),
+                  wave,
+                  vol,
+                  Math.max(0, ev.time - windowStart)
+                );
               }
               midiIndex++;
             }
 
             midiCursorSec = windowEnd;
             if (midiCursorSec >= customMidiDuration) {
-              midiCursorSec = 0;
-              midiIndex = 0;
+              midiCursorSec = customMidiFirstNoteTime;
+              midiIndex = customMidiEvents.findIndex(n => n.time >= customMidiFirstNoteTime);
+              if (midiIndex < 0) midiIndex = 0;
             }
           }, tickMs);
           return;
@@ -784,7 +886,7 @@
       let distancePoints = 0;
       let currentLevel = 1;
       let levelUpBannerTimer = 0;
-      let floatingPopups = []; // [{ x, y, text, color, life }]
+      let floatingPopups = [];
       let isHoldingFly = false;
       let frameCount = 0;
       let lastTime = 0;
@@ -792,7 +894,7 @@
       let rocks = [];
       let birds = [];
       let studs = [];
-      let cameos = []; // Groot, Luffy, Calcifer per level 1x
+      let cameos = [];
       let levelCameoQueue = [];
       let levelCameoTimer = 0;
       let extraCoinTimer = 0;
@@ -1138,7 +1240,6 @@
         ctx.save();
         ctx.translate(c.x + c.w / 2, c.y + c.h / 2 + bobY);
 
-        // Glimmende aura-ring zodat je ziet dat dit een bonus-poppetje is
         ctx.strokeStyle = "rgba(255, 213, 0, 0.85)";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -1149,14 +1250,12 @@
         ctx.strokeStyle = "#111";
 
         if (c.type === "GROOT") {
-          // Benen (houtbruin)
           ctx.fillStyle = "#6d4c41";
           ctx.fillRect(-8, 10, 7, 11);
           ctx.strokeRect(-8, 10, 7, 11);
           ctx.fillRect(1, 10, 7, 11);
           ctx.strokeRect(1, 10, 7, 11);
 
-          // Torso met boomschors-lijnen
           ctx.fillStyle = "#8d6e63";
           ctx.fillRect(-10, -4, 20, 14);
           ctx.strokeRect(-10, -4, 20, 14);
@@ -1167,30 +1266,25 @@
           ctx.lineTo(4, 9);
           ctx.stroke();
 
-          // Tak-armpjes
           ctx.fillStyle = "#6d4c41";
           ctx.fillRect(-15, -3, 5, 11);
           ctx.strokeRect(-15, -3, 5, 11);
           ctx.fillRect(10, -3, 5, 11);
           ctx.strokeRect(10, -3, 5, 11);
 
-          // Hoofd (hoge houten kroon met pieken)
           ctx.fillStyle = "#8d6e63";
           ctx.fillRect(-9, -22, 18, 18);
           ctx.strokeRect(-9, -22, 18, 18);
-          // Schors-pieken bovenop
           ctx.fillRect(-9, -26, 4, 4);
           ctx.fillRect(-2, -27, 4, 5);
           ctx.fillRect(5, -26, 4, 4);
 
-          // Groene blaadjes op zijn hoofd!
           ctx.fillStyle = "#43a047";
           ctx.beginPath();
           ctx.ellipse(7, -25, 6, 3.5, -0.4, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // Grote lieve zwarte oogjes & glimlach
           ctx.fillStyle = "#111";
           ctx.beginPath();
           ctx.arc(-4, -14, 2.3, 0, Math.PI * 2);
@@ -1203,7 +1297,6 @@
           drawLandmarkLabel("GROOT +75", 0, 26);
 
         } else if (c.type === "LUFFY") {
-          // Blauwe korte broek & sandalen
           ctx.fillStyle = "#1565c0";
           ctx.fillRect(-8, 10, 7, 8);
           ctx.strokeRect(-8, 10, 7, 8);
@@ -1213,7 +1306,6 @@
           ctx.fillRect(-8, 18, 7, 4);
           ctx.fillRect(1, 18, 7, 4);
 
-          // Rood vestje met gele knoopjes & gele sjerp
           ctx.fillStyle = "#e53935";
           ctx.fillRect(-10, -4, 20, 12);
           ctx.strokeRect(-10, -4, 20, 12);
@@ -1223,30 +1315,25 @@
           ctx.fillRect(-10, 7, 20, 4);
           ctx.strokeRect(-10, 7, 20, 4);
 
-          // Armpjes
           ctx.fillStyle = "#ffcc80";
           ctx.fillRect(-14, -3, 4, 11);
           ctx.strokeRect(-14, -3, 4, 11);
           ctx.fillRect(10, -3, 4, 11);
           ctx.strokeRect(10, -3, 4, 11);
 
-          // Hoofd + grote glimlach
           ctx.fillStyle = "#ffcc80";
           ctx.fillRect(-8, -18, 16, 14);
           ctx.strokeRect(-8, -18, 16, 14);
           ctx.fillStyle = "#111";
           ctx.fillRect(-5, -14, 2.5, 2.5);
           ctx.fillRect(2.5, -14, 2.5, 2.5);
-          // Brede Luffy grijns
           ctx.fillStyle = "#fff";
           ctx.fillRect(-5, -9, 10, 3.5);
           ctx.strokeRect(-5, -9, 10, 3.5);
 
-          // Zwart haar onder de hoed
           ctx.fillStyle = "#111";
           ctx.fillRect(-9, -19, 18, 4);
 
-          // Gele Strohoed met rood lint!
           ctx.fillStyle = "#fdd835";
           ctx.fillRect(-15, -21, 30, 4);
           ctx.strokeRect(-15, -21, 30, 4);
@@ -1258,11 +1345,9 @@
           drawLandmarkLabel("LUFFY +75", 0, 26);
 
         } else if (c.type === "CALCIFER") {
-          // Houtblokjes onder Calcifer
           drawBrickRect(-14, 12, 28, 7, "#6d4c41", 0);
           drawBrickRect(-10, 7, 20, 6, "#4e342e", 0);
 
-          // Flikkerende vlamvorm (oranje buitenkant + gele kern)
           const flicker = Math.sin(frameCount * 0.4) * 3;
           ctx.fillStyle = "#ff5722";
           ctx.beginPath();
@@ -1283,7 +1368,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // Grote witte Calcifer oogjes
           ctx.fillStyle = "#fff";
           ctx.beginPath();
           ctx.arc(-4.5, -2, 4.2, 0, Math.PI * 2);
@@ -1297,7 +1381,6 @@
           ctx.arc(4.5, -2, 1.8, 0, Math.PI * 2);
           ctx.fill();
 
-          // Vrolijk mondje
           ctx.beginPath();
           ctx.arc(0, 3, 3.5, 0, Math.PI);
           ctx.stroke();
@@ -1312,7 +1395,6 @@
          4. SPEL LOGICA, SPAWNING (SETJES VAN 3 & CAMEO'S PER LEVEL)
          ========================================================= */
       function prepareLevelCameos() {
-        // Elk level 1x Groot, 1x Luffy en 1x Calcifer in willekeurige volgorde
         const list = ["GROOT", "LUFFY", "CALCIFER"];
         for (let i = list.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -1395,7 +1477,6 @@
             });
           }
 
-          // Vaker munten: regelmatig een setje van 3 op een veilige hoogte!
           const safeY = baseY > PLAY_H / 2 ? baseY - 105 : baseY + 105;
           const coinCount = Math.random() < 0.55 ? 3 : 1;
           spawnStudCluster(W + 85, safeY, coinCount);
@@ -1410,7 +1491,6 @@
             fromTop
           });
 
-          // Setje van 3 munten of enkele munt boven/onder de rots
           const safeY = fromTop ? rh + 68 : PLAY_H - rh - 68;
           const coinCount = Math.random() < 0.55 ? 3 : 1;
           spawnStudCluster(W + 55, safeY, coinCount);
@@ -1506,7 +1586,6 @@
         if (levelUpBannerTimer > 0) levelUpBannerTimer -= dt;
         updateHud();
 
-        // Spawn van rotsen/vogels
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnObstacles();
@@ -1514,7 +1593,6 @@
           spawnTimer = minGap + Math.random() * 0.55;
         }
 
-        // Extra tussentijdse setjes van 3 gouden munten
         extraCoinTimer -= dt;
         if (extraCoinTimer <= 0) {
           const cy = 75 + Math.random() * (PLAY_H - 160);
@@ -1522,7 +1600,6 @@
           extraCoinTimer = 3.2 + Math.random() * 1.8;
         }
 
-        // Spawn per level 1x Groot, 1x Luffy en 1x Calcifer
         if (levelCameoQueue.length > 0) {
           levelCameoTimer -= dt;
           if (levelCameoTimer <= 0) {
@@ -1586,7 +1663,6 @@
           if (s.x < -30) studs.splice(i, 1);
         }
 
-        // Speciale Brick-Cameo's (Groot, Luffy, Calcifer) oppakken
         for (let i = cameos.length - 1; i >= 0; i--) {
           const c = cameos[i];
           c.x -= baseSpeed * 0.92 * dt;
