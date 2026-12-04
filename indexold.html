@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Flyin' Brick - Gemaakt door Manoah B.</title>
+    <style>
+        :root {
+            --red: #e3000b;
+            --yellow: #ffd500;
+            --blue: #006cb7;
+            --green: #00852b;
+            --orange: #f97316;
+            --dark: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #2b7de9;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .top-bar {
+            position: fixed;
+            top: max(10px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
+            max-width: 1120px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .hud-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+        .brick-badge {
+            background: var(--yellow);
+            color: var(--dark);
+            border: 3px solid var(--dark);
+            border-bottom-width: 6px;
+            border-radius: 12px;
+            padding: 4px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.6);
+        }
+        .brick-badge.blue { background: var(--blue); color: #fff; }
+        .brick-badge.orange { background: var(--orange); color: #fff; }
+        .badge-label { font-size: 0.65rem; text-transform: uppercase; font-weight: 800; opacity: 0.9; }
+        .badge-value { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
+        .brick-btn {
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: #fff;
+            background: var(--red);
+            border: 3px solid var(--dark);
+            border-bottom-width: 6px;
+            border-radius: 13px;
+            padding: 8px 14px;
+            min-height: 42px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+        .brick-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+        .brick-btn.green { background: var(--green); }
+        .brick-btn.yellow { background: var(--yellow); color: var(--dark); }
+        .brick-btn.blue { background: var(--blue); }
+        .brick-btn.gray { background: #64748b; }
+        .brick-btn.large { font-size: 1.15rem; padding: 12px 22px; min-height: 50px; border-radius: 16px; }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: 14px;
+            overflow-y: auto;
+        }
+        .overlay.hidden { display: none !important; }
+        .brick-card {
+            background: #fff;
+            border: 4px solid var(--dark);
+            border-bottom-width: 10px;
+            border-radius: 22px;
+            padding: 22px 20px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.35);
+        }
+        .studs-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .stud {
+            width: 22px;
+            height: 11px;
+            border-radius: 6px 6px 2px 2px;
+            border: 2.5px solid var(--dark);
+        }
+        .game-title {
+            font-size: clamp(1.9rem, 6vw, 2.8rem);
+            font-weight: 900;
+            color: var(--red);
+            -webkit-text-stroke: 1.5px var(--dark);
+            text-shadow: 0 3px 0 var(--dark), 0 6px 0 var(--yellow), 0 8px 0 var(--dark);
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+        .creator-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--blue);
+            color: #fff;
+            border: 2.5px solid var(--dark);
+            border-bottom-width: 5px;
+            border-radius: 12px;
+            padding: 4px 14px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .creator-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--yellow);
+            border: 2px solid var(--dark);
+            border-radius: 50%;
+        }
+        .intro-text {
+            background: #f1f5f9;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            color: var(--dark);
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .btn-row:last-child { margin-bottom: 0; }
+        .stats-box {
+            display: flex;
+            justify-content: space-around;
+            background: #f8fafc;
+            border: 2.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 12px 0 14px;
+        }
+        .stat-col { display: flex; flex-direction: column; align-items: center; }
+        .stat-col span:first-child { font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; }
+        .stat-col span:last-child { font-size: 1.75rem; font-weight: 900; color: #0f172a; }
+        .record-pill {
+            display: inline-block;
+            background: var(--yellow);
+            color: var(--dark);
+            border: 2.5px solid var(--dark);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+        .footer-credit {
+            position: fixed;
+            bottom: max(8px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.88);
+            color: #fff;
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 20;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .footer-credit span { color: var(--yellow); font-weight: 900; }
+        @media (max-width: 640px) {
+            .brick-badge { padding: 3px 8px; border-bottom-width: 4px; }
+            .badge-label { font-size: 0.56rem; }
+            .badge-value { font-size: 0.98rem; }
+            .brick-btn { padding: 6px 10px; font-size: 0.78rem; min-height: 36px; border-bottom-width: 4px; }
+            .brick-btn.large { font-size: 1.05rem; padding: 11px 18px; min-height: 46px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="hud-group">
+            <div class="brick-badge">
+                <span class="badge-label">Score</span>
+                <span class="badge-value" id="hud-score">0</span>
+            </div>
+            <div class="brick-badge blue">
+                <span class="badge-label">Record</span>
+                <span class="badge-value" id="hud-highscore">0</span>
+            </div>
+            <div class="brick-badge orange">
+                <span class="badge-label">Level</span>
+                <span class="badge-value" id="hud-level">LVL 1</span>
+            </div>
+        </div>
+        <div class="hud-group">
+            <button id="btn-music-top" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
+            <button id="btn-sfx-top" type="button" class="brick-btn yellow">🔊 SFX: AAN</button>
+            <button id="btn-pause" type="button" class="brick-btn">⏸ PAUZE</button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="footer-credit">🧱 <span>Flyin' Brick</span> • Gemaakt door <span>Manoah B.</span></div>
+
+    <!-- STARTSCHERM -->
+    <div id="start-screen" class="overlay">
+        <div class="brick-card">
+            <div class="studs-row">
+                <div class="stud" style="background: var(--red);"></div>
+                <div class="stud" style="background: var(--yellow);"></div>
+                <div class="stud" style="background: var(--blue);"></div>
+                <div class="stud" style="background: var(--green);"></div>
+            </div>
+            <h1 class="game-title">FLYIN' BRICK</h1>
+            <div class="creator-badge">
+                <span class="creator-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="creator-dot"></span>
+            </div>
+            <p class="intro-text">
+                Houd ingedrukt of druk op Spatie om te vliegen boven Tilburg! Ontwijk rotsen en vogels, en verzamel gouden nopjes (+25 punten).
+            </p>
+            <div class="btn-row">
+                <button id="btn-music-start" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
+                <button id="btn-sfx-start" type="button" class="brick-btn yellow">🔊 SFX: AAN</button>
+            </div>
+            <div class="btn-row">
+                <button id="btn-start" type="button" class="brick-btn green large">▶ START VLUCHT</button>
+                <button id="btn-download-start" type="button" class="brick-btn blue large">DOWNLOAD</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAUZESCHERM -->
+    <div id="pause-screen" class="overlay hidden">
+        <div class="brick-card">
+            <h2 class="game-title" style="color: var(--blue);">GEPAUZEERD</h2>
+            <div class="creator-badge">
+                <span class="creator-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="creator-dot"></span>
+            </div>
+            <p class="intro-text">Even uitrusten boven Tilburg...</p>
+            <div class="btn-row">
+                <button id="btn-resume" type="button" class="brick-btn green large">▶ VERDER SPELEN</button>
+                <button id="btn-restart-pause" type="button" class="brick-btn yellow large">🔄 OPNIEUW</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCHERM -->
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="brick-card">
+            <div id="new-record-badge" class="record-pill hidden">🏆 NIEUW RECORD!</div>
+            <h2 class="game-title">UIT ELKAAR GEVALLEN!</h2>
+            <p id="crash-reason" style="font-weight: 700; color: #475569; margin-bottom: 6px;">Je botste tegen een obstakel!</p>
+            <div class="stats-box">
+                <div class="stat-col">
+                    <span>Score</span>
+                    <span id="final-score">0</span>
+                </div>
+                <div class="stat-col">
+                    <span>Record</span>
+                    <span id="final-highscore" style="color: var(--blue);">0</span>
+                </div>
+                <div class="stat-col">
+                    <span>Level</span>
+                    <span id="final-level" style="color: var(--orange);">LVL 1</span>
+                </div>
+            </div>
+            <div class="creator-badge">
+                <span class="creator-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="creator-dot"></span>
+            </div>
+            <div class="btn-row">
+                <button id="btn-restart" type="button" class="brick-btn green large">🔄 OPNIEUW SPELEN</button>
+                <button id="btn-download-end" type="button" class="brick-btn blue large">DOWNLOAD</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOWNLOAD FEEDBACK POP-UP -->
+    <div id="download-modal" class="overlay hidden" style="z-index: 40;">
+        <div class="brick-card">
+            <h2 class="game-title" style="color: var(--green); font-size: 1.8rem;">OFFLINE DOWNLOAD</h2>
+            <p id="download-msg" class="intro-text">
+                Het bestand <b>Flyin-Brick-Manoah-B.html</b> is gedownload! Open dit bestand vanuit je map <b>Downloads</b> om op telefoon, tablet of pc volledig zonder internet te spelen.
+            </p>
+            <div class="btn-row">
+                <button id="btn-close-download" type="button" class="brick-btn blue large">✔ BEGREPEN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const HIGHSCORE_KEY = 'flyin_brick_manoah_highscore_v1';
+
+            // 1. Blijvende Highscore-opslag
+            const Storage = {
+                fallback: 0,
+                get() {
+                    let best = this.fallback;
+                    try {
+                        const val = parseInt(window.localStorage.getItem(HIGHSCORE_KEY), 10);
+                        if (!Number.isNaN(val) && val > best) best = val;
+                    } catch (e) {}
+                    return best;
+                },
+                set(val) {
+                    const clean = Math.max(0, Math.floor(val));
+                    if (clean > this.fallback) this.fallback = clean;
+                    try {
+                        window.localStorage.setItem(HIGHSCORE_KEY, String(clean));
+                    } catch (e) {}
+                }
+            };
+
+            // 2. Web Audio API Geluidseffecten (SFX)
+            const SFX = {
+                ctx: null,
+                enabled: true,
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(function () {});
+                        }
+                    } catch (e) {
+                        this.ctx = null;
+                    }
+                    return this.ctx;
+                },
+                tone(freq, type, dur, vol, slideTo, delay) {
+                    if (!this.enabled) return;
+                    const ctx = this.init();
+                    if (!ctx) return;
+                    try {
+                        const t0 = ctx.currentTime + (delay || 0);
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type || 'square';
+                        osc.frequency.setValueAtTime(freq, t0);
+                        if (slideTo) {
+                            osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+                        }
+                        gain.gain.setValueAtTime(0.001, t0);
+                        gain.gain.linearRampToValueAtTime(vol || 0.1, t0 + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.02);
+                    } catch (e) {}
+                },
+                flap() {
+                    this.tone(240, 'triangle', 0.09, 0.08, 430, 0);
+                },
+                coin() {
+                    this.tone(987.77, 'square', 0.07, 0.1, null, 0);
+                    this.tone(1318.51, 'square', 0.18, 0.1, null, 0.07);
+                },
+                levelUp() {
+                    this.tone(523.25, 'square', 0.08, 0.1, null, 0);
+                    this.tone(659.25, 'square', 0.08, 0.1, null, 0.08);
+                    this.tone(783.99, 'square', 0.08, 0.1, null, 0.16);
+                    this.tone(1046.50, 'square', 0.22, 0.12, null, 0.24);
+                },
+                crash() {
+                    this.tone(190, 'sawtooth', 0.34, 0.16, 42, 0);
+                    this.tone(120, 'square', 0.28, 0.14, 34, 0.04);
+                }
+            };
+
+            // 3. 8-Bit "Mr. Blue Sky" (E.L.O.) Chiptune Engine
+            const Music = {
+                enabled: true,
+                playing: false,
+                step: 0,
+                timer: null,
+                nextTime: 0,
+                master: null,
+                noiseBuf: null,
+                tempo: 176,
+                N: {
+                    F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+                    F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+                    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33, B5: 987.77, C6: 1046.50
+                },
+                getPattern() {
+                    const n = this.N;
+                    const F = [n.A4, n.C5, n.F5];
+                    const Am = [n.A4, n.C5, n.E5];
+                    const Dm = [n.A4, n.D5, n.F5];
+                    const G7 = [n.G4, n.B4, n.D5];
+                    const Gm7 = [n.G4, n.Bb4, n.D5];
+                    const C7 = [n.G4, n.Bb4, n.E5];
+                    const Bb = [n.F4, n.Bb4, n.D5];
+                    return [
+                        // Maat 1: F majeur ("Sun is shinin' in the sky...")
+                        [n.A5, n.F3, 'k', F], [null, null, null, null], [n.A5, n.C3, 'h', F], [n.G5, null, null, null],
+                        [n.F5, n.F3, 's', F], [n.G5, null, null, null], [n.A5, n.C3, 'h', F], [n.F5, null, null, null],
+                        // Maat 2: F -> Am ("There ain't a cloud in sight...")
+                        [n.G5, n.F3, 'k', F], [n.A5, null, null, null], [n.G5, n.C3, 'h', F], [n.F5, null, null, null],
+                        [n.E5, n.A2, 's', Am], [null, null, null, null], [n.C5, n.E3, 'h', Am], [null, null, null, null],
+                        // Maat 3: Dm ("It stopped rainin', ev'rybody's in a play...")
+                        [n.F5, n.D3, 'k', Dm], [n.G5, null, null, null], [n.A5, n.A2, 'h', Dm], [n.A5, null, null, null],
+                        [n.G5, n.D3, 's', Dm], [n.F5, null, null, null], [n.G5, n.A2, 'h', Dm], [n.A5, null, null, null],
+                        // Maat 4: G7 -> Gm7 -> C7 ("And don't you know, it's a beautiful new day...")
+                        [n.B5, n.G2, 'k', G7], [n.A5, null, null, null], [n.G5, n.D3, 'h', G7], [n.F5, null, null, null],
+                        [n.G5, n.G2, 's', Gm7], [n.A5, null, null, null], [n.G5, n.C3, 'h', C7], [n.E5, null, null, null],
+                        // Maat 5: F majeur ("Runnin' down the avenue...")
+                        [n.A5, n.F3, 'k', F], [null, null, null, null], [n.A5, n.C3, 'h', F], [n.G5, null, null, null],
+                        [n.F5, n.F3, 's', F], [n.G5, null, null, null], [n.A5, n.C3, 'h', F], [n.C6, null, null, null],
+                        // Maat 6: Bb -> F ("See how the sun shines brightly...")
+                        [n.Bb5, n.Bb2, 'k', Bb], [n.A5, null, null, null], [n.G5, n.F3, 'h', Bb], [n.F5, null, null, null],
+                        [n.A5, n.F3, 's', F], [n.G5, null, null, null], [n.F5, n.C3, 'h', F], [null, null, null, null],
+                        // Maat 7: Gm7 -> C7 ("Mr. Blue Sky, please tell us why...")
+                        [n.D5, n.G2, 'k', Gm7], [n.F5, null, null, null], [n.G5, n.D3, 'h', Gm7], [n.A5, null, null, null],
+                        [n.Bb5, n.C3, 's', C7], [n.A5, null, null, null], [n.G5, n.G3, 'h', C7], [n.E5, null, null, null],
+                        // Maat 8: F slotakkoord
+                        [n.F5, n.F3, 'k', F], [null, null, null, null], [n.C5, n.C3, 'h', F], [null, null, null, null],
+                        [n.F5, n.F3, 's', F], [null, null, null, null], [n.C5, n.C3, 'h', C7], [n.E5, null, null, null]
+                    ];
+                },
+                setup(ctx) {
+                    if (!ctx) return false;
+                    try {
+                        if (!this.master) {
+                            this.master = ctx.createGain();
+                            this.master.gain.setValueAtTime(this.enabled ? 0.2 : 0.0001, ctx.currentTime);
+                            this.master.connect(ctx.destination);
+                        }
+                        if (!this.noiseBuf) {
+                            const len = Math.floor(ctx.sampleRate * 0.1);
+                            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                            const ch = buf.getChannelData(0);
+                            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+                            this.noiseBuf = buf;
+                        }
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                playVoice(ctx, freq, type, time, dur, vol) {
+                    try {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, time);
+                        gain.gain.setValueAtTime(0.001, time);
+                        gain.gain.linearRampToValueAtTime(vol, time + 0.007);
+                        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                        osc.connect(gain);
+                        gain.connect(this.master);
+                        osc.start(time);
+                        osc.stop(time + dur + 0.01);
+                    } catch (e) {}
+                },
+                playPerc(ctx, kind, time) {
+                    try {
+                        if (kind === 'k') {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(145, time);
+                            osc.frequency.exponentialRampToValueAtTime(48, time + 0.06);
+                            gain.gain.setValueAtTime(0.16, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.07);
+                            osc.connect(gain);
+                            gain.connect(this.master);
+                            osc.start(time);
+                            osc.stop(time + 0.08);
+                        } else if (this.noiseBuf) {
+                            const src = ctx.createBufferSource();
+                            src.buffer = this.noiseBuf;
+                            const flt = ctx.createBiquadFilter();
+                            flt.type = kind === 'h' ? 'highpass' : 'bandpass';
+                            flt.frequency.setValueAtTime(kind === 'h' ? 6800 : 1900, time);
+                            const gain = ctx.createGain();
+                            const d = kind === 'h' ? 0.028 : 0.08;
+                            gain.gain.setValueAtTime(kind === 'h' ? 0.04 : 0.09, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + d);
+                            src.connect(flt);
+                            flt.connect(gain);
+                            gain.connect(this.master);
+                            src.start(time);
+                            src.stop(time + d + 0.01);
+                        }
+                    } catch (e) {}
+                },
+                tick() {
+                    if (!this.playing || !this.enabled) return;
+                    const ctx = SFX.init();
+                    if (!ctx || !this.setup(ctx)) return;
+                    const pat = this.getPattern();
+                    const eighth = 60 / this.tempo / 2;
+                    while (this.nextTime < ctx.currentTime + 0.14) {
+                        const row = pat[this.step % pat.length];
+                        const t = this.nextTime;
+                        if (row[0]) this.playVoice(ctx, row[0], 'square', t, eighth * 1.4, 0.13);
+                        if (row[1]) this.playVoice(ctx, row[1], 'triangle', t, eighth * 1.7, 0.26);
+                        if (row[2]) this.playPerc(ctx, row[2], t);
+                        if (row[3]) {
+                            for (let i = 0; i < row[3].length; i++) {
+                                this.playVoice(ctx, row[3][i], 'square', t, eighth * 0.85, 0.045);
+                            }
+                        }
+                        this.nextTime += eighth;
+                        this.step = (this.step + 1) % pat.length;
+                    }
+                },
+                start(reset) {
+                    if (reset) this.step = 0;
+                    if (!this.enabled) return;
+                    const ctx = SFX.init();
+                    if (!ctx || !this.setup(ctx)) return;
+                    try {
+                        this.master.gain.setTargetAtTime(0.2, ctx.currentTime, 0.03);
+                    } catch (e) {}
+                    if (this.playing) return;
+                    this.playing = true;
+                    this.nextTime = ctx.currentTime + 0.04;
+                    this.tick();
+                    this.timer = setInterval(() => this.tick(), 35);
+                },
+                stop() {
+                    this.playing = false;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                        this.timer = null;
+                    }
+                },
+                gameOver() {
+                    this.stop();
+                    if (!this.enabled) return;
+                    const ctx = SFX.init();
+                    if (!ctx || !this.setup(ctx)) return;
+                    const n = this.N;
+                    const seq = [
+                        [n.A5, 0.0], [n.F5, 0.14], [n.D5, 0.28], [n.C5, 0.44],
+                        [n.Bb4, 0.6], [n.A4, 0.76], [n.G4, 0.92], [n.F4, 1.08]
+                    ];
+                    const now = ctx.currentTime + 0.04;
+                    seq.forEach((item) => this.playVoice(ctx, item[0], 'square', now + item[1], 0.22, 0.14));
+                }
+            };
+
+            // 4. DOM Referenties
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const hudScore = document.getElementById('hud-score');
+            const hudHighscore = document.getElementById('hud-highscore');
+            const hudLevel = document.getElementById('hud-level');
+
+            const btnMusicTop = document.getElementById('btn-music-top');
+            const btnSfxTop = document.getElementById('btn-sfx-top');
+            const btnMusicStart = document.getElementById('btn-music-start');
+            const btnSfxStart = document.getElementById('btn-sfx-start');
+            const btnPause = document.getElementById('btn-pause');
+
+            const startScreen = document.getElementById('start-screen');
+            const pauseScreen = document.getElementById('pause-screen');
+            const gameoverScreen = document.getElementById('gameover-screen');
+            const downloadModal = document.getElementById('download-modal');
+
+            // 5. Offline Download via document.documentElement.outerHTML
+            function downloadGame() {
+                try {
+                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Flyin-Brick-Manoah-B.html';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        if (a.parentNode) a.parentNode.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                    document.getElementById('download-msg').innerHTML =
+                        'Het bestand <b>Flyin-Brick-Manoah-B.html</b> is gedownload! Open dit bestand vanuit je map <b>Downloads</b> om op telefoon, tablet of pc volledig zonder internet te spelen.';
+                } catch (e) {
+                    document.getElementById('download-msg').innerHTML =
+                        'Gebruik in je browser <b>Pagina opslaan als...</b> (Ctrl+S / Cmd+S) om <b>Flyin-Brick-Manoah-B.html</b> offline op te slaan.';
+                }
+                downloadModal.classList.remove('hidden');
+            }
+
+            // 6. Spelstatus & Variabelen
+            let state = 'START';
+            let score = 0;
+            let levelTier = 0;
+            let highScore = Storage.get();
+            hudHighscore.textContent = highScore;
+
+            let pressing = false;
+            let lastTime = 0;
+            let flapTimer = 0;
+            let worldDist = 0;
+            let speed = 285;
+            let scale = 1;
+
+            let rockTimer = 1.1;
+            let birdTimer = 1.6;
+            let coinTimer = 1.3;
+            let bannerTimer = 0;
+            let bannerText = '';
+
+            let clouds = [];
+            let smoke = [{ p: 0.1 }, { p: 0.45 }, { p: 0.8 }];
+            let skylineX = 0;
+            let hillsX = 0;
+            let rocks = [];
+            let birds = [];
+            let coins = [];
+            let particles = [];
+            let popups = [];
+
+            const player = {
+                x: 120,
+                y: 220,
+                w: 44,
+                h: 62,
+                vy: 0,
+                gravity: 1150,
+                thrust: -2550,
+                tilt: 0,
+                cape: 0
+            };
+
+            function vw() { return window.innerWidth || 800; }
+            function vh() { return window.innerHeight || 600; }
+            function groundH() { return Math.max(40, Math.round(vh() * 0.08)); }
+            function hudTop() { return vw() < 640 ? 60 : 72; }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = vw();
+                const h = vh();
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                scale = Math.max(0.75, Math.min(1.06, Math.min(w, h) / 640));
+                player.w = Math.round(44 * scale);
+                player.h = Math.round(62 * scale);
+                player.x = Math.max(52, Math.min(170, w * 0.15));
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // 7. Brick Tekenhulpfuncties
+            function drawBrick(x, y, w, h, color, studs) {
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, w, h);
+                ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                ctx.fillRect(x, y, w, Math.min(4, h * 0.25));
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                ctx.fillRect(x, y + h - Math.min(4, h * 0.25), w, Math.min(4, h * 0.25));
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, w, h);
+
+                if (studs && w >= 18) {
+                    const sw = 12, sh = 5, step = 22;
+                    const count = Math.max(1, Math.floor((w - 6) / step));
+                    const startX = x + (w - ((count - 1) * step + sw)) / 2;
+                    for (let i = 0; i < count; i++) {
+                        const sx = startX + i * step;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(sx, y - sh, sw, sh);
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeRect(sx, y - sh, sw, sh);
+                    }
+                }
+            }
+
+            function drawWindows(x, y, cols, rows, ww, wh, gx, gy, onCol, offCol) {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        ctx.fillStyle = ((r * 7 + c * 13) % 5 !== 0) ? onCol : offCol;
+                        ctx.fillRect(x + c * (ww + gx), y + r * (wh + gy), ww, wh);
+                    }
+                }
+            }
+
+            function initClouds() {
+                clouds = [];
+                for (let i = 0; i < 6; i++) {
+                    clouds.push({
+                        x: (vw() / 5) * i + Math.random() * 60,
+                        y: hudTop() + 15 + Math.random() * (vh() * 0.28),
+                        blocks: 3 + (i % 3),
+                        spd: 26 + (i % 4) * 5
+                    });
+                }
+            }
+            initClouds();
+
+            // 8. Tilburg Skyline in Brick-Stijl
+            function drawTilburgSegment(baseY, dt, moving) {
+                // 1. Westpoint toren
+                drawBrick(40, baseY - 290, 76, 290, '#365578', true);
+                drawBrick(110, baseY - 215, 24, 215, '#496e96', true);
+                drawBrick(56, baseY - 312, 44, 22, '#273f59', true);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(76, baseY - 346, 4, 34);
+                ctx.fillStyle = '#e3000b';
+                ctx.fillRect(75, baseY - 352, 6, 6);
+                drawWindows(50, baseY - 276, 4, 15, 11, 11, 5, 7, '#ffe66d', '#22364d');
+
+                // 2. Station Tilburg ("Kroepoekdak")
+                drawBrick(220, baseY - 72, 220, 72, '#7dd3fc', false);
+                drawWindows(230, baseY - 62, 8, 3, 18, 14, 6, 5, '#e0f2fe', '#0284c7');
+                for (let p = 0; p < 5; p++) {
+                    drawBrick(218 + p * 52, baseY - 76, 12, 76, '#e3000b', false);
+                }
+                for (let z = 0; z < 12; z++) {
+                    const peak = z % 2 === 0;
+                    drawBrick(208 + z * 20, baseY - 72 - (peak ? 26 : 14), 22, peak ? 26 : 14, peak ? '#f8fafc' : '#cbd5e1', true);
+                }
+                drawBrick(286, baseY - 68, 88, 16, '#006cb7', false);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('TILBURG', 330, baseY - 56);
+
+                // 3. LocHal
+                drawBrick(485, baseY - 146, 204, 146, '#334155', true);
+                drawBrick(505, baseY - 168, 164, 22, '#475569', true);
+                drawWindows(497, baseY - 132, 7, 5, 21, 18, 5, 6, '#67e8f9', '#1e293b');
+                drawBrick(502, baseY - 38, 46, 38, '#f97316', true);
+                drawBrick(518, baseY - 60, 30, 22, '#fb923c', true);
+
+                // 4. TextielMuseum met zaagtanddak en schoorsteen
+                drawBrick(730, baseY - 96, 210, 96, '#b93829', false);
+                drawWindows(744, baseY - 80, 6, 3, 24, 18, 8, 7, '#fde047', '#451a14');
+                for (let s = 0; s < 4; s++) {
+                    drawBrick(730 + s * 52, baseY - 120, 52, 24, '#992b1e', true);
+                    drawBrick(735 + s * 52, baseY - 116, 14, 16, '#bae6fd', false);
+                }
+                drawBrick(906, baseY - 192, 26, 192, '#992b1e', true);
+                drawBrick(903, baseY - 192, 32, 12, '#e2e8f0', true);
+                smoke.forEach((puff) => {
+                    if (moving) {
+                        puff.p += dt * 0.28;
+                        if (puff.p >= 1) puff.p -= 1;
+                    }
+                    const sy = baseY - 204 - puff.p * 68;
+                    const sx = 919 - puff.p * 34;
+                    const sz = 14 + puff.p * 12;
+                    ctx.globalAlpha = Math.max(0, 0.75 * (1 - puff.p));
+                    drawBrick(sx - sz / 2, sy - sz / 2, sz, sz * 0.65, '#f1f5f9', false);
+                    ctx.globalAlpha = 1;
+                });
+
+                // 5. Heuvelse Kerk (dubbele torens)
+                drawBrick(1010, baseY - 104, 78, 104, '#c2593f', false);
+                [976, 1086].forEach((tx) => {
+                    drawBrick(tx, baseY - 172, 36, 172, '#b84a32', false);
+                    drawWindows(tx + 10, baseY - 150, 1, 3, 16, 22, 0, 12, '#fef08a', '#3b1810');
+                    drawBrick(tx + 4, baseY - 194, 28, 22, '#334155', true);
+                    drawBrick(tx + 10, baseY - 214, 16, 20, '#334155', true);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillRect(tx + 17, baseY - 228, 3, 14);
+                    ctx.fillRect(tx + 13, baseY - 224, 11, 3);
+                });
+
+                // 6. Paleis-Raadhuis & 013-bord
+                drawBrick(1165, baseY - 110, 190, 110, '#e9d8a6', true);
+                drawWindows(1180, baseY - 92, 6, 3, 18, 18, 10, 8, '#fef9c3', '#5c4d28');
+                drawBrick(1240, baseY - 144, 40, 34, '#d4be85', true);
+                drawBrick(1295, baseY - 134, 52, 24, '#ffd500', true);
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('013', 1321, baseY - 118);
+
+                // 7. Interpolis / Stadsheer torens
+                drawBrick(1395, baseY - 210, 84, 210, '#2563eb', true);
+                drawWindows(1405, baseY - 196, 4, 10, 13, 12, 5, 6, '#bae6fd', '#1e3a8a');
+                drawBrick(1495, baseY - 175, 72, 175, '#d97706', true);
+                drawWindows(1505, baseY - 160, 3, 8, 14, 12, 6, 6, '#fef3c7', '#78350f');
+            }
+
+            function drawBackground(dt, moving) {
+                const w = vw();
+                const h = vh();
+                const gH = groundH();
+                const gY = h - gH;
+
+                const sky = ctx.createLinearGradient(0, 0, 0, gY);
+                sky.addColorStop(0, '#3898ec');
+                sky.addColorStop(1, '#bce6ff');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, w, h);
+
+                // Brick zon
+                drawBrick(w - 108, hudTop() + 18, 52, 52, '#ffe033', true);
+
+                // Wolken
+                clouds.forEach((c) => {
+                    if (moving) {
+                        c.x -= c.spd * dt;
+                        if (c.x < -160) c.x = w + 50;
+                    }
+                    const bw = c.blocks * 28;
+                    drawBrick(c.x, c.y, bw, 20, '#ffffff', true);
+                    drawBrick(c.x + 14, c.y - 16, bw - 28, 16, '#ffffff', true);
+                });
+
+                // Tilburg Skyline
+                const skyScale = h < 520 ? 0.72 : (h < 680 ? 0.86 : 1.0);
+                const segW = 1640 * skyScale;
+                if (moving) skylineX = (skylineX + speed * 0.24 * dt) % segW;
+                ctx.save();
+                ctx.globalAlpha = 0.92;
+                for (let sx = -skylineX; sx < w + segW; sx += segW) {
+                    ctx.save();
+                    ctx.translate(sx, gY);
+                    ctx.scale(skyScale, skyScale);
+                    drawTilburgSegment(0, dt, moving);
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                // Groene brick-heuvels
+                const hillSeg = 700;
+                if (moving) hillsX = (hillsX + speed * 0.42 * dt) % hillSeg;
+                for (let hx = -hillsX; hx < w + hillSeg; hx += hillSeg) {
+                    drawBrick(hx + 30, gY - 22, 180, 22, '#22a33a', true);
+                    drawBrick(hx + 66, gY - 40, 108, 18, '#34c749', true);
+                    drawBrick(hx + 350, gY - 20, 210, 20, '#1e9634', true);
+                    drawBrick(hx + 395, gY - 38, 120, 18, '#4ade80', true);
+                }
+
+                // Groene Brick Grondplaat
+                ctx.fillStyle = '#00852b';
+                ctx.fillRect(0, gY, w, gH);
+                ctx.fillStyle = '#00591d';
+                ctx.fillRect(0, gY + 22, w, gH - 22);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(0, gY);
+                ctx.lineTo(w, gY);
+                ctx.stroke();
+
+                const step = 32;
+                const off = moving ? (worldDist % step) : 0;
+                for (let x = -off; x < w + step; x += step) {
+                    ctx.fillStyle = '#4cc417';
+                    ctx.fillRect(x, gY - 7, 18, 7);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, gY - 7, 18, 7);
+                }
+            }
+
+            // 9. Speler Tekenen (Zwart haar met nopje, zwarte kleren, rode cape)
+            function drawPlayer(dt) {
+                const targetTilt = Math.max(-0.4, Math.min(0.45, player.vy * 0.00085));
+                player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 12);
+                player.cape += dt * (pressing ? 18 : 11);
+
+                ctx.save();
+                ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+                ctx.rotate(player.tilt);
+                ctx.scale(scale, scale);
+
+                const left = -22, top = -31;
+                const wave1 = Math.sin(player.cape) * 7;
+                const wave2 = Math.cos(player.cape * 0.85) * 9;
+                const capeLen = pressing ? 52 : 44;
+
+                // Rode cape
+                ctx.beginPath();
+                ctx.moveTo(left + 12, top + 25);
+                ctx.bezierCurveTo(left - 18, top + 24 + wave1, left - 34, top + 34 + wave2, left - capeLen, top + 42 + wave1);
+                ctx.lineTo(left - capeLen + 6, top + 58 + wave2);
+                ctx.bezierCurveTo(left - 28, top + 54 + wave1, left - 12, top + 46, left + 10, top + 43);
+                ctx.closePath();
+                ctx.fillStyle = '#e3000b';
+                ctx.fill();
+                ctx.lineWidth = 2.4;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                // Zwarte benen
+                ctx.fillStyle = '#111317';
+                ctx.fillRect(left + 10, top + 45, 11, 17);
+                ctx.strokeRect(left + 10, top + 45, 11, 17);
+                ctx.fillStyle = '#1b1d21';
+                ctx.fillRect(left + 18, top + 44, 13, 17);
+                ctx.strokeRect(left + 18, top + 44, 13, 17);
+
+                // Zwarte torso
+                ctx.beginPath();
+                ctx.moveTo(left + 10, top + 26);
+                ctx.lineTo(left + 32, top + 26);
+                ctx.lineTo(left + 35, top + 46);
+                ctx.lineTo(left + 7, top + 46);
+                ctx.closePath();
+                ctx.fillStyle = '#1b1d21';
+                ctx.fill();
+                ctx.stroke();
+
+                // Geel hoofd
+                const hx = left + 10, hy = top + 7;
+                ctx.fillStyle = '#f7d117';
+                ctx.fillRect(hx, hy, 22, 18);
+                ctx.strokeRect(hx, hy, 22, 18);
+
+                // Ogen & glimlach
+                ctx.fillStyle = '#111317';
+                ctx.beginPath();
+                ctx.arc(hx + 12, hy + 8, 2.1, 0, Math.PI * 2);
+                ctx.arc(hx + 18.5, hy + 8, 2.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(hx + 15.2, hy + 11.5, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.strokeStyle = '#111317';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // Zwart brick-haar + nopje
+                ctx.fillStyle = '#1b1d21';
+                ctx.fillRect(hx + 6, top - 2, 10, 5);
+                ctx.strokeRect(hx + 6, top - 2, 10, 5);
+                ctx.beginPath();
+                ctx.moveTo(hx - 2, hy + 9);
+                ctx.lineTo(hx - 2, hy + 1);
+                ctx.quadraticCurveTo(hx + 10, hy - 4, hx + 25, hy + 1);
+                ctx.lineTo(hx + 23, hy + 5);
+                ctx.lineTo(hx + 8, hy + 4);
+                ctx.lineTo(hx + 5, hy + 9);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Zwarte arm & geel handje
+                ctx.save();
+                ctx.translate(left + 24, top + 31);
+                ctx.rotate(pressing ? -0.55 : -0.25);
+                ctx.fillStyle = '#1b1d21';
+                ctx.fillRect(0, -3, 15, 7);
+                ctx.strokeRect(0, -3, 15, 7);
+                ctx.beginPath();
+                ctx.arc(18, 0.5, 4.5, -0.75 * Math.PI, 0.75 * Math.PI);
+                ctx.strokeStyle = '#f7d117';
+                ctx.lineWidth = 3.2;
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // 10. Obstakels & Gouden Nopjes
+            function drawRock(r) {
+                const bh = Math.round(22 * scale);
+                const rows = Math.max(1, Math.ceil(r.h / bh));
+                for (let row = 0; row < rows; row++) {
+                    const y = r.fromTop ? r.y + row * bh : r.y + r.h - (row + 1) * bh;
+                    const ah = Math.min(bh, r.h - row * bh);
+                    if (ah <= 0) continue;
+                    const topCap = row === rows - 1;
+                    drawBrick(r.x + (topCap ? 4 : 0), y, r.w - (topCap ? 8 : 0), ah, row % 2 === 0 ? r.c1 : r.c2, !r.fromTop && topCap);
+                }
+            }
+
+            function drawBird(b) {
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.scale(scale, scale);
+                const flap = Math.sin(b.wing) * 8;
+                drawBrick(38, 8, 10, 8, b.c2, false);
+                drawBrick(8, 4, 28, 18, b.c1, true);
+                drawBrick(2, 6, 12, 14, b.c1, false);
+                ctx.fillStyle = '#ff922b';
+                ctx.fillRect(-6, 11, 8, 6);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-6, 11, 8, 6);
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(5, 8, 5, 5);
+                ctx.fillStyle = '#111';
+                ctx.fillRect(5, 9, 3, 3);
+                drawBrick(14, 10 + flap * 0.5, 16, 8, b.c2, false);
+                ctx.restore();
+            }
+
+            function drawCoin(c) {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.scale(0.68 + Math.abs(Math.sin(c.spin)) * 0.32, 1);
+                ctx.beginPath();
+                ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffd500';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, c.r * 0.55, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffe866';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 11. Spawnen & Botsingen
+            function spawnBird(xOff, yPos, extraSpd) {
+                const pals = [
+                    { c1: '#e3000b', c2: '#ff6b6b' },
+                    { c1: '#006cb7', c2: '#4dabf7' },
+                    { c1: '#10b981', c2: '#6ee7b7' }
+                ];
+                const p = pals[Math.floor(Math.random() * pals.length)];
+                birds.push({
+                    x: vw() + 50 + xOff,
+                    y: yPos,
+                    baseY: yPos,
+                    w: Math.round(44 * scale),
+                    h: Math.round(26 * scale),
+                    spd: 85 + levelTier * 14 + extraSpd + Math.random() * 50,
+                    wave: Math.random() * 6,
+                    wing: Math.random() * 6,
+                    amp: Math.min(24, (14 + levelTier * 1.5) * scale),
+                    c1: p.c1,
+                    c2: p.c2
+                });
+            }
+
+            function spawnEntities(dt) {
+                const w = vw();
+                const playH = vh() - groundH();
+                const topSafe = hudTop() + 10;
+
+                rockTimer -= dt;
+                if (rockTimer <= 0) {
+                    const fromTop = Math.random() < 0.35;
+                    const rh = Math.max(58, playH * 0.16) + Math.random() * Math.max(20, Math.min(220 * scale, playH * 0.38) - 58);
+                    const rw = Math.round((64 + Math.floor(Math.random() * 2) * 22) * scale);
+                    const brown = Math.random() < 0.4;
+                    rocks.push({
+                        x: w + 45,
+                        y: fromTop ? 0 : playH - rh,
+                        w: rw,
+                        h: rh,
+                        fromTop,
+                        c1: brown ? '#7c4722' : '#7c858e',
+                        c2: brown ? '#522d13' : '#525960'
+                    });
+                    rockTimer = Math.max(0.95, 1.6 - (speed - 285) / 500) + Math.random() * 0.6;
+                }
+
+                birdTimer -= dt;
+                if (birdTimer <= 0) {
+                    const botSafe = playH - Math.round(76 * scale);
+                    const range = Math.max(60, botSafe - topSafe);
+                    const y1 = topSafe + Math.random() * range;
+                    spawnBird(0, y1, 0);
+
+                    if (levelTier >= 1 && Math.random() < Math.min(0.85, levelTier * 0.24)) {
+                        const gap = Math.max(85, 110 * scale);
+                        let y2 = y1 + (y1 < topSafe + range * 0.5 ? gap : -gap);
+                        y2 = Math.max(topSafe, Math.min(botSafe, y2));
+                        spawnBird(70 + Math.random() * 45, y2, 10);
+                    }
+                    if (levelTier >= 3 && Math.random() < Math.min(0.55, (levelTier - 2) * 0.18)) {
+                        spawnBird(150 + Math.random() * 40, topSafe + Math.random() * range, 18);
+                    }
+                    birdTimer = Math.max(0.72, 1.9 - levelTier * 0.22) + Math.random() * 0.5;
+                }
+
+                coinTimer -= dt;
+                if (coinTimer <= 0) {
+                    const cy = topSafe + 14 + Math.random() * Math.max(50, playH - topSafe - 110);
+                    const count = 1 + Math.floor(Math.random() * 3);
+                    for (let i = 0; i < count; i++) {
+                        coins.push({
+                            x: w + 45 + i * Math.round(38 * scale),
+                            y: cy + Math.sin(i) * 14,
+                            r: Math.round(14 * scale),
+                            spin: i * 0.5
+                        });
+                    }
+                    coinTimer = 1.65 + Math.random() * 1.1;
+                }
+            }
+
+            function hit(a, b) {
+                return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+            }
+
+            function addPopup(x, y, text, color) {
+                popups.push({ x, y, text, color: color || '#ffd500', life: 0.9 });
+            }
+
+            function gameOver(reason) {
+                if (state === 'GAMEOVER') return;
+                state = 'GAMEOVER';
+                pressing = false;
+                SFX.crash();
+                Music.gameOver();
+
+                const cols = ['#1b1d21', '#e3000b', '#f7d117', '#ffd500', '#006cb7'];
+                for (let i = 0; i < 26; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 130 + Math.random() * 320;
+                    particles.push({
+                        x: player.x + player.w / 2,
+                        y: player.y + player.h / 2,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 170,
+                        sz: (8 + Math.random() * 9) * scale,
+                        col: cols[i % cols.length],
+                        rot: Math.random() * 6,
+                        vRot: (Math.random() - 0.5) * 14,
+                        life: 0.85 + Math.random() * 0.4
+                    });
+                }
+
+                const final = Math.floor(score);
+                let isRec = false;
+                if (final > highScore) {
+                    highScore = final;
+                    Storage.set(highScore);
+                    hudHighscore.textContent = highScore;
+                    isRec = true;
+                }
+
+                document.getElementById('crash-reason').textContent = reason;
+                document.getElementById('final-score').textContent = final;
+                document.getElementById('final-highscore').textContent = highScore;
+                document.getElementById('final-level').textContent = 'LVL ' + (levelTier + 1);
+                document.getElementById('new-record-badge').classList.toggle('hidden', !(isRec && final > 0));
+                gameoverScreen.classList.remove('hidden');
+            }
+
+            function update(dt) {
+                const playH = vh() - groundH();
+                speed = Math.min(580, speed + dt * (6.2 + levelTier * 0.8));
+                worldDist += speed * dt;
+                score += dt * 10;
+
+                const intScore = Math.floor(score);
+                hudScore.textContent = intScore;
+
+                const newTier = Math.floor(intScore / 200);
+                if (newTier > levelTier) {
+                    levelTier = newTier;
+                    const lvl = levelTier + 1;
+                    hudLevel.textContent = 'LVL ' + lvl;
+                    SFX.levelUp();
+                    bannerText = 'LEVEL UP! LVL ' + lvl + ' - MEER VOGELS!';
+                    bannerTimer = 2.4;
+                    addPopup(player.x + 30, player.y - 16, 'LEVEL UP! LVL ' + lvl, '#fb923c');
+                }
+
+                if (pressing) {
+                    player.vy += player.thrust * dt;
+                    flapTimer -= dt;
+                    if (flapTimer <= 0) {
+                        SFX.flap();
+                        flapTimer = 0.16;
+                    }
+                } else {
+                    player.vy += player.gravity * dt;
+                }
+
+                player.vy = Math.max(-460, Math.min(540, player.vy));
+                player.y += player.vy * dt;
+
+                if (player.y < 10) {
+                    player.y = 10;
+                    if (player.vy < 0) player.vy = 0;
+                }
+                if (player.y + player.h >= playH) {
+                    player.y = playH - player.h;
+                    gameOver('Je botste hard op de groene brick-grondplaat!');
+                    return;
+                }
+
+                const pBox = {
+                    x: player.x + 9 * scale,
+                    y: player.y + 8 * scale,
+                    w: player.w - 17 * scale,
+                    h: player.h - 14 * scale
+                };
+
+                spawnEntities(dt);
+
+                for (let i = rocks.length - 1; i >= 0; i--) {
+                    const r = rocks[i];
+                    r.x -= speed * dt;
+                    if (hit(pBox, { x: r.x + 5, y: r.y + 4, w: r.w - 10, h: r.h - 8 })) {
+                        gameOver('Je vloog tegen een gestapelde brick-rots!');
+                        return;
+                    }
+                    if (r.x + r.w < -60) rocks.splice(i, 1);
+                }
+
+                for (let i = birds.length - 1; i >= 0; i--) {
+                    const b = birds[i];
+                    b.x -= (speed + b.spd) * dt;
+                    b.wave += dt * 4.6;
+                    b.wing += dt * 16;
+                    b.y = b.baseY + Math.sin(b.wave) * b.amp;
+                    if (hit(pBox, { x: b.x + 4 * scale, y: b.y + 4 * scale, w: b.w - 8 * scale, h: b.h - 8 * scale })) {
+                        gameOver('Oei! Je botste tegen een vliegende brick-vogel!');
+                        return;
+                    }
+                    if (b.x + b.w < -60) birds.splice(i, 1);
+                }
+
+                for (let i = coins.length - 1; i >= 0; i--) {
+                    const c = coins[i];
+                    c.x -= speed * dt;
+                    c.spin += dt * 6;
+                    if (hit(pBox, { x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2 })) {
+                        score += 25;
+                        hudScore.textContent = Math.floor(score);
+                        SFX.coin();
+                        addPopup(c.x, c.y - 10, '+25', '#ffd500');
+                        coins.splice(i, 1);
+                        continue;
+                    }
+                    if (c.x < -40) coins.splice(i, 1);
+                }
+            }
+
+            // 12. Starten, Pauzeren & Audio Toggles
+            function startGame() {
+                SFX.init();
+                resize();
+                score = 0;
+                levelTier = 0;
+                hudScore.textContent = '0';
+                hudLevel.textContent = 'LVL 1';
+                bannerTimer = 0;
+                speed = 285;
+                pressing = false;
+                flapTimer = 0;
+
+                rocks = [];
+                birds = [];
+                coins = [];
+                particles = [];
+                popups = [];
+                rockTimer = 1.1;
+                birdTimer = 1.6;
+                coinTimer = 1.3;
+
+                player.y = Math.max(hudTop() + 12, (vh() - groundH()) * 0.38);
+                player.vy = -120;
+                player.tilt = 0;
+
+                startScreen.classList.add('hidden');
+                pauseScreen.classList.add('hidden');
+                gameoverScreen.classList.add('hidden');
+                downloadModal.classList.add('hidden');
+
+                state = 'PLAYING';
+                btnPause.textContent = '⏸ PAUZE';
+                Music.start(true);
+            }
+
+            function togglePause() {
+                if (state === 'PLAYING') {
+                    state = 'PAUSED';
+                    pressing = false;
+                    pauseScreen.classList.remove('hidden');
+                    btnPause.textContent = '▶ VERDER';
+                    Music.stop();
+                } else if (state === 'PAUSED') {
+                    state = 'PLAYING';
+                    pauseScreen.classList.add('hidden');
+                    btnPause.textContent = '⏸ PAUZE';
+                    lastTime = performance.now();
+                    Music.start(false);
+                }
+            }
+
+            function syncAudioUI() {
+                [btnMusicTop, btnMusicStart].forEach((b) => {
+                    b.textContent = Music.enabled ? '🎵 Muziek: AAN' : '🔇 Muziek: UIT';
+                    b.classList.toggle('green', Music.enabled);
+                    b.classList.toggle('gray', !Music.enabled);
+                });
+                [btnSfxTop, btnSfxStart].forEach((b) => {
+                    b.textContent = SFX.enabled ? '🔊 SFX: AAN' : '🔇 SFX: UIT';
+                    b.classList.toggle('yellow', SFX.enabled);
+                    b.classList.toggle('gray', !SFX.enabled);
+                });
+            }
+
+            function toggleMusic(e) {
+                if (e) e.stopPropagation();
+                Music.enabled = !Music.enabled;
+                syncAudioUI();
+                if (Music.enabled && state === 'PLAYING') Music.start(false);
+                if (!Music.enabled) Music.stop();
+            }
+
+            function toggleSfx(e) {
+                if (e) e.stopPropagation();
+                SFX.enabled = !SFX.enabled;
+                syncAudioUI();
+                if (SFX.enabled) SFX.coin();
+            }
+
+            // Event Listeners
+            document.getElementById('btn-start').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-restart').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-restart-pause').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopPropagation(); if (state === 'PAUSED') togglePause(); });
+            btnPause.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'PLAYING' || state === 'PAUSED') togglePause(); });
+
+            btnMusicTop.addEventListener('click', toggleMusic);
+            btnMusicStart.addEventListener('click', toggleMusic);
+            btnSfxTop.addEventListener('click', toggleSfx);
+            btnSfxStart.addEventListener('click', toggleSfx);
+
+            document.getElementById('btn-download-start').addEventListener('click', (e) => { e.stopPropagation(); downloadGame(); });
+            document.getElementById('btn-download-end').addEventListener('click', (e) => { e.stopPropagation(); downloadGame(); });
+            document.getElementById('btn-close-download').addEventListener('click', (e) => { e.stopPropagation(); downloadModal.classList.add('hidden'); });
+
+            window.addEventListener('keydown', (e) => {
+                if (!downloadModal.classList.contains('hidden')) {
+                    if (e.code === 'Escape' || e.code === 'Enter') downloadModal.classList.add('hidden');
+                    return;
+                }
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    e.preventDefault();
+                    if (state === 'START' || state === 'GAMEOVER') {
+                        startGame();
+                        pressing = true;
+                    } else if (state === 'PLAYING') {
+                        pressing = true;
+                    }
+                } else if (e.code === 'Enter') {
+                    if (state === 'START' || state === 'GAMEOVER') startGame();
+                    else if (state === 'PAUSED') togglePause();
+                } else if (e.code === 'Escape' || e.code === 'KeyP') {
+                    if (state === 'PLAYING' || state === 'PAUSED') togglePause();
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') pressing = false;
+            });
+
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.button === 0 && state === 'PLAYING') pressing = true;
+            });
+            window.addEventListener('mouseup', () => { pressing = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (state === 'PLAYING') {
+                    e.preventDefault();
+                    SFX.init();
+                    pressing = true;
+                }
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                if (state === 'PLAYING') e.preventDefault();
+            }, { passive: false });
+            window.addEventListener('touchend', () => { pressing = false; });
+            window.addEventListener('touchcancel', () => { pressing = false; });
+            window.addEventListener('blur', () => { pressing = false; });
+
+            // 13. Hoofd Animatielus
+            function loop(now) {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
+
+                const moving = state === 'PLAYING' || state === 'START';
+                if (state === 'START') {
+                    worldDist += 120 * dt;
+                    player.y = (vh() - groundH()) * 0.44 + Math.sin(now * 0.004) * 16;
+                    player.vy = Math.cos(now * 0.004) * 35;
+                } else if (state === 'PLAYING') {
+                    update(dt);
+                }
+
+                if (bannerTimer > 0) bannerTimer -= dt;
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 900 * dt;
+                    p.rot += p.vRot * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = popups.length - 1; i >= 0; i--) {
+                    const f = popups[i];
+                    f.y -= 48 * dt;
+                    f.life -= dt;
+                    if (f.life <= 0) popups.splice(i, 1);
+                }
+
+                drawBackground(dt, moving);
+                rocks.forEach(drawRock);
+                coins.forEach(drawCoin);
+                birds.forEach(drawBird);
+                if (state !== 'GAMEOVER') drawPlayer(dt);
+
+                particles.forEach((p) => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.col;
+                    ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz);
+                    ctx.restore();
+                });
+
+                popups.forEach((f) => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.4));
+                    ctx.font = '900 ' + Math.round(20 * scale) + 'px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.strokeText(f.text, f.x, f.y);
+                    ctx.fillStyle = f.color;
+                    ctx.fillText(f.text, f.x, f.y);
+                    ctx.restore();
+                });
+
+                if (bannerTimer > 0 && state === 'PLAYING') {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, bannerTimer * 1.5);
+                    ctx.font = '900 ' + (vw() < 540 ? 16 : 22) + 'px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 5;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.strokeText(bannerText, vw() / 2, hudTop() + 34);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillText(bannerText, vw() / 2, hudTop() + 34);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            window.onload = function () {
+                lastTime = performance.now();
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
+</body>
+</html>
