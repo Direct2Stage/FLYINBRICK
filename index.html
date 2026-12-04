@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Flyin' Brick - Gemaakt door Manoah B.</title>
+    <title>Flyin' Brick &amp; Walkin' Brink - Gemaakt door Manoah B.</title>
     <style>
         :root {
             --red: #e3000b;
@@ -100,6 +100,7 @@
             gap: 6px;
             pointer-events: auto;
             touch-action: manipulation;
+            transition: transform 0.06s ease, background-color 0.15s ease;
         }
         .brick-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
         .brick-btn.green { background: var(--green); }
@@ -107,7 +108,7 @@
         .brick-btn.blue { background: var(--blue); }
         .brick-btn.orange { background: var(--orange); color: #fff; }
         .brick-btn.gray { background: #64748b; }
-        .brick-btn.large { font-size: 1.1rem; padding: 12px 24px; min-height: 50px; border-radius: 16px; }
+        .brick-btn.large { font-size: 1.08rem; padding: 12px 22px; min-height: 50px; border-radius: 16px; }
         .overlay {
             position: fixed;
             inset: 0;
@@ -127,8 +128,8 @@
             border: 4px solid var(--dark);
             border-bottom-width: 10px;
             border-radius: 22px;
-            padding: 22px 20px;
-            max-width: 530px;
+            padding: 20px 20px;
+            max-width: 540px;
             width: 100%;
             text-align: center;
             box-shadow: 0 16px 32px rgba(0,0,0,0.35);
@@ -146,13 +147,17 @@
             border: 2.5px solid var(--dark);
         }
         .game-title {
-            font-size: clamp(1.9rem, 6vw, 2.8rem);
+            font-size: clamp(1.85rem, 6vw, 2.75rem);
             font-weight: 900;
             color: var(--red);
             -webkit-text-stroke: 1.5px var(--dark);
             text-shadow: 0 3px 0 var(--dark), 0 6px 0 var(--yellow), 0 8px 0 var(--dark);
             margin-bottom: 8px;
             line-height: 1.1;
+            transition: color 0.15s ease;
+        }
+        .game-title.walk-mode {
+            color: var(--green);
         }
         .creator-badge {
             display: inline-flex;
@@ -164,9 +169,9 @@
             border-bottom-width: 5px;
             border-radius: 12px;
             padding: 4px 14px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 800;
-            margin-bottom: 12px;
+            margin-bottom: 11px;
         }
         .creator-dot {
             width: 8px;
@@ -175,23 +180,71 @@
             border: 2px solid var(--dark);
             border-radius: 50%;
         }
+        .mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #e2e8f0;
+            border: 3px solid var(--dark);
+            border-radius: 16px;
+            padding: 7px;
+            margin-bottom: 12px;
+        }
+        .mode-tab {
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 9px 10px;
+            border-radius: 12px;
+            border: 2.5px solid var(--dark);
+            border-bottom-width: 5px;
+            background: #f8fafc;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+            transition: transform 0.08s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+        .mode-tab small {
+            font-size: 0.68rem;
+            font-weight: 800;
+            opacity: 0.85;
+            text-transform: uppercase;
+        }
+        .mode-tab:active {
+            transform: translateY(2px);
+            border-bottom-width: 3px;
+        }
+        .mode-tab.active-fly {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.35);
+        }
+        .mode-tab.active-walk {
+            background: var(--green);
+            color: #fff;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.35);
+        }
         .intro-text {
             background: #f1f5f9;
             border: 2.5px solid #cbd5e1;
             border-radius: 14px;
-            padding: 12px 14px;
-            font-size: 0.91rem;
+            padding: 11px 14px;
+            font-size: 0.89rem;
             color: var(--dark);
             font-weight: 600;
             line-height: 1.42;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .btn-row {
             display: flex;
             gap: 10px;
             justify-content: center;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 11px;
         }
         .btn-row:last-child { margin-bottom: 0; }
         .stats-box {
@@ -239,7 +292,8 @@
             .badge-label { font-size: 0.54rem; }
             .badge-value { font-size: 0.9rem; }
             .brick-btn { padding: 6px 9px; font-size: 0.76rem; min-height: 36px; border-bottom-width: 4px; }
-            .brick-btn.large { font-size: 1.02rem; padding: 11px 18px; min-height: 46px; }
+            .brick-btn.large { font-size: 1.0rem; padding: 11px 16px; min-height: 46px; }
+            .mode-tab { font-size: 0.84rem; padding: 8px 6px; }
         }
     </style>
 </head>
@@ -277,7 +331,7 @@
 
     <canvas id="gameCanvas"></canvas>
 
-    <div class="footer-credit">🧱 <span>Flyin' Brick</span> • Gemaakt door <span>Manoah B.</span></div>
+    <div class="footer-credit" id="footer-credit">🧱 <span>Flyin' Brick</span> • Gemaakt door <span>Manoah B.</span></div>
 
     <!-- STARTSCHERM -->
     <div id="start-screen" class="overlay">
@@ -288,14 +342,27 @@
                 <div class="stud" style="background: var(--blue);"></div>
                 <div class="stud" style="background: var(--green);"></div>
             </div>
-            <h1 class="game-title">FLYIN' BRICK</h1>
+            <h1 class="game-title" id="menu-game-title">FLYIN' BRICK</h1>
             <div class="creator-badge">
                 <span class="creator-dot"></span>
                 Gemaakt door Manoah B.
                 <span class="creator-dot"></span>
             </div>
-            <p class="intro-text">
-                Je hebt <b>3 levens</b>! Vlieg door <b>Tilburg (LVL 1)</b>, <b>Ruimte (LVL 2)</b>, <b>Bos (LVL 3)</b>, <b>Zee (LVL 4)</b>, <b>Dinotijd (LVL 5)</b>, <b>Oertijd (LVL 6)</b> en <b>Middeleeuwen (LVL 7)</b>! Pak glimmende schatten, <b>❤️ hartjes</b> voor extra levens en <b>🛡️ schilden</b> voor 10s een onsterfelijke glazen bal!
+
+            <!-- MODUS SELECTIE KNOPPEN -->
+            <div class="mode-switcher" role="tablist" aria-label="Kies spelmodus">
+                <button id="mode-fly" type="button" class="mode-tab active-fly">
+                    <span>🦸 FLYIN' BRICK</span>
+                    <small>Vliegen &amp; Zweven</small>
+                </button>
+                <button id="mode-walk" type="button" class="mode-tab">
+                    <span>🏃 WALKIN' BRINK</span>
+                    <small>Rennen &amp; Springen</small>
+                </button>
+            </div>
+
+            <p class="intro-text" id="menu-intro-text">
+                Je hebt <b>3 levens</b>! Houd ingedrukt om te vliegen door <b>Tilburg (LVL 1)</b>, <b>Ruimte (LVL 2)</b>, <b>Bos (LVL 3)</b>, <b>Zee (LVL 4)</b>, <b>Dinotijd (LVL 5)</b>, <b>Oertijd (LVL 6)</b> en <b>Middeleeuwen (LVL 7)</b>! Pak glimmende schatten, <b>❤️ hartjes</b> en <b>🛡️ schilden</b>!
             </p>
             <div class="btn-row">
                 <button id="btn-music-start" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
@@ -320,6 +387,7 @@
             <div class="btn-row">
                 <button id="btn-resume" type="button" class="brick-btn green large">▶ VERDER SPELEN</button>
                 <button id="btn-restart-pause" type="button" class="brick-btn yellow large">🔄 OPNIEUW</button>
+                <button id="btn-menu-pause" type="button" class="brick-btn blue large">🏠 HOOFDMENU</button>
             </div>
         </div>
     </div>
@@ -351,30 +419,36 @@
             </div>
             <div class="btn-row">
                 <button id="btn-restart" type="button" class="brick-btn green large">🔄 OPNIEUW SPELEN</button>
+                <button id="btn-menu-gameover" type="button" class="brick-btn blue large">🏠 HOOFDMENU</button>
             </div>
         </div>
     </div>
 
     <script>
         (function () {
-            const HIGHSCORE_KEY = 'flyin_brick_manoah_highscore_v5';
+            const HIGHSCORE_KEYS = {
+                FLY: 'flyin_brick_manoah_highscore_v5',
+                WALK: 'walkin_brink_manoah_highscore_v1'
+            };
 
-            // 1. Blijvende Highscore-opslag
+            // 1. Blijvende Highscore-opslag per spelmodus
             const Storage = {
-                fallback: 0,
-                get() {
-                    let best = this.fallback;
+                fallback: { FLY: 0, WALK: 0 },
+                get(mode) {
+                    const m = mode || 'FLY';
+                    let best = this.fallback[m] || 0;
                     try {
-                        const val = parseInt(window.localStorage.getItem(HIGHSCORE_KEY), 10);
+                        const val = parseInt(window.localStorage.getItem(HIGHSCORE_KEYS[m]), 10);
                         if (!Number.isNaN(val) && val > best) best = val;
                     } catch (e) {}
                     return best;
                 },
-                set(val) {
+                set(mode, val) {
+                    const m = mode || 'FLY';
                     const clean = Math.max(0, Math.floor(val));
-                    if (clean > this.fallback) this.fallback = clean;
+                    if (clean > (this.fallback[m] || 0)) this.fallback[m] = clean;
                     try {
-                        window.localStorage.setItem(HIGHSCORE_KEY, String(clean));
+                        window.localStorage.setItem(HIGHSCORE_KEYS[m], String(clean));
                     } catch (e) {}
                 }
             };
@@ -421,6 +495,13 @@
                 },
                 flap() {
                     this.tone(240, 'triangle', 0.09, 0.08, 430, 0);
+                },
+                jump(isDouble) {
+                    if (isDouble) {
+                        this.tone(420, 'square', 0.11, 0.09, 760, 0);
+                    } else {
+                        this.tone(290, 'square', 0.12, 0.1, 580, 0);
+                    }
                 },
                 coin() {
                     this.tone(987.77, 'square', 0.07, 0.1, null, 0);
@@ -827,6 +908,13 @@
             const pauseScreen = document.getElementById('pause-screen');
             const gameoverScreen = document.getElementById('gameover-screen');
 
+            const modeFlyBtn = document.getElementById('mode-fly');
+            const modeWalkBtn = document.getElementById('mode-walk');
+            const menuGameTitle = document.getElementById('menu-game-title');
+            const menuIntroText = document.getElementById('menu-intro-text');
+            const btnStart = document.getElementById('btn-start');
+            const footerCredit = document.getElementById('footer-credit');
+
             // 5. Werelden (cyclus van 7 werelden, vanaf Level 8 weer Tilburg)
             const WORLDS = [
                 { id: 'TILBURG',  label: 'TILBURG',      item: 'COIN',    pts: 25, banner: 'WELKOM IN TILBURG!' },
@@ -838,6 +926,7 @@
                 { id: 'MEDIEVAL', label: 'MIDDELEEUWEN', item: 'CROWN',   pts: 55, banner: 'LEVEL 7: MIDDELEEUWEN! PAK KRONEN!' }
             ];
 
+            let gameMode = 'FLY'; // 'FLY' = Flyin' Brick, 'WALK' = Walkin' Brink
             let state = 'START';
             let score = 0;
             let levelTier = 0;
@@ -846,7 +935,7 @@
             let shieldTimer = 0; // 10 seconden glazen-bal schild
             let heartSpawnedForTier = -1;
             let shieldSpawnedForBlock = -1;
-            let highScore = Storage.get();
+            let highScore = Storage.get(gameMode);
             hudHighscore.textContent = highScore;
 
             let pressing = false;
@@ -903,7 +992,10 @@
                 gravity: 1120,
                 thrust: -2500,
                 tilt: 0,
-                cape: 0
+                cape: 0,
+                runCycle: 0,
+                grounded: false,
+                jumpsUsed: 0
             };
 
             function vw() { return window.innerWidth || 800; }
@@ -926,6 +1018,82 @@
             }
             window.addEventListener('resize', resize);
             resize();
+
+            // Modus wisselen tussen Flyin' Brick en Walkin' Brink
+            function setGameMode(mode) {
+                gameMode = mode === 'WALK' ? 'WALK' : 'FLY';
+                highScore = Storage.get(gameMode);
+                hudHighscore.textContent = highScore;
+
+                if (gameMode === 'WALK') {
+                    modeFlyBtn.classList.remove('active-fly');
+                    modeWalkBtn.classList.add('active-walk');
+                    menuGameTitle.textContent = "WALKIN' BRINK";
+                    menuGameTitle.classList.add('walk-mode');
+                    menuIntroText.innerHTML = "Je rent automatisch met <b>3 levens</b>! Druk of tik om te <b>springen</b> (en nog eens in de lucht voor een <b>dubbele sprong</b>!) over blokken en vijanden door alle <b>7 werelden</b> en pak zwevende schatten, <b>❤️ hartjes</b> en <b>🛡️ schilden</b>!";
+                    btnStart.textContent = "▶ START RENNEN";
+                    footerCredit.innerHTML = "🏃 <span>Walkin' Brink</span> • Gemaakt door <span>Manoah B.</span>";
+                } else {
+                    modeWalkBtn.classList.remove('active-walk');
+                    modeFlyBtn.classList.add('active-fly');
+                    menuGameTitle.textContent = "FLYIN' BRICK";
+                    menuGameTitle.classList.remove('walk-mode');
+                    menuIntroText.innerHTML = "Je hebt <b>3 levens</b>! Houd ingedrukt om te vliegen door <b>Tilburg (LVL 1)</b>, <b>Ruimte (LVL 2)</b>, <b>Bos (LVL 3)</b>, <b>Zee (LVL 4)</b>, <b>Dinotijd (LVL 5)</b>, <b>Oertijd (LVL 6)</b> en <b>Middeleeuwen (LVL 7)</b>! Pak glimmende schatten, <b>❤️ hartjes</b> en <b>🛡️ schilden</b>!";
+                    btnStart.textContent = "▶ START VLUCHT";
+                    footerCredit.innerHTML = "🧱 <span>Flyin' Brick</span> • Gemaakt door <span>Manoah B.</span>";
+                }
+            }
+
+            function returnToMainMenu() {
+                state = 'START';
+                pressing = false;
+                Music.stop();
+                rocks = [];
+                birds = [];
+                coins = [];
+                cameos = [];
+                particles = [];
+                popups = [];
+                shieldTimer = 0;
+                invulnTimer = 0;
+                lives = 3;
+                syncLivesUI();
+                pauseScreen.classList.add('hidden');
+                gameoverScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+                btnPause.textContent = '⏸ PAUZE';
+                setGameMode(gameMode);
+            }
+
+            // Springactie voor Walkin' Brink (inclusief dubbele sprong in de lucht)
+            function triggerJump() {
+                if (gameMode !== 'WALK' || state !== 'PLAYING') return;
+                if (player.grounded || player.jumpsUsed < 2) {
+                    const isDouble = !player.grounded && player.jumpsUsed === 1;
+                    const jumpBase = isDouble ? -520 : -615;
+                    player.vy = jumpBase * Math.sqrt(scale);
+                    player.grounded = false;
+                    player.jumpsUsed++;
+                    SFX.jump(isDouble);
+
+                    // Kleine stofwolkjes bij afzet of dubbele sprong
+                    const footX = player.x + player.w * 0.45;
+                    const footY = player.y + player.h;
+                    for (let i = 0; i < (isDouble ? 7 : 5); i++) {
+                        particles.push({
+                            x: footX + (Math.random() - 0.5) * 14,
+                            y: footY - 3,
+                            vx: -60 - Math.random() * 110,
+                            vy: -25 - Math.random() * 65,
+                            sz: (5 + Math.random() * 4) * scale,
+                            col: isDouble ? '#fde047' : '#f1f5f9',
+                            rot: Math.random() * 6,
+                            vRot: (Math.random() - 0.5) * 10,
+                            life: 0.32 + Math.random() * 0.15
+                        });
+                    }
+                }
+            }
 
             // 6. Brick Tekenhulpfuncties
             function drawBrick(x, y, w, h, color, studs) {
@@ -1440,28 +1608,37 @@
                 }
             }
 
-            // 8. Speler Tekenen + Glazen Bal bij Schild (laatste 3 seconden uitfaden)
+            // 8. Speler Tekenen (Vliegend in Flyin' Brick, Rennend & Springend in Walkin' Brink) + Glazen Bal bij Schild
             function drawPlayer(dt) {
                 if (shieldTimer <= 0 && invulnTimer > 0 && Math.floor(invulnTimer * 16) % 2 === 1) {
                     return;
                 }
 
-                const targetTilt = Math.max(-0.4, Math.min(0.45, player.vy * 0.00085));
+                const isWalk = gameMode === 'WALK';
+                let targetTilt = 0;
+                if (isWalk) {
+                    targetTilt = player.grounded ? 0.05 : Math.max(-0.22, Math.min(0.24, player.vy * 0.00035));
+                    player.runCycle += dt * (player.grounded ? 15 : 6);
+                } else {
+                    targetTilt = Math.max(-0.4, Math.min(0.45, player.vy * 0.00085));
+                }
+
                 player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 12);
-                player.cape += dt * (pressing ? 18 : 11);
+                player.cape += dt * (isWalk ? 15 : (pressing ? 18 : 11));
 
                 const cx = player.x + player.w / 2;
                 const cy = player.y + player.h / 2;
+                const runBounce = (isWalk && player.grounded) ? Math.abs(Math.sin(player.runCycle)) * -2.8 : 0;
 
                 ctx.save();
-                ctx.translate(cx, cy);
+                ctx.translate(cx, cy + runBounce);
                 ctx.rotate(player.tilt);
                 ctx.scale(scale, scale);
 
                 const left = -22, top = -31;
                 const wave1 = Math.sin(player.cape) * 7;
                 const wave2 = Math.cos(player.cape * 0.85) * 9;
-                const capeLen = pressing ? 52 : 44;
+                const capeLen = isWalk ? 42 : (pressing ? 52 : 44);
 
                 // Rode cape
                 ctx.beginPath();
@@ -1476,13 +1653,35 @@
                 ctx.strokeStyle = '#1e293b';
                 ctx.stroke();
 
-                // Zwarte benen
-                ctx.fillStyle = '#111317';
-                ctx.fillRect(left + 10, top + 45, 11, 17);
-                ctx.strokeRect(left + 10, top + 45, 11, 17);
-                ctx.fillStyle = '#1b1d21';
-                ctx.fillRect(left + 18, top + 44, 13, 17);
-                ctx.strokeRect(left + 18, top + 44, 13, 17);
+                // Zwarte benen (rennende pasbeweging in Walkin' Brink)
+                if (isWalk) {
+                    const stride = player.grounded ? Math.sin(player.runCycle) * 0.58 : (player.vy < 0 ? 0.45 : -0.35);
+
+                    // Achterste been
+                    ctx.save();
+                    ctx.translate(left + 17, top + 45);
+                    ctx.rotate(-stride);
+                    ctx.fillStyle = '#111317';
+                    ctx.fillRect(-5, 0, 10, 17);
+                    ctx.strokeRect(-5, 0, 10, 17);
+                    ctx.restore();
+
+                    // Voorste been
+                    ctx.save();
+                    ctx.translate(left + 23, top + 45);
+                    ctx.rotate(stride);
+                    ctx.fillStyle = '#1b1d21';
+                    ctx.fillRect(-5, 0, 11, 17);
+                    ctx.strokeRect(-5, 0, 11, 17);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = '#111317';
+                    ctx.fillRect(left + 10, top + 45, 11, 17);
+                    ctx.strokeRect(left + 10, top + 45, 11, 17);
+                    ctx.fillStyle = '#1b1d21';
+                    ctx.fillRect(left + 18, top + 44, 13, 17);
+                    ctx.strokeRect(left + 18, top + 44, 13, 17);
+                }
 
                 // Zwarte torso
                 ctx.beginPath();
@@ -1528,10 +1727,14 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // Zwarte arm & geel handje
+                // Zwarte arm & geel handje (zwaaiend tijdens het rennen in Walkin' Brink)
+                const armAng = isWalk
+                    ? (player.grounded ? Math.sin(player.runCycle + Math.PI) * 0.45 + 0.15 : -0.65)
+                    : (pressing ? -0.55 : -0.25);
+
                 ctx.save();
                 ctx.translate(left + 24, top + 31);
-                ctx.rotate(pressing ? -0.55 : -0.25);
+                ctx.rotate(armAng);
                 ctx.fillStyle = '#1b1d21';
                 ctx.fillRect(0, -3, 15, 7);
                 ctx.strokeRect(0, -3, 15, 7);
@@ -1557,7 +1760,6 @@
                     ctx.globalAlpha = ballAlpha;
                     const ballR = 45 * scale;
 
-                    // Transparante glazen vulling
                     const glassGrad = ctx.createRadialGradient(cx - ballR * 0.3, cy - ballR * 0.3, ballR * 0.1, cx, cy, ballR);
                     glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
                     glassGrad.addColorStop(0.65, 'rgba(125, 211, 252, 0.22)');
@@ -1567,21 +1769,18 @@
                     ctx.arc(cx, cy, ballR, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // Buitenste glazen rand
                     ctx.strokeStyle = '#bae6fd';
                     ctx.lineWidth = 3;
                     ctx.beginPath();
                     ctx.arc(cx, cy, ballR, 0, Math.PI * 2);
                     ctx.stroke();
 
-                    // Binnenste cyaan gloedring
                     ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
                     ctx.lineWidth = 1.5;
                     ctx.beginPath();
                     ctx.arc(cx, cy, ballR - 3 * scale, 0, Math.PI * 2);
                     ctx.stroke();
 
-                    // Glanzende lichtreflectie op het glas
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
                     ctx.beginPath();
                     ctx.ellipse(cx - ballR * 0.38, cy - ballR * 0.38, ballR * 0.24, ballR * 0.11, -0.65, 0, Math.PI * 2);
@@ -1642,7 +1841,6 @@
                         drawBrick(9 + t * 7, 17, 4, 8 + ((t + Math.round(flap * 0.2)) % 2) * 4, '#f472b6', false);
                     }
                 } else if (wIdx === 4) {
-                    // Dinotijd: Pteranodon
                     ctx.strokeStyle = '#1e293b';
                     ctx.lineWidth = 2;
                     ctx.fillStyle = '#b45309';
@@ -1697,7 +1895,6 @@
                     ctx.stroke();
 
                 } else if (wIdx === 5) {
-                    // Oertijd: Vliegende pijl
                     ctx.strokeStyle = '#1e293b';
                     ctx.lineWidth = 2;
                     ctx.fillStyle = '#ef4444';
@@ -1721,7 +1918,6 @@
                     ctx.stroke();
 
                 } else if (wIdx === 6) {
-                    // Middeleeuwen: Vliegend zwaard
                     ctx.strokeStyle = '#1e293b';
                     ctx.lineWidth = 2;
                     ctx.fillStyle = '#e2e8f0';
@@ -1749,7 +1945,6 @@
                     ctx.stroke();
 
                 } else {
-                    // Tilburg: Brick-vogel
                     drawBrick(38, 8, 10, 8, b.c2, false);
                     drawBrick(8, 4, 28, 18, b.c1, true);
                     drawBrick(2, 6, 12, 14, b.c1, false);
@@ -1767,7 +1962,6 @@
                 ctx.restore();
             }
 
-            // Glimmende aura voor alle verzamelbare items (inclusief hartje en schild)
             function drawShinyAura(r, phase, tint) {
                 const pulse = 0.5 + 0.5 * Math.sin(phase * 1.4);
                 const auraR = r * (1.6 + pulse * 0.35);
@@ -1805,7 +1999,6 @@
                 ctx.fillRect(sx - 4.5, sy - 1.5, 9, 3);
             }
 
-            // Collectibles: Munten, Planeten, Bladeren, Vissen, Dino-eieren, Botten, Kronen, Hartjes & Schilden
             function drawCollectible(c) {
                 ctx.save();
                 ctx.translate(c.x, c.y);
@@ -1813,7 +2006,6 @@
                 drawShinyAura(c.r, c.spin, c.kind);
 
                 if (c.kind === 'HEART') {
-                    // Extra Leven Hartje (per level 1x)
                     const beat = 1 + Math.sin(c.spin * 1.5) * 0.08;
                     const s = (c.r / 14) * beat;
                     ctx.scale(s, s);
@@ -1829,17 +2021,14 @@
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
-                    // Glansplekje
                     ctx.fillStyle = '#fca5a5';
                     ctx.beginPath();
                     ctx.arc(-5, -5, 2.3, 0, Math.PI * 2);
                     ctx.fill();
 
                 } else if (c.kind === 'SHIELD') {
-                    // Schild Power-up (per 3 levels 1x -> 10s glazen bal)
                     const s = c.r / 14;
                     ctx.scale(s, s);
-                    // Buitenste gouden schildrand
                     ctx.fillStyle = '#ffd500';
                     ctx.strokeStyle = '#1e293b';
                     ctx.lineWidth = 2.2;
@@ -1853,7 +2042,6 @@
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
-                    // Blauwe binnenkant
                     ctx.fillStyle = '#0284c7';
                     ctx.beginPath();
                     ctx.moveTo(0, -9);
@@ -1864,7 +2052,6 @@
                     ctx.lineTo(-8, -5.5);
                     ctx.closePath();
                     ctx.fill();
-                    // Witte glansstreep
                     ctx.fillStyle = '#bae6fd';
                     ctx.fillRect(-2, -6, 4, 12);
 
@@ -2000,7 +2187,6 @@
                 ctx.restore();
             }
 
-            // Zeldzame Vliegende Brick-Helden (Groot, Rocket, Luffy, Calcifer)
             function drawCameo(c) {
                 const bob = Math.sin(c.phase) * 7;
                 ctx.save();
@@ -2118,7 +2304,7 @@
                 ctx.restore();
             }
 
-            // 10. Spawnen, Levens, Schild & Botsingen
+            // 10. Spawnen, Levens, Schild & Botsingen (aangepast voor zowel Flyin' Brick als Walkin' Brink)
             function spawnBird(xOff, yPos, extraSpd) {
                 const pals = [
                     { c1: '#e3000b', c2: '#ff6b6b' },
@@ -2128,7 +2314,8 @@
                 const p = pals[Math.floor(Math.random() * pals.length)];
                 const wIdx = getWorldIndex();
                 const isProjectile = wIdx === 5 || wIdx === 6;
-                // Iets rustigere aanvalsnelheid zodat vijanden/pijlen/zwaarden beter te ontwijken zijn
+                const isWalk = gameMode === 'WALK';
+
                 birds.push({
                     x: vw() + 50 + xOff,
                     y: yPos,
@@ -2138,7 +2325,7 @@
                     spd: (isProjectile ? 82 : 45) + levelTier * 9 + extraSpd + Math.random() * 30,
                     wave: Math.random() * 6,
                     wing: Math.random() * 6,
-                    amp: isProjectile ? 3 * scale : Math.min(20, (12 + levelTier * 1.2) * scale),
+                    amp: isWalk ? (isProjectile ? 2 * scale : 7 * scale) : (isProjectile ? 3 * scale : Math.min(20, (12 + levelTier * 1.2) * scale)),
                     c1: p.c1,
                     c2: p.c2
                 });
@@ -2149,12 +2336,10 @@
                 const playH = vh() - groundH();
                 const topSafe = hudTop() + 10;
                 const world = getWorld();
+                const isWalk = gameMode === 'WALK';
 
                 rockTimer -= dt;
                 if (rockTimer <= 0) {
-                    const fromTop = Math.random() < 0.35;
-                    const rh = Math.max(54, playH * 0.15) + Math.random() * Math.max(20, Math.min(205 * scale, playH * 0.35) - 54);
-                    const rw = Math.round((64 + Math.floor(Math.random() * 2) * 22) * scale);
                     const wIdx = getWorldIndex();
                     const cols = [
                         Math.random() < 0.4 ? ['#7c4722', '#522d13'] : ['#7c858e', '#525960'],
@@ -2166,45 +2351,83 @@
                         ['#94a3b8', '#475569']
                     ][wIdx];
 
-                    rocks.push({
-                        x: w + 45,
-                        y: fromTop ? 0 : playH - rh,
-                        w: rw,
-                        h: rh,
-                        fromTop,
-                        c1: cols[0],
-                        c2: cols[1]
-                    });
-                    rockTimer = Math.max(1.1, 1.75 - (speed - 265) / 520) + Math.random() * 0.65;
+                    if (isWalk) {
+                        // In Walkin' Brink staan alle rots/brick-obstakels op de grond om overheen te springen
+                        const tiers = [44, 66, 88];
+                        const maxTier = levelTier >= 2 ? 3 : 2;
+                        const rh = Math.round(tiers[Math.floor(Math.random() * maxTier)] * scale);
+                        const rw = Math.round((44 + Math.floor(Math.random() * 2) * 22) * scale);
+                        rocks.push({
+                            x: w + 45,
+                            y: playH - rh,
+                            w: rw,
+                            h: rh,
+                            fromTop: false,
+                            c1: cols[0],
+                            c2: cols[1]
+                        });
+                        rockTimer = Math.max(1.15, 1.85 - (speed - 265) / 520) + Math.random() * 0.65;
+                    } else {
+                        const fromTop = Math.random() < 0.35;
+                        const rh = Math.max(54, playH * 0.15) + Math.random() * Math.max(20, Math.min(205 * scale, playH * 0.35) - 54);
+                        const rw = Math.round((64 + Math.floor(Math.random() * 2) * 22) * scale);
+                        rocks.push({
+                            x: w + 45,
+                            y: fromTop ? 0 : playH - rh,
+                            w: rw,
+                            h: rh,
+                            fromTop,
+                            c1: cols[0],
+                            c2: cols[1]
+                        });
+                        rockTimer = Math.max(1.1, 1.75 - (speed - 265) / 520) + Math.random() * 0.65;
+                    }
                 }
 
                 birdTimer -= dt;
                 if (birdTimer <= 0) {
-                    const botSafe = playH - Math.round(76 * scale);
-                    const range = Math.max(60, botSafe - topSafe);
-                    const y1 = topSafe + Math.random() * range;
-                    spawnBird(0, y1, 0);
+                    if (isWalk) {
+                        // In Walkin' Brink vliegen vogels/vijanden op springhoogte (laag of middelhoog)
+                        const lane = Math.random();
+                        let y1;
+                        if (lane < 0.65) {
+                            // Laag over de grond -> spring eroverheen!
+                            y1 = playH - Math.round((34 + Math.random() * 22) * scale);
+                        } else {
+                            // Middelhoog -> ren eronderdoor of spring eroverheen met dubbele sprong!
+                            y1 = playH - Math.round((86 + Math.random() * 34) * scale);
+                        }
+                        spawnBird(0, y1, 0);
+                        birdTimer = Math.max(1.25, 2.35 - levelTier * 0.16) + Math.random() * 0.65;
+                    } else {
+                        const botSafe = playH - Math.round(76 * scale);
+                        const range = Math.max(60, botSafe - topSafe);
+                        const y1 = topSafe + Math.random() * range;
+                        spawnBird(0, y1, 0);
 
-                    if (levelTier >= 2 && Math.random() < Math.min(0.75, (levelTier - 1) * 0.2)) {
-                        const gap = Math.max(95, 120 * scale);
-                        let y2 = y1 + (y1 < topSafe + range * 0.5 ? gap : -gap);
-                        y2 = Math.max(topSafe, Math.min(botSafe, y2));
-                        spawnBird(85 + Math.random() * 45, y2, 6);
+                        if (levelTier >= 2 && Math.random() < Math.min(0.75, (levelTier - 1) * 0.2)) {
+                            const gap = Math.max(95, 120 * scale);
+                            let y2 = y1 + (y1 < topSafe + range * 0.5 ? gap : -gap);
+                            y2 = Math.max(topSafe, Math.min(botSafe, y2));
+                            spawnBird(85 + Math.random() * 45, y2, 6);
+                        }
+                        if (levelTier >= 4 && Math.random() < Math.min(0.45, (levelTier - 3) * 0.15)) {
+                            spawnBird(170 + Math.random() * 40, topSafe + Math.random() * range, 12);
+                        }
+                        birdTimer = Math.max(0.95, 2.2 - levelTier * 0.18) + Math.random() * 0.55;
                     }
-                    if (levelTier >= 4 && Math.random() < Math.min(0.45, (levelTier - 3) * 0.15)) {
-                        spawnBird(170 + Math.random() * 40, topSafe + Math.random() * range, 12);
-                    }
-                    birdTimer = Math.max(0.95, 2.2 - levelTier * 0.18) + Math.random() * 0.55;
                 }
 
-                // Wereld-specifieke glimmende collectibles
+                // Wereld-specifieke glimmende collectibles (in Walkin' Brink in een mooie springboog boven de grond!)
                 coinTimer -= dt;
                 if (coinTimer <= 0) {
-                    const cy = topSafe + 16 + Math.random() * Math.max(50, playH - topSafe - 110);
                     const count = 1 + Math.floor(Math.random() * 3);
                     const planetCols = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399'];
                     const leafCols = ['#f97316', '#eab308', '#dc2626', '#65a30d'];
                     const fishCols = ['#fb923c', '#38bdf8', '#facc15', '#f472b6'];
+
+                    const jumpReachY = playH - Math.round((95 + Math.random() * 90) * scale);
+                    const flyReachY = topSafe + 16 + Math.random() * Math.max(50, playH - topSafe - 110);
 
                     for (let i = 0; i < count; i++) {
                         let col = '#ffd500';
@@ -2215,9 +2438,13 @@
                         else if (world.item === 'BONE') col = '#f8fafc';
                         else if (world.item === 'CROWN') col = '#ffd500';
 
+                        const itemY = isWalk
+                            ? Math.max(topSafe + 25, jumpReachY - Math.sin((i / Math.max(1, count - 1)) * Math.PI) * 34 * scale)
+                            : flyReachY + Math.sin(i) * 14;
+
                         coins.push({
                             x: w + 45 + i * Math.round(40 * scale),
-                            y: cy + Math.sin(i) * 14,
+                            y: itemY,
                             r: Math.round(14 * scale),
                             spin: i * 0.5,
                             kind: world.item,
@@ -2232,7 +2459,9 @@
                 if (heartSpawnedForTier < levelTier) {
                     heartTimer -= dt;
                     if (heartTimer <= 0) {
-                        const hy = topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
+                        const hy = isWalk
+                            ? Math.max(topSafe + 30, playH - Math.round((115 + Math.random() * 65) * scale))
+                            : topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
                         coins.push({
                             x: w + 55,
                             y: hy,
@@ -2251,7 +2480,9 @@
                 if (shieldSpawnedForBlock < threeLevelBlock) {
                     shieldTimerSpawn -= dt;
                     if (shieldTimerSpawn <= 0) {
-                        const sy = topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
+                        const sy = isWalk
+                            ? Math.max(topSafe + 30, playH - Math.round((120 + Math.random() * 65) * scale))
+                            : topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
                         coins.push({
                             x: w + 75,
                             y: sy,
@@ -2271,7 +2502,9 @@
                     const pool = ['GROOT', 'ROCKET', 'LUFFY', 'CALCIFER'].filter((t) => t !== lastCameoType);
                     const chosen = pool[Math.floor(Math.random() * pool.length)];
                     lastCameoType = chosen;
-                    const cy = topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
+                    const cy = isWalk
+                        ? Math.max(topSafe + 30, playH - Math.round((125 + Math.random() * 55) * scale))
+                        : topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
                     cameos.push({
                         x: w + 60,
                         y: cy,
@@ -2325,13 +2558,21 @@
                 SFX.hurt();
                 invulnTimer = 2.0;
                 const playH = vh() - groundH();
-                if (hitGround) {
-                    player.y = Math.max(hudTop() + 20, playH * 0.42);
+
+                if (gameMode === 'WALK') {
+                    player.y = playH - player.h;
+                    player.vy = -260;
+                    player.grounded = false;
+                    player.jumpsUsed = 1;
+                } else {
+                    if (hitGround) {
+                        player.y = Math.max(hudTop() + 20, playH * 0.42);
+                    }
+                    player.vy = -210;
                 }
-                player.vy = -210;
 
                 const safeLeft = player.x - 90 * scale;
-                const safeRight = player.x + 210 * scale;
+                const safeRight = player.x + 230 * scale;
                 rocks = rocks.filter((r) => r.x + r.w < safeLeft || r.x > safeRight);
                 birds = birds.filter((b) => b.x + b.w < safeLeft || b.x > safeRight);
 
@@ -2351,7 +2592,7 @@
                 let isRec = false;
                 if (final > highScore) {
                     highScore = final;
-                    Storage.set(highScore);
+                    Storage.set(gameMode, highScore);
                     hudHighscore.textContent = highScore;
                     isRec = true;
                 }
@@ -2393,32 +2634,59 @@
                     addPopup(player.x + 30, player.y - 16, 'LVL ' + lvl + ' • ' + w.label, '#fb923c');
                 }
 
-                if (pressing) {
-                    player.vy += player.thrust * dt;
-                    flapTimer -= dt;
-                    if (flapTimer <= 0) {
-                        SFX.flap();
-                        flapTimer = 0.16;
+                if (gameMode === 'WALK') {
+                    // Walkin' Brink zwaartekracht & variabele spronghoogte
+                    const walkGravity = 1580;
+                    if (pressing && player.vy < -140) {
+                        player.vy += (walkGravity * 0.62) * dt;
+                    } else {
+                        player.vy += walkGravity * dt;
+                    }
+
+                    player.vy = Math.max(-720, Math.min(780, player.vy));
+                    player.y += player.vy * dt;
+
+                    if (player.y < 10) {
+                        player.y = 10;
+                        if (player.vy < 0) player.vy = 0;
+                    }
+
+                    if (player.y + player.h >= playH) {
+                        player.y = playH - player.h;
+                        player.vy = 0;
+                        player.grounded = true;
+                        player.jumpsUsed = 0;
+                    } else {
+                        player.grounded = false;
                     }
                 } else {
-                    player.vy += player.gravity * dt;
-                }
-
-                player.vy = Math.max(-460, Math.min(540, player.vy));
-                player.y += player.vy * dt;
-
-                if (player.y < 10) {
-                    player.y = 10;
-                    if (player.vy < 0) player.vy = 0;
-                }
-                if (player.y + player.h >= playH) {
-                    player.y = playH - player.h;
-                    if (shieldTimer > 0) {
-                        // Glazen bal stuitert veilig omhoog van de bodem
-                        player.vy = -260;
+                    // Flyin' Brick zwaartekracht & stuwkracht
+                    if (pressing) {
+                        player.vy += player.thrust * dt;
+                        flapTimer -= dt;
+                        if (flapTimer <= 0) {
+                            SFX.flap();
+                            flapTimer = 0.16;
+                        }
                     } else {
-                        loseLife('Je botste hard op de bodem!', true);
-                        if (state === 'GAMEOVER') return;
+                        player.vy += player.gravity * dt;
+                    }
+
+                    player.vy = Math.max(-460, Math.min(540, player.vy));
+                    player.y += player.vy * dt;
+
+                    if (player.y < 10) {
+                        player.y = 10;
+                        if (player.vy < 0) player.vy = 0;
+                    }
+                    if (player.y + player.h >= playH) {
+                        player.y = playH - player.h;
+                        if (shieldTimer > 0) {
+                            player.vy = -260;
+                        } else {
+                            loseLife('Je botste hard op de bodem!', true);
+                            if (state === 'GAMEOVER') return;
+                        }
                     }
                 }
 
@@ -2435,7 +2703,7 @@
                     const r = rocks[i];
                     r.x -= speed * dt;
                     if (invulnTimer <= 0 && shieldTimer <= 0 && hit(pBox, { x: r.x + 5, y: r.y + 4, w: r.w - 10, h: r.h - 8 })) {
-                        loseLife('Je vloog tegen een gestapeld obstakel!', false);
+                        loseLife(gameMode === 'WALK' ? 'Je struikelde tegen een gestapeld blok!' : 'Je vloog tegen een gestapeld obstakel!', false);
                         if (state === 'GAMEOVER') return;
                         break;
                     }
@@ -2522,6 +2790,9 @@
             function startGame() {
                 SFX.init();
                 resize();
+                highScore = Storage.get(gameMode);
+                hudHighscore.textContent = highScore;
+
                 score = 0;
                 levelTier = 0;
                 lives = 3;
@@ -2551,8 +2822,18 @@
                 shieldTimerSpawn = 5.0 + Math.random() * 3.0;
                 cameoTimer = 7.5 + Math.random() * 5;
 
-                player.y = Math.max(hudTop() + 12, (vh() - groundH()) * 0.38);
-                player.vy = -120;
+                const playH = vh() - groundH();
+                if (gameMode === 'WALK') {
+                    player.y = playH - player.h;
+                    player.vy = 0;
+                    player.grounded = true;
+                    player.jumpsUsed = 0;
+                } else {
+                    player.y = Math.max(hudTop() + 12, playH * 0.38);
+                    player.vy = -120;
+                    player.grounded = false;
+                    player.jumpsUsed = 0;
+                }
                 player.tilt = 0;
 
                 startScreen.classList.add('hidden');
@@ -2608,9 +2889,14 @@
                 if (SFX.enabled) SFX.coin();
             }
 
+            modeFlyBtn.addEventListener('click', (e) => { e.stopPropagation(); setGameMode('FLY'); });
+            modeWalkBtn.addEventListener('click', (e) => { e.stopPropagation(); setGameMode('WALK'); });
+
             document.getElementById('btn-start').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
             document.getElementById('btn-restart').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
             document.getElementById('btn-restart-pause').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-menu-pause').addEventListener('click', (e) => { e.stopPropagation(); returnToMainMenu(); });
+            document.getElementById('btn-menu-gameover').addEventListener('click', (e) => { e.stopPropagation(); returnToMainMenu(); });
             document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopPropagation(); if (state === 'PAUSED') togglePause(); });
             btnPause.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'PLAYING' || state === 'PAUSED') togglePause(); });
 
@@ -2622,11 +2908,19 @@
             window.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                     e.preventDefault();
+                    if (e.repeat) return;
                     if (state === 'START' || state === 'GAMEOVER') {
                         startGame();
                         pressing = true;
+                        if (gameMode === 'WALK') triggerJump();
                     } else if (state === 'PLAYING') {
                         pressing = true;
+                        if (gameMode === 'WALK') triggerJump();
+                    }
+                } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                    if (state === 'START') {
+                        e.preventDefault();
+                        setGameMode(gameMode === 'FLY' ? 'WALK' : 'FLY');
                     }
                 } else if (e.code === 'Enter') {
                     if (state === 'START' || state === 'GAMEOVER') startGame();
@@ -2641,7 +2935,10 @@
             });
 
             canvas.addEventListener('mousedown', (e) => {
-                if (e.button === 0 && state === 'PLAYING') pressing = true;
+                if (e.button === 0 && state === 'PLAYING') {
+                    pressing = true;
+                    if (gameMode === 'WALK') triggerJump();
+                }
             });
             window.addEventListener('mouseup', () => { pressing = false; });
 
@@ -2650,6 +2947,7 @@
                     e.preventDefault();
                     SFX.init();
                     pressing = true;
+                    if (gameMode === 'WALK') triggerJump();
                 }
             }, { passive: false });
             canvas.addEventListener('touchmove', (e) => {
@@ -2666,9 +2964,18 @@
 
                 const moving = state === 'PLAYING' || state === 'START';
                 if (state === 'START') {
-                    worldDist += 120 * dt;
-                    player.y = (vh() - groundH()) * 0.44 + Math.sin(now * 0.004) * 16;
-                    player.vy = Math.cos(now * 0.004) * 35;
+                    const playH = vh() - groundH();
+                    if (gameMode === 'WALK') {
+                        worldDist += 165 * dt;
+                        player.y = playH - player.h;
+                        player.vy = 0;
+                        player.grounded = true;
+                    } else {
+                        worldDist += 120 * dt;
+                        player.y = playH * 0.44 + Math.sin(now * 0.004) * 16;
+                        player.vy = Math.cos(now * 0.004) * 35;
+                        player.grounded = false;
+                    }
                 } else if (state === 'PLAYING') {
                     update(dt);
                 }
@@ -2739,6 +3046,7 @@
             }
 
             window.onload = function () {
+                setGameMode('FLY');
                 lastTime = performance.now();
                 requestAnimationFrame(loop);
             };
