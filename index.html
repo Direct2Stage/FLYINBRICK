@@ -58,12 +58,12 @@
     #hud {
       position: absolute;
       top: max(10px, env(safe-area-inset-top));
-      left: max(12px, env(safe-area-inset-left));
-      right: max(12px, env(safe-area-inset-right));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 6px;
       pointer-events: none;
       z-index: 10;
     }
@@ -71,20 +71,25 @@
     .hud-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+    }
+
+    .hud-group.right {
+      justify-content: flex-end;
     }
 
     .brick-pill {
       background: #ffd500;
       color: #111;
       font-weight: 900;
-      font-size: clamp(12px, 2vw, 15px);
-      padding: 6px 12px;
+      font-size: clamp(11px, 2.4vw, 15px);
+      padding: 5px 10px;
       border: 3px solid #111;
       border-radius: 6px;
       box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 3px 0 #111;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
     }
 
     .brick-pill.blue { background: #1e88e5; color: #fff; }
@@ -96,12 +101,13 @@
       background: #43a047;
       color: #fff;
       font-weight: 900;
-      font-size: clamp(11px, 1.8vw, 14px);
-      padding: 6px 10px;
+      font-size: clamp(11px, 2.3vw, 14px);
+      padding: 5px 9px;
       border: 3px solid #111;
       border-radius: 6px;
       box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #111;
       transition: transform 0.08s;
+      white-space: nowrap;
     }
 
     .hud-btn:active {
@@ -118,12 +124,12 @@
     #hud-credit {
       position: absolute;
       bottom: max(8px, env(safe-area-inset-bottom));
-      right: max(12px, env(safe-area-inset-right));
+      right: max(10px, env(safe-area-inset-right));
       background: rgba(17, 17, 17, 0.8);
       color: #ffd500;
       font-weight: 800;
-      font-size: 12px;
-      padding: 4px 10px;
+      font-size: 11px;
+      padding: 4px 9px;
       border: 2px solid #ffd500;
       border-radius: 5px;
       pointer-events: none;
@@ -152,9 +158,9 @@
       border: 4px solid #111;
       border-radius: 12px;
       box-shadow: inset 0 5px 0 #fff, 0 10px 0 #111;
-      max-width: 460px;
+      max-width: 440px;
       width: 100%;
-      padding: 22px;
+      padding: 20px 18px;
       text-align: center;
       color: #111;
     }
@@ -164,9 +170,9 @@
       background: #e53935;
       color: #ffd500;
       text-shadow: 3px 3px 0 #111;
-      font-size: clamp(28px, 6vw, 42px);
+      font-size: clamp(26px, 7vw, 42px);
       font-weight: 900;
-      padding: 6px 18px;
+      padding: 6px 16px;
       border: 4px solid #111;
       border-radius: 8px;
       box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35), 0 5px 0 #111;
@@ -183,34 +189,34 @@
       padding: 4px 12px;
       border: 3px solid #111;
       border-radius: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .short-desc {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #263238;
       line-height: 1.4;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .toggle-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
     .toggle-btn {
       flex: 1;
-      min-width: 130px;
+      min-width: 120px;
       cursor: pointer;
       background: #1e88e5;
       color: #fff;
       font-weight: 900;
-      font-size: 14px;
-      padding: 10px 12px;
+      font-size: 13px;
+      padding: 10px 10px;
       border: 3px solid #111;
       border-radius: 8px;
       box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #111;
@@ -223,21 +229,21 @@
 
     .action-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
     .btn-primary {
       flex: 2;
-      min-width: 170px;
+      min-width: 160px;
       cursor: pointer;
       background: #43a047;
       color: #fff;
       text-shadow: 2px 2px 0 #111;
       font-weight: 900;
-      font-size: 18px;
-      padding: 13px 18px;
+      font-size: 17px;
+      padding: 12px 16px;
       border: 4px solid #111;
       border-radius: 8px;
       box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #111;
@@ -245,13 +251,13 @@
 
     .btn-download {
       flex: 1;
-      min-width: 130px;
+      min-width: 120px;
       cursor: pointer;
       background: #ffd500;
       color: #111;
       font-weight: 900;
-      font-size: 16px;
-      padding: 13px 14px;
+      font-size: 15px;
+      padding: 12px 12px;
       border: 4px solid #111;
       border-radius: 8px;
       box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.6), 0 5px 0 #111;
@@ -277,13 +283,13 @@
     }
 
     .stat-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #546e7a;
     }
 
     .stat-val {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 900;
       color: #111;
     }
@@ -318,7 +324,7 @@
         <div class="brick-pill blue" id="hud-high">RECORD: 0</div>
         <div class="brick-pill red" id="hud-level">LVL 1</div>
       </div>
-      <div class="hud-group">
+      <div class="hud-group right">
         <button class="hud-btn" id="hud-music-btn" type="button">🎵 MUZIEK: AAN</button>
         <button class="hud-btn" id="hud-sfx-btn" type="button">🔊 SFX: AAN</button>
         <button class="hud-btn" id="hud-pause-btn" type="button">⏸ PAUZE</button>
@@ -589,7 +595,6 @@
         return { notes: finishedNotes, duration: totalDur };
       }
 
-      // Probeer automatisch ./ELO.mid uit dezelfde map te laden
       try {
         fetch("./ELO.mid")
           .then(res => {
@@ -606,7 +611,6 @@
           .catch(() => {});
       } catch (e) {}
 
-      // Ingebouwde 8-bit chiptune fallback melodie
       const BUILTIN_STEP_SEC = 60 / 176 / 2;
       const BUILTIN_MELODY = [
         [0, 53, 1], [0, 0, 0], [0, 53, 1], [0, 0, 0],
@@ -757,23 +761,49 @@
       }
 
       /* =========================================================
-         3. GAME ENGINE & TILBURG SKYLINE IN BRICK-STIJL
+         3. RESPONSIEVE SCHALING & TILBURG SKYLINE IN BRICK-STIJL
          ========================================================= */
+      const shell = document.getElementById("game-shell");
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
 
-      const W = 960;
+      // Vaste logische hoogte; logische breedte W past zich automatisch aan de echte
+      // schermverhouding aan zodat niets op mobiel smal of uitgerekt wordt!
       const H = 560;
+      let W = 960;
       const GROUND_H = 56;
       const PLAY_H = H - GROUND_H;
       const SKYLINE_WIDTH = 1480;
 
+      const player = {
+        x: 150,
+        y: 230,
+        vy: 0,
+        w: 38,
+        h: 54,
+        tilt: 0
+      };
+
+      function updatePlayerHorizontalAnchor() {
+        // Op smalle staande telefoons staat de speler iets verder naar links zodat je genoeg zicht vooruit hebt
+        player.x = Math.max(58, Math.min(150, Math.round(W * 0.22)));
+      }
+
       function resizeCanvas() {
+        const rect = shell.getBoundingClientRect();
+        const viewW = Math.max(1, rect.width || window.innerWidth);
+        const viewH = Math.max(1, rect.height || window.innerHeight);
+        const aspect = viewW / viewH;
+
+        W = Math.max(300, Math.round(H * aspect));
         canvas.width = W;
         canvas.height = H;
+        updatePlayerHorizontalAnchor();
       }
+
       resizeCanvas();
       window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 120));
 
       let gameState = "START";
       let score = 0;
@@ -784,15 +814,6 @@
       let isHoldingFly = false;
       let frameCount = 0;
       let lastTime = 0;
-
-      const player = {
-        x: 150,
-        y: 230,
-        vy: 0,
-        w: 38,
-        h: 54,
-        tilt: 0
-      };
 
       let rocks = [];
       let birds = [];
@@ -805,9 +826,9 @@
 
       function initScenery() {
         clouds = [
-          { x: 120, y: 68, w: 96, speed: 18 },
-          { x: 450, y: 105, w: 120, speed: 14 },
-          { x: 780, y: 62, w: 84, speed: 22 }
+          { x: 90, y: 78, w: 96, speed: 18 },
+          { x: 340, y: 118, w: 112, speed: 14 },
+          { x: 640, y: 72, w: 84, speed: 22 }
         ];
       }
       initScenery();
@@ -852,20 +873,17 @@
         ctx.restore();
       }
 
-      // Uitgebreide Tilburg Skyline met 7 herkenbare gebouwen in Brick-stijl
+      // Tilburg Skyline met 7 herkenbare gebouwen in Brick-stijl
       function drawTilburgSkyline(offsetX) {
+        if (offsetX > W + 50 || offsetX + SKYLINE_WIDTH < -50) return;
         const base = PLAY_H;
 
-        // ---------------------------------------------------------
-        // 1. WESTPOINT (slanke hoge brick-toren met rode antenne)
-        // ---------------------------------------------------------
+        // 1. WESTPOINT
         const wpX = offsetX + 35;
         drawBrickRect(wpX, base - 285, 58, 285, "#455a64", 3);
         drawBrickRect(wpX + 8, base - 308, 42, 23, "#37474f", 2);
-        // Rode/witte zendmast
         ctx.fillStyle = "#e53935";
         ctx.fillRect(wpX + 27, base - 344, 4, 36);
-        // Raampjes met gele verlichting
         for (let r = 0; r < 12; r++) {
           for (let c = 0; c < 3; c++) {
             ctx.fillStyle = (r * 3 + c) % 4 === 0 ? "#ffd500" : "#90a4ae";
@@ -874,11 +892,8 @@
         }
         drawLandmarkLabel("WESTPOINT", wpX + 29, base - 22);
 
-        // ---------------------------------------------------------
-        // 2. VOGELTJESTOREN (hoge rood-witte vakwerk/brick uitkijktoren)
-        // ---------------------------------------------------------
+        // 2. VOGELTJESTOREN
         const vtX = offsetX + 145;
-        // Taps toelopende vakwerk-secties
         const vtLevels = [
           { w: 54, h: 48, col: "#e53935" },
           { w: 46, h: 48, col: "#ffffff" },
@@ -891,7 +906,6 @@
           curY -= lvl.h;
           const lx = vtX + (54 - lvl.w) / 2;
           drawBrickRect(lx, curY, lvl.w, lvl.h, lvl.col, 0);
-          // Kruisverband lijnen
           ctx.strokeStyle = "#111";
           ctx.lineWidth = 1.8;
           ctx.beginPath();
@@ -901,39 +915,29 @@
           ctx.lineTo(lx, curY + lvl.h);
           ctx.stroke();
         });
-        // Uitkijkplatform bovenin met brick-vogeltje
         drawBrickRect(vtX + 9, curY - 14, 36, 14, "#ffd500", 2);
         drawBrickRect(vtX + 22, curY - 26, 10, 8, "#1e88e5", 1);
         drawLandmarkLabel("VOGELTJESTOREN", vtX + 27, base - 22);
 
-        // ---------------------------------------------------------
-        // 3. TILBURG CENTRAAL STATION (golvend wit Kroepoekdak)
-        // ---------------------------------------------------------
+        // 3. TILBURG CENTRAAL STATION (Kroepoekdak)
         const stX = offsetX + 255;
-        // Glazen stationshal & rode pilaren
         drawBrickRect(stX + 12, base - 68, 186, 68, "#cfd8dc", 0);
         for (let p = 0; p < 6; p++) {
           drawBrickRect(stX + 18 + p * 34, base - 68, 10, 68, "#e53935", 0);
         }
-        // Karakteristiek golvend wit Kroepoekdak van bouwsteentjes
         for (let seg = 0; seg < 11; seg++) {
           const waveY = Math.sin(seg * 0.95) * 9;
           drawBrickRect(stX + seg * 19, base - 86 + waveY, 20, 17, "#ffffff", 1);
         }
-        // NS / Tilburg Centraal bord
         drawBrickRect(stX + 44, base - 109, 122, 19, "#1565c0", 5);
         ctx.fillStyle = "#ffd500";
         ctx.font = "900 10px sans-serif";
         ctx.fillText("TILBURG CENTRAAL", stX + 54, base - 96);
 
-        // ---------------------------------------------------------
-        // 4. POPPODIUM 013 (zwarte gevel met gele bollen & 013 logo)
-        // ---------------------------------------------------------
+        // 4. POPPODIUM 013
         const popX = offsetX + 510;
         drawBrickRect(popX, base - 122, 148, 122, "#1c1c1c", 6);
-        // Zilveren bovenrand
         drawBrickRect(popX, base - 134, 148, 12, "#90a4ae", 6);
-        // De beroemde gele/gouden bollen op de zwarte gevel van 013
         const bollen = [
           [22, -98, 11], [54, -84, 15], [95, -102, 12],
           [126, -78, 14], [32, -56, 13], [78, -52, 11], [116, -42, 10]
@@ -947,28 +951,20 @@
           ctx.fill();
           ctx.stroke();
         });
-        // Groot 013-schild
         drawBrickRect(popX + 44, base - 92, 60, 32, "#ffd500", 3);
         ctx.fillStyle = "#111";
         ctx.font = "900 20px sans-serif";
         ctx.fillText("013", popX + 56, base - 69);
 
-        // ---------------------------------------------------------
-        // 5. HET DRAAIEND HUIS (kunstwerk dat langzaam roteert!)
-        // ---------------------------------------------------------
+        // 5. HET DRAAIEND HUIS
         const dhX = offsetX + 705;
-        // Betonnen/grijze brick sokkel op de rotonde
         drawBrickRect(dhX + 24, base - 46, 36, 46, "#78909c", 0);
-        // Langzaam draaiend brick-huisje bovenop
         const spinPhase = Math.sin(frameCount * 0.025);
         const houseW = 48 + Math.abs(spinPhase) * 14;
         const hx = dhX + 42 - houseW / 2;
-        // Huislichaam (baksteenrood)
         drawBrickRect(hx, base - 96, houseW, 50, "#c62828", 0);
-        // Puntdak van bricks
         drawBrickRect(hx - 3, base - 110, houseW + 6, 14, "#37474f", 2);
         drawBrickRect(hx + 7, base - 122, Math.max(16, houseW - 14), 12, "#37474f", 1);
-        // Verschuivende ramen door het draaien
         const winOffset = spinPhase * 10;
         ctx.fillStyle = "#fff59d";
         ctx.strokeStyle = "#111";
@@ -977,20 +973,13 @@
         ctx.strokeRect(dhX + 34 + winOffset, base - 84, 12, 14);
         drawLandmarkLabel("DRAAIEND HUIS", dhX + 42, base - 22);
 
-        // ---------------------------------------------------------
-        // 6. HET WITTE PALEIS (Paleis-Raadhuis Willem II)
-        // ---------------------------------------------------------
+        // 6. HET WITTE PALEIS
         const wpPalX = offsetX + 825;
-        // Hoofdgebouw spierwit met gele zandsteen accenten
         drawBrickRect(wpPalX, base - 118, 175, 118, "#ffffff", 0);
-        // Middenrisaliet met kantelen & koninklijke klok
         drawBrickRect(wpPalX + 58, base - 146, 58, 146, "#f5f5f5", 3);
-        // Hoektorentjes
         drawBrickRect(wpPalX - 6, base - 134, 22, 134, "#eceff1", 1);
         drawBrickRect(wpPalX + 159, base - 134, 22, 134, "#eceff1", 1);
-        // Bordes & trap vooraan
         drawBrickRect(wpPalX + 64, base - 26, 46, 26, "#cfd8dc", 2);
-        // Koningsklok
         ctx.fillStyle = "#ffd500";
         ctx.strokeStyle = "#111";
         ctx.lineWidth = 2;
@@ -998,7 +987,6 @@
         ctx.arc(wpPalX + 87, base - 124, 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        // Statige paleisramen
         for (let r = 0; r < 2; r++) {
           for (let c = 0; c < 6; c++) {
             if (c === 2 || c === 3) continue;
@@ -1009,16 +997,11 @@
         }
         drawLandmarkLabel("HET WITTE PALEIS", wpPalX + 87, base - 22);
 
-        // ---------------------------------------------------------
-        // 7. DE KEMPENTOREN (open uitkijktoren in de Spoorzone)
-        // ---------------------------------------------------------
+        // 7. DE KEMPENTOREN
         const ktX = offsetX + 1065;
-        // Donkere stalen/brick hoekpilaren
         drawBrickRect(ktX, base - 235, 12, 235, "#37474f", 1);
         drawBrickRect(ktX + 58, base - 235, 12, 235, "#37474f", 1);
-        // Uitkijkplatform bovenop met gele reling
         drawBrickRect(ktX - 8, base - 252, 86, 17, "#ff6f00", 4);
-        // Karakteristieke zigzag-trappen naar boven
         ctx.strokeStyle = "#ffd500";
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -1034,7 +1017,6 @@
           }
         }
         ctx.stroke();
-        // Horizontale bordessen
         for (let b = 1; b < 7; b++) {
           drawBrickRect(ktX + 10, base - b * 33, 50, 6, "#546e7a", 0);
         }
@@ -1189,7 +1171,7 @@
         currentLevel = 1;
         levelUpBannerTimer = 0;
 
-        player.x = 150;
+        updatePlayerHorizontalAnchor();
         player.y = 220;
         player.vy = 0;
         player.tilt = 0;
@@ -1418,7 +1400,7 @@
         ctx.fillRect(0, 0, W, PLAY_H);
 
         // Brick Zon
-        drawBrickRect(W - 130, 42, 48, 48, "#ffd500", 2);
+        drawBrickRect(W - 88, 56, 48, 48, "#ffd500", 2);
 
         // Brick Wolken
         for (const c of clouds) {
@@ -1429,6 +1411,7 @@
         // Tilburg Skyline in Bricks (naadloos herhalend)
         drawTilburgSkyline(skylineScroll);
         drawTilburgSkyline(skylineScroll + SKYLINE_WIDTH);
+        drawTilburgSkyline(skylineScroll + SKYLINE_WIDTH * 2);
 
         // Obstakels & Bonus
         for (const r of rocks) drawRock(r);
@@ -1466,17 +1449,17 @@
           ctx.fillStyle = "#ffd500";
           ctx.strokeStyle = "#111";
           ctx.lineWidth = 4;
-          const bw = 310;
-          const bh = 46;
+          const bw = Math.min(W - 24, 300);
+          const bh = 44;
           const bx = (W - bw) / 2;
-          const by = 82;
+          const by = 92;
           ctx.fillRect(bx, by, bw, bh);
           ctx.strokeRect(bx, by, bw, bh);
 
           ctx.fillStyle = "#e53935";
-          ctx.font = "900 20px sans-serif";
+          ctx.font = "900 18px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("LEVEL " + currentLevel + "! MEER VOGELS!", W / 2, by + 30);
+          ctx.fillText("LEVEL " + currentLevel + "! MEER VOGELS!", W / 2, by + 28);
           ctx.restore();
         }
       }
