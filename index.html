@@ -1,1918 +1,2257 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>Flyin' Brick — Gemaakt door Manoah B.</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: manipulation;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #1b2838;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #game-shell {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      max-width: 1100px;
-      max-height: 700px;
-      background: #6ec6ff;
-      overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-      border: 4px solid #111;
-    }
-
-    @media (max-width: 1100px), (max-height: 700px) {
-      #game-shell {
-        max-width: 100%;
-        max-height: 100dvh;
-        border: none;
-      }
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* HUD Bovenbalk */
-    #hud {
-      position: absolute;
-      top: max(10px, env(safe-area-inset-top));
-      left: max(10px, env(safe-area-inset-left));
-      right: max(10px, env(safe-area-inset-right));
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .hud-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .hud-group.right {
-      justify-content: flex-end;
-    }
-
-    .brick-pill {
-      background: #ffd500;
-      color: #111;
-      font-weight: 900;
-      font-size: clamp(11px, 2.4vw, 15px);
-      padding: 5px 10px;
-      border: 3px solid #111;
-      border-radius: 6px;
-      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 3px 0 #111;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
-
-    .brick-pill.blue { background: #1e88e5; color: #fff; }
-    .brick-pill.red { background: #e53935; color: #fff; }
-
-    .hud-btn {
-      pointer-events: auto;
-      cursor: pointer;
-      background: #43a047;
-      color: #fff;
-      font-weight: 900;
-      font-size: clamp(11px, 2.3vw, 14px);
-      padding: 5px 9px;
-      border: 3px solid #111;
-      border-radius: 6px;
-      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #111;
-      transition: transform 0.08s;
-      white-space: nowrap;
-    }
-
-    .hud-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #111;
-    }
-
-    .hud-btn.off {
-      background: #616161;
-      color: #ddd;
-    }
-
-    /* Footer Credit tijdens spelen */
-    #hud-credit {
-      position: absolute;
-      bottom: max(8px, env(safe-area-inset-bottom));
-      right: max(10px, env(safe-area-inset-right));
-      background: rgba(17, 17, 17, 0.8);
-      color: #ffd500;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 4px 9px;
-      border: 2px solid #ffd500;
-      border-radius: 5px;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    /* Overlays (Start, Pauze, Game Over) */
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(13, 25, 42, 0.78);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 20;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .card {
-      background: #f5f7fa;
-      border: 4px solid #111;
-      border-radius: 12px;
-      box-shadow: inset 0 5px 0 #fff, 0 10px 0 #111;
-      max-width: 440px;
-      width: 100%;
-      padding: 20px 18px;
-      text-align: center;
-      color: #111;
-    }
-
-    .title-logo {
-      display: inline-block;
-      background: #e53935;
-      color: #ffd500;
-      text-shadow: 3px 3px 0 #111;
-      font-size: clamp(26px, 7vw, 42px);
-      font-weight: 900;
-      padding: 6px 16px;
-      border: 4px solid #111;
-      border-radius: 8px;
-      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35), 0 5px 0 #111;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
-    }
-
-    .credit-badge {
-      display: inline-block;
-      background: #ffd500;
-      color: #111;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 4px 12px;
-      border: 3px solid #111;
-      border-radius: 6px;
-      margin-bottom: 12px;
-    }
-
-    .short-desc {
-      font-size: 14px;
-      font-weight: 700;
-      color: #263238;
-      line-height: 1.4;
-      margin-bottom: 14px;
-    }
-
-    .toggle-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .toggle-btn {
-      flex: 1;
-      min-width: 120px;
-      cursor: pointer;
-      background: #1e88e5;
-      color: #fff;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 10px 10px;
-      border: 3px solid #111;
-      border-radius: 8px;
-      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #111;
-    }
-
-    .toggle-btn.off {
-      background: #757575;
-      color: #eee;
-    }
-
-    .midi-row {
-      margin-bottom: 14px;
-    }
-
-    .midi-btn {
-      width: 100%;
-      cursor: pointer;
-      background: #ff8f00;
-      color: #111;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 9px 10px;
-      border: 3px solid #111;
-      border-radius: 8px;
-      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 4px 0 #111;
-    }
-
-    .midi-btn.loaded {
-      background: #00c853;
-      color: #111;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      width: 100%;
-      cursor: pointer;
-      background: #43a047;
-      color: #fff;
-      text-shadow: 2px 2px 0 #111;
-      font-weight: 900;
-      font-size: 17px;
-      padding: 12px 16px;
-      border: 4px solid #111;
-      border-radius: 8px;
-      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #111;
-    }
-
-    .btn-primary:active, .toggle-btn:active, .midi-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #111;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0 16px;
-    }
-
-    .stat-box {
-      background: #fff;
-      border: 3px solid #111;
-      border-radius: 8px;
-      padding: 10px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: #546e7a;
-    }
-
-    .stat-val {
-      font-size: 22px;
-      font-weight: 900;
-      color: #111;
-    }
-
-    .new-record {
-      display: inline-block;
-      background: #ff6f00;
-      color: #fff;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 4px 12px;
-      border: 3px solid #111;
-      border-radius: 20px;
-      margin-bottom: 10px;
-      animation: pop 0.6s infinite alternate;
-    }
-
-    @keyframes pop {
-      from { transform: scale(1); }
-      to { transform: scale(1.07); }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Flyin' Brick - Gemaakt door Manoah B.</title>
+    <style>
+        :root {
+            --red: #e3000b;
+            --yellow: #ffd500;
+            --blue: #006cb7;
+            --green: #00852b;
+            --orange: #f97316;
+            --dark: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #2b7de9;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .top-bar {
+            position: fixed;
+            top: max(10px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
+            max-width: 1160px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .hud-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+        .brick-badge {
+            background: var(--yellow);
+            color: var(--dark);
+            border: 3px solid var(--dark);
+            border-bottom-width: 6px;
+            border-radius: 12px;
+            padding: 4px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.6);
+        }
+        .brick-badge.blue { background: var(--blue); color: #fff; }
+        .brick-badge.orange { background: var(--orange); color: #fff; }
+        .brick-badge.purple { background: #7c3aed; color: #fff; }
+        .badge-label { font-size: 0.65rem; text-transform: uppercase; font-weight: 800; opacity: 0.9; }
+        .badge-value { font-size: 1.12rem; font-weight: 900; line-height: 1.1; }
+        .brick-btn {
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #fff;
+            background: var(--red);
+            border: 3px solid var(--dark);
+            border-bottom-width: 6px;
+            border-radius: 13px;
+            padding: 8px 13px;
+            min-height: 42px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+        .brick-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+        .brick-btn.green { background: var(--green); }
+        .brick-btn.yellow { background: var(--yellow); color: var(--dark); }
+        .brick-btn.blue { background: var(--blue); }
+        .brick-btn.orange { background: var(--orange); color: #fff; }
+        .brick-btn.gray { background: #64748b; }
+        .brick-btn.large { font-size: 1.1rem; padding: 12px 20px; min-height: 50px; border-radius: 16px; }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: 14px;
+            overflow-y: auto;
+        }
+        .overlay.hidden { display: none !important; }
+        .brick-card {
+            background: #fff;
+            border: 4px solid var(--dark);
+            border-bottom-width: 10px;
+            border-radius: 22px;
+            padding: 22px 20px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.35);
+        }
+        .studs-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .stud {
+            width: 22px;
+            height: 11px;
+            border-radius: 6px 6px 2px 2px;
+            border: 2.5px solid var(--dark);
+        }
+        .game-title {
+            font-size: clamp(1.9rem, 6vw, 2.8rem);
+            font-weight: 900;
+            color: var(--red);
+            -webkit-text-stroke: 1.5px var(--dark);
+            text-shadow: 0 3px 0 var(--dark), 0 6px 0 var(--yellow), 0 8px 0 var(--dark);
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+        .creator-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--blue);
+            color: #fff;
+            border: 2.5px solid var(--dark);
+            border-bottom-width: 5px;
+            border-radius: 12px;
+            padding: 4px 14px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .creator-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--yellow);
+            border: 2px solid var(--dark);
+            border-radius: 50%;
+        }
+        .intro-text {
+            background: #f1f5f9;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.92rem;
+            color: var(--dark);
+            font-weight: 600;
+            line-height: 1.42;
+            margin-bottom: 14px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .btn-row:last-child { margin-bottom: 0; }
+        .stats-box {
+            display: flex;
+            justify-content: space-around;
+            background: #f8fafc;
+            border: 2.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 12px 0 14px;
+        }
+        .stat-col { display: flex; flex-direction: column; align-items: center; }
+        .stat-col span:first-child { font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; }
+        .stat-col span:last-child { font-size: 1.75rem; font-weight: 900; color: #0f172a; }
+        .record-pill {
+            display: inline-block;
+            background: var(--yellow);
+            color: var(--dark);
+            border: 2.5px solid var(--dark);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+        .footer-credit {
+            position: fixed;
+            bottom: max(8px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.88);
+            color: #fff;
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 20;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .footer-credit span { color: var(--yellow); font-weight: 900; }
+        @media (max-width: 640px) {
+            .brick-badge { padding: 3px 8px; border-bottom-width: 4px; }
+            .badge-label { font-size: 0.56rem; }
+            .badge-value { font-size: 0.94rem; }
+            .brick-btn { padding: 6px 9px; font-size: 0.76rem; min-height: 36px; border-bottom-width: 4px; }
+            .brick-btn.large { font-size: 1.02rem; padding: 11px 16px; min-height: 46px; }
+        }
+    </style>
 </head>
 <body>
-  <div id="game-shell">
-    <canvas id="gameCanvas"></canvas>
 
-    <!-- Verborgen file input voor lokaal ELO.mid laden -->
-    <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" class="hidden" />
+    <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" style="display:none;" />
 
-    <!-- HUD tijdens spelen -->
-    <div id="hud">
-      <div class="hud-group">
-        <div class="brick-pill" id="hud-score">SCORE: 0</div>
-        <div class="brick-pill blue" id="hud-high">RECORD: 0</div>
-        <div class="brick-pill red" id="hud-level">LVL 1</div>
-      </div>
-      <div class="hud-group right">
-        <button class="hud-btn" id="hud-midi-btn" type="button" style="background:#ff8f00;color:#111;">📂 ELO.MID</button>
-        <button class="hud-btn" id="hud-music-btn" type="button">🎵 MUZIEK: AAN</button>
-        <button class="hud-btn" id="hud-sfx-btn" type="button">🔊 SFX: AAN</button>
-        <button class="hud-btn" id="hud-pause-btn" type="button">⏸ PAUZE</button>
-      </div>
+    <div class="top-bar">
+        <div class="hud-group">
+            <div class="brick-badge">
+                <span class="badge-label">Score</span>
+                <span class="badge-value" id="hud-score">0</span>
+            </div>
+            <div class="brick-badge blue">
+                <span class="badge-label">Record</span>
+                <span class="badge-value" id="hud-highscore">0</span>
+            </div>
+            <div class="brick-badge orange">
+                <span class="badge-label">Level</span>
+                <span class="badge-value" id="hud-level">LVL 1</span>
+            </div>
+            <div class="brick-badge purple">
+                <span class="badge-label">Wereld</span>
+                <span class="badge-value" id="hud-world">TILBURG</span>
+            </div>
+        </div>
+        <div class="hud-group">
+            <button id="btn-midi-top" type="button" class="brick-btn orange">📂 ELO.mid</button>
+            <button id="btn-music-top" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
+            <button id="btn-sfx-top" type="button" class="brick-btn yellow">🔊 SFX: AAN</button>
+            <button id="btn-pause" type="button" class="brick-btn">⏸ PAUZE</button>
+        </div>
     </div>
 
-    <div id="hud-credit">Gemaakt door Manoah B.</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="footer-credit">🧱 <span>Flyin' Brick</span> • Gemaakt door <span>Manoah B.</span></div>
 
     <!-- STARTSCHERM -->
-    <div class="overlay" id="start-overlay">
-      <div class="card">
-        <div class="title-logo">FLYIN' BRICK</div><br />
-        <div class="credit-badge">Gemaakt door Manoah B.</div>
-        <p class="short-desc">
-          Houd <strong>Spatie</strong>, <strong>Omhoog</strong>, <strong>Muis</strong> of <strong>Scherm</strong> ingedrukt om boven Tilburg te vliegen. Ontwijk vogels &amp; rotsen en pak gouden nopjes &amp; speciale brick-helden!
-        </p>
-
-        <div class="toggle-row">
-          <button class="toggle-btn" id="start-music-btn" type="button">🎵 MUZIEK: AAN</button>
-          <button class="toggle-btn" id="start-sfx-btn" type="button">🔊 SFX: AAN</button>
+    <div id="start-screen" class="overlay">
+        <div class="brick-card">
+            <div class="studs-row">
+                <div class="stud" style="background: var(--red);"></div>
+                <div class="stud" style="background: var(--yellow);"></div>
+                <div class="stud" style="background: var(--blue);"></div>
+                <div class="stud" style="background: var(--green);"></div>
+            </div>
+            <h1 class="game-title">FLYIN' BRICK</h1>
+            <div class="creator-badge">
+                <span class="creator-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="creator-dot"></span>
+            </div>
+            <p class="intro-text">
+                Vlieg door <b>Tilburg (LVL 1)</b>, de <b>Ruimte (LVL 2)</b>, het <b>Bos (LVL 3)</b> en de <b>Zee (LVL 4)</b>! Verzamel munten, planeten, bladeren, vissen en spot zeldzame brick-helden (Groot, Rocket, Luffy &amp; Calcifer) voor +75 punten!
+            </p>
+            <div class="btn-row">
+                <button id="btn-music-start" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
+                <button id="btn-sfx-start" type="button" class="brick-btn yellow">🔊 SFX: AAN</button>
+                <button id="btn-midi-start" type="button" class="brick-btn orange">📂 Kies ELO.mid</button>
+            </div>
+            <div class="btn-row">
+                <button id="btn-start" type="button" class="brick-btn green large">▶ START VLUCHT</button>
+                <button id="btn-download-start" type="button" class="brick-btn blue large">DOWNLOAD</button>
+            </div>
         </div>
-
-        <div class="midi-row">
-          <button class="midi-btn" id="start-midi-btn" type="button">📂 KIES ELO.MID BESTAND (VOOR LOKAAL SPELEN)</button>
-        </div>
-
-        <div class="action-row">
-          <button class="btn-primary" id="start-btn" type="button">START VLUCHT</button>
-        </div>
-      </div>
     </div>
 
     <!-- PAUZESCHERM -->
-    <div class="overlay hidden" id="pause-overlay">
-      <div class="card">
-        <div class="title-logo" style="background:#1e88e5;">PAUZE</div><br />
-        <div class="credit-badge">Gemaakt door Manoah B.</div>
-        <p class="short-desc">Even op adem komen boven de skyline van Tilburg.</p>
-        <div class="action-row">
-          <button class="btn-primary" id="resume-btn" type="button">VERDER SPELEN</button>
+    <div id="pause-screen" class="overlay hidden">
+        <div class="brick-card">
+            <h2 class="game-title" style="color: var(--blue);">GEPAUZEERD</h2>
+            <div class="creator-badge">
+                <span class="creator-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="creator-dot"></span>
+            </div>
+            <p class="intro-text">Even uitrusten tijdens je reis...</p>
+            <div class="btn-row">
+                <button id="btn-resume" type="button" class="brick-btn green large">▶ VERDER SPELEN</button>
+                <button id="btn-restart-pause" type="button" class="brick-btn yellow large">🔄 OPNIEUW</button>
+            </div>
         </div>
-      </div>
     </div>
 
     <!-- GAME OVER SCHERM -->
-    <div class="overlay hidden" id="gameover-overlay">
-      <div class="card">
-        <div class="title-logo">GEBOTST!</div><br />
-        <div class="credit-badge">Gemaakt door Manoah B.</div><br />
-        <div class="new-record hidden" id="new-record-badge">🏆 NIEUW RECORD!</div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">JOUW SCORE</div>
-            <div class="stat-val" id="final-score">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">TOESTEL RECORD</div>
-            <div class="stat-val" id="final-high">0</div>
-          </div>
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="brick-card">
+            <div id="new-record-badge" class="record-pill hidden">🏆 NIEUW RECORD!</div>
+            <h2 class="game-title">UIT ELKAAR GEVALLEN!</h2>
+            <p id="crash-reason" style="font-weight: 700; color: #475569; margin-bottom: 6px;">Je botste tegen een obstakel!</p>
+            <div class="stats-box">
+                <div class="stat-col">
+                    <span>Score</span>
+                    <span id="final-score">0</span>
+                </div>
+                <div class="stat-col">
+                    <span>Record</span>
+                    <span id="final-highscore" style="color: var(--blue);">0</span>
+                </div>
+                <div class="stat-col">
+                    <span>Level</span>
+                    <span id="final-level" style="color: var(--orange);">LVL 1</span>
+                </div>
+            </div>
+            <div class="creator-badge">
+                <span class="creator-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="creator-dot"></span>
+            </div>
+            <div class="btn-row">
+                <button id="btn-restart" type="button" class="brick-btn green large">🔄 OPNIEUW SPELEN</button>
+                <button id="btn-download-end" type="button" class="brick-btn blue large">DOWNLOAD</button>
+            </div>
         </div>
-
-        <div class="action-row">
-          <button class="btn-primary" id="restart-btn" type="button">OPNIEUW SPELEN</button>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      "use strict";
+    <!-- DOWNLOAD FEEDBACK POP-UP -->
+    <div id="download-modal" class="overlay hidden" style="z-index: 40;">
+        <div class="brick-card">
+            <h2 class="game-title" style="color: var(--green); font-size: 1.8rem;">OFFLINE DOWNLOAD</h2>
+            <p id="download-msg" class="intro-text">
+                Het bestand <b>Flyin-Brick-Manoah-B.html</b> is gedownload! Open dit bestand vanuit je map <b>Downloads</b> om op telefoon, tablet of pc volledig zonder internet te spelen.
+            </p>
+            <div class="btn-row">
+                <button id="btn-close-download" type="button" class="brick-btn blue large">✔ BEGREPEN</button>
+            </div>
+        </div>
+    </div>
 
-      /* =========================================================
-         1. VEILIGE OPSLAG (HIGHSCORE)
-         ========================================================= */
-      const STORAGE_KEY_HIGH = "flyin_brick_highscore_v1";
+    <script>
+        (function () {
+            const HIGHSCORE_KEY = 'flyin_brick_manoah_highscore_v2';
 
-      function safeGetStorage(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (e) {
-          return null;
-        }
-      }
+            // 1. Blijvende Highscore-opslag
+            const Storage = {
+                fallback: 0,
+                get() {
+                    let best = this.fallback;
+                    try {
+                        const val = parseInt(window.localStorage.getItem(HIGHSCORE_KEY), 10);
+                        if (!Number.isNaN(val) && val > best) best = val;
+                    } catch (e) {}
+                    return best;
+                },
+                set(val) {
+                    const clean = Math.max(0, Math.floor(val));
+                    if (clean > this.fallback) this.fallback = clean;
+                    try {
+                        window.localStorage.setItem(HIGHSCORE_KEY, String(clean));
+                    } catch (e) {}
+                }
+            };
 
-      function safeSetStorage(key, val) {
-        try {
-          window.localStorage.setItem(key, val);
-        } catch (e) {}
-      }
+            // 2. Web Audio API Geluidseffecten (SFX)
+            const SFX = {
+                ctx: null,
+                enabled: true,
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(function () {});
+                        }
+                    } catch (e) {
+                        this.ctx = null;
+                    }
+                    return this.ctx;
+                },
+                tone(freq, type, dur, vol, slideTo, delay) {
+                    if (!this.enabled) return;
+                    const ctx = this.init();
+                    if (!ctx) return;
+                    try {
+                        const t0 = ctx.currentTime + (delay || 0);
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type || 'square';
+                        osc.frequency.setValueAtTime(freq, t0);
+                        if (slideTo) {
+                            osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+                        }
+                        gain.gain.setValueAtTime(0.001, t0);
+                        gain.gain.linearRampToValueAtTime(vol || 0.1, t0 + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.02);
+                    } catch (e) {}
+                },
+                flap() {
+                    this.tone(240, 'triangle', 0.09, 0.08, 430, 0);
+                },
+                coin() {
+                    this.tone(987.77, 'square', 0.07, 0.1, null, 0);
+                    this.tone(1318.51, 'square', 0.18, 0.1, null, 0.07);
+                },
+                cameo() {
+                    this.tone(659.25, 'square', 0.06, 0.1, null, 0);
+                    this.tone(783.99, 'square', 0.06, 0.1, null, 0.06);
+                    this.tone(987.77, 'square', 0.06, 0.1, null, 0.12);
+                    this.tone(1318.51, 'square', 0.08, 0.11, null, 0.18);
+                    this.tone(1567.98, 'square', 0.2, 0.12, null, 0.26);
+                },
+                levelUp() {
+                    this.tone(523.25, 'square', 0.08, 0.1, null, 0);
+                    this.tone(659.25, 'square', 0.08, 0.1, null, 0.08);
+                    this.tone(783.99, 'square', 0.08, 0.1, null, 0.16);
+                    this.tone(1046.50, 'square', 0.22, 0.12, null, 0.24);
+                },
+                crash() {
+                    this.tone(190, 'sawtooth', 0.34, 0.16, 42, 0);
+                    this.tone(120, 'square', 0.28, 0.14, 34, 0.04);
+                }
+            };
 
-      let highScore = parseInt(safeGetStorage(STORAGE_KEY_HIGH) || "0", 10) || 0;
+            // 3. ELO.mid Parser + 8-Bit Chiptune Engine
+            const Music = {
+                enabled: true,
+                playing: false,
+                step: 0,
+                timer: null,
+                nextTime: 0,
+                master: null,
+                noiseBuf: null,
+                tempo: 176,
+                midiNotes: null,
+                midiDuration: 0,
+                midiFirstNote: 0,
+                midiCursor: 0,
+                midiIndex: 0,
+                midiName: '',
+                N: {
+                    F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
+                    F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+                    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33, B5: 987.77, C6: 1046.50
+                },
+                midiToFreq(note) {
+                    return 440 * Math.pow(2, (note - 69) / 12);
+                },
+                parseMidi(buffer) {
+                    const view = new DataView(buffer);
+                    let pos = 0;
+                    function readStr(len) {
+                        let s = '';
+                        for (let i = 0; i < len && pos < view.byteLength; i++) {
+                            s += String.fromCharCode(view.getUint8(pos++));
+                        }
+                        return s;
+                    }
+                    function readVar() {
+                        let val = 0;
+                        while (pos < view.byteLength) {
+                            const b = view.getUint8(pos++);
+                            val = (val << 7) | (b & 0x7f);
+                            if ((b & 0x80) === 0) break;
+                        }
+                        return val;
+                    }
+                    if (readStr(4) !== 'MThd') throw new Error('Geen geldig MIDI bestand');
+                    const hLen = view.getUint32(pos);
+                    pos += 4;
+                    const tracks = view.getUint16(pos + 2);
+                    const division = view.getUint16(pos + 4);
+                    pos += hLen;
+                    if (division & 0x8000) throw new Error('SMPTE niet ondersteund');
+                    const tpq = division;
 
-      /* =========================================================
-         2. MIDI PARSER (ELO.MID) + 8-BIT CHIPTUNE AUDIO ENGINE
-         ========================================================= */
-      let musicEnabled = true;
-      let sfxEnabled = true;
-      let audioCtx = null;
-      let customMidiEvents = null;
-      let customMidiDuration = 0;
-      let customMidiFirstNoteTime = 0;
-      let loadedMidiFileName = "";
+                    const raw = [];
+                    for (let t = 0; t < tracks && pos < view.byteLength; t++) {
+                        const id = readStr(4);
+                        const len = view.getUint32(pos);
+                        pos += 4;
+                        const end = pos + len;
+                        if (id !== 'MTrk') { pos = end; continue; }
 
-      function initAudio() {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-      }
+                        let tick = 0;
+                        let run = 0;
+                        while (pos < end && pos < view.byteLength) {
+                            tick += readVar();
+                            let st = view.getUint8(pos);
+                            if (st < 0x80) {
+                                st = run;
+                            } else {
+                                pos++;
+                                if (st < 0xf0) run = st;
+                            }
+                            if (st === 0xff) {
+                                const mType = view.getUint8(pos++);
+                                const mLen = readVar();
+                                if (mType === 0x51 && mLen === 3) {
+                                    const mpqn = (view.getUint8(pos) << 16) | (view.getUint8(pos + 1) << 8) | view.getUint8(pos + 2);
+                                    raw.push({ tick, type: 'tempo', mpqn });
+                                }
+                                pos += mLen;
+                            } else if (st === 0xf0 || st === 0xf7) {
+                                pos += readVar();
+                            } else {
+                                const cmd = st & 0xf0;
+                                const ch = st & 0x0f;
+                                const d1 = view.getUint8(pos++);
+                                const d2 = (cmd === 0xc0 || cmd === 0xd0) ? 0 : view.getUint8(pos++);
+                                if (cmd === 0x90 && d2 > 0) raw.push({ tick, type: 'on', ch, note: d1 });
+                                else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) raw.push({ tick, type: 'off', ch, note: d1 });
+                            }
+                        }
+                        pos = end;
+                    }
 
-      function midiToFreq(note) {
-        return 440 * Math.pow(2, (note - 69) / 12);
-      }
+                    raw.sort((a, b) => a.tick - b.tick || (a.type === 'tempo' ? -1 : 1));
+                    let tempo = 500000;
+                    let lastTick = 0;
+                    let sec = 0;
+                    const active = new Map();
+                    const notes = [];
 
-      function parseStandardMidi(buffer) {
-        const view = new DataView(buffer);
-        let pos = 0;
+                    for (let i = 0; i < raw.length; i++) {
+                        const ev = raw[i];
+                        sec += ((ev.tick - lastTick) / tpq) * (tempo / 1000000);
+                        lastTick = ev.tick;
+                        if (ev.type === 'tempo') {
+                            tempo = ev.mpqn;
+                        } else if (ev.type === 'on') {
+                            const key = ev.ch + '_' + ev.note;
+                            if (!active.has(key)) active.set(key, { time: sec, midi: ev.note, ch: ev.ch });
+                        } else if (ev.type === 'off') {
+                            const key = ev.ch + '_' + ev.note;
+                            const st = active.get(key);
+                            if (st) {
+                                notes.push({
+                                    time: st.time,
+                                    dur: Math.max(0.06, Math.min(2.2, sec - st.time)),
+                                    midi: st.midi,
+                                    ch: st.ch
+                                });
+                                active.delete(key);
+                            }
+                        }
+                    }
+                    active.forEach((st) => {
+                        notes.push({ time: st.time, dur: 0.25, midi: st.midi, ch: st.ch });
+                    });
+                    notes.sort((a, b) => a.time - b.time);
+                    const melodic = notes.filter((n) => n.ch !== 9);
+                    const firstNote = melodic.length ? melodic[0].time : 0;
+                    const totalDur = notes.length ? Math.max.apply(null, notes.map((n) => n.time + n.dur)) + 0.3 : 0;
+                    return { notes, totalDur, firstNote };
+                },
+                loadBuffer(buf, name) {
+                    try {
+                        const parsed = this.parseMidi(buf);
+                        if (parsed && parsed.notes && parsed.notes.length > 0) {
+                            this.midiNotes = parsed.notes;
+                            this.midiDuration = parsed.totalDur;
+                            this.midiFirstNote = parsed.firstNote;
+                            this.midiCursor = parsed.firstNote;
+                            this.midiIndex = parsed.notes.findIndex((n) => n.time >= parsed.firstNote);
+                            if (this.midiIndex < 0) this.midiIndex = 0;
+                            this.midiName = name || 'ELO.mid';
+                            updateMidiUI();
+                            if (this.playing) {
+                                this.stop();
+                                this.start(true);
+                            }
+                            return true;
+                        }
+                    } catch (e) {}
+                    return false;
+                },
+                getPattern() {
+                    const n = this.N;
+                    const F = [n.A4, n.C5, n.F5];
+                    const Am = [n.A4, n.C5, n.E5];
+                    const Dm = [n.A4, n.D5, n.F5];
+                    const G7 = [n.G4, n.B4, n.D5];
+                    const Gm7 = [n.G4, n.Bb4, n.D5];
+                    const C7 = [n.G4, n.Bb4, n.E5];
+                    const Bb = [n.F4, n.Bb4, n.D5];
+                    return [
+                        [n.A5, n.F3, 'k', F], [null, null, null, null], [n.A5, n.C3, 'h', F], [n.G5, null, null, null],
+                        [n.F5, n.F3, 's', F], [n.G5, null, null, null], [n.A5, n.C3, 'h', F], [n.F5, null, null, null],
+                        [n.G5, n.F3, 'k', F], [n.A5, null, null, null], [n.G5, n.C3, 'h', F], [n.F5, null, null, null],
+                        [n.E5, n.A2, 's', Am], [null, null, null, null], [n.C5, n.E3, 'h', Am], [null, null, null, null],
+                        [n.F5, n.D3, 'k', Dm], [n.G5, null, null, null], [n.A5, n.A2, 'h', Dm], [n.A5, null, null, null],
+                        [n.G5, n.D3, 's', Dm], [n.F5, null, null, null], [n.G5, n.A2, 'h', Dm], [n.A5, null, null, null],
+                        [n.B5, n.G2, 'k', G7], [n.A5, null, null, null], [n.G5, n.D3, 'h', G7], [n.F5, null, null, null],
+                        [n.G5, n.G2, 's', Gm7], [n.A5, null, null, null], [n.G5, n.C3, 'h', C7], [n.E5, null, null, null],
+                        [n.A5, n.F3, 'k', F], [null, null, null, null], [n.A5, n.C3, 'h', F], [n.G5, null, null, null],
+                        [n.F5, n.F3, 's', F], [n.G5, null, null, null], [n.A5, n.C3, 'h', F], [n.C6, null, null, null],
+                        [n.Bb5, n.Bb2, 'k', Bb], [n.A5, null, null, null], [n.G5, n.F3, 'h', Bb], [n.F5, null, null, null],
+                        [n.A5, n.F3, 's', F], [n.G5, null, null, null], [n.F5, n.C3, 'h', F], [null, null, null, null],
+                        [n.D5, n.G2, 'k', Gm7], [n.F5, null, null, null], [n.G5, n.D3, 'h', Gm7], [n.A5, null, null, null],
+                        [n.Bb5, n.C3, 's', C7], [n.A5, null, null, null], [n.G5, n.G3, 'h', C7], [n.E5, null, null, null],
+                        [n.F5, n.F3, 'k', F], [null, null, null, null], [n.C5, n.C3, 'h', F], [null, null, null, null],
+                        [n.F5, n.F3, 's', F], [null, null, null, null], [n.C5, n.C3, 'h', C7], [n.E5, null, null, null]
+                    ];
+                },
+                setup(ctx) {
+                    if (!ctx) return false;
+                    try {
+                        if (!this.master) {
+                            this.master = ctx.createGain();
+                            this.master.gain.setValueAtTime(this.enabled ? 0.22 : 0.0001, ctx.currentTime);
+                            this.master.connect(ctx.destination);
+                        }
+                        if (!this.noiseBuf) {
+                            const len = Math.floor(ctx.sampleRate * 0.1);
+                            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                            const ch = buf.getChannelData(0);
+                            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+                            this.noiseBuf = buf;
+                        }
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                playVoice(ctx, freq, type, time, dur, vol) {
+                    try {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, time);
+                        gain.gain.setValueAtTime(0.001, time);
+                        gain.gain.linearRampToValueAtTime(vol, time + 0.007);
+                        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                        osc.connect(gain);
+                        gain.connect(this.master);
+                        osc.start(time);
+                        osc.stop(time + dur + 0.015);
+                    } catch (e) {}
+                },
+                playPerc(ctx, kind, time) {
+                    try {
+                        if (kind === 'k') {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(145, time);
+                            osc.frequency.exponentialRampToValueAtTime(48, time + 0.06);
+                            gain.gain.setValueAtTime(0.16, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.07);
+                            osc.connect(gain);
+                            gain.connect(this.master);
+                            osc.start(time);
+                            osc.stop(time + 0.08);
+                        } else if (this.noiseBuf) {
+                            const src = ctx.createBufferSource();
+                            src.buffer = this.noiseBuf;
+                            const flt = ctx.createBiquadFilter();
+                            flt.type = kind === 'h' ? 'highpass' : 'bandpass';
+                            flt.frequency.setValueAtTime(kind === 'h' ? 6800 : 1900, time);
+                            const gain = ctx.createGain();
+                            const d = kind === 'h' ? 0.028 : 0.08;
+                            gain.gain.setValueAtTime(kind === 'h' ? 0.04 : 0.09, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + d);
+                            src.connect(flt);
+                            flt.connect(gain);
+                            gain.connect(this.master);
+                            src.start(time);
+                            src.stop(time + d + 0.01);
+                        }
+                    } catch (e) {}
+                },
+                tick() {
+                    if (!this.playing || !this.enabled) return;
+                    const ctx = SFX.init();
+                    if (!ctx || !this.setup(ctx)) return;
 
-        function readStr(len) {
-          let s = "";
-          for (let i = 0; i < len && pos < view.byteLength; i++) {
-            s += String.fromCharCode(view.getUint8(pos++));
-          }
-          return s;
-        }
+                    // Speel geladen ELO.mid af indien aanwezig
+                    if (this.midiNotes && this.midiNotes.length > 0) {
+                        const dtSec = 0.04;
+                        const wStart = this.midiCursor;
+                        const wEnd = wStart + dtSec;
+                        const now = ctx.currentTime;
 
-        function readVarLen() {
-          let val = 0;
-          while (pos < view.byteLength) {
-            const b = view.getUint8(pos++);
-            val = (val << 7) | (b & 0x7f);
-            if ((b & 0x80) === 0) break;
-          }
-          return val;
-        }
+                        while (this.midiIndex < this.midiNotes.length && this.midiNotes[this.midiIndex].time < wEnd) {
+                            const ev = this.midiNotes[this.midiIndex];
+                            if (ev.time >= wStart - 0.02) {
+                                const offset = Math.max(0, ev.time - wStart);
+                                if (ev.ch === 9) {
+                                    this.playPerc(ctx, ev.midi === 35 || ev.midi === 36 ? 'k' : 'h', now + offset);
+                                } else {
+                                    const wave = ev.midi < 55 ? 'triangle' : 'square';
+                                    const vol = ev.midi < 55 ? 0.22 : 0.12;
+                                    this.playVoice(ctx, this.midiToFreq(ev.midi), wave, now + offset, Math.min(ev.dur, 0.7), vol);
+                                }
+                            }
+                            this.midiIndex++;
+                        }
+                        this.midiCursor = wEnd;
+                        if (this.midiCursor >= this.midiDuration) {
+                            this.midiCursor = this.midiFirstNote;
+                            this.midiIndex = this.midiNotes.findIndex((n) => n.time >= this.midiFirstNote);
+                            if (this.midiIndex < 0) this.midiIndex = 0;
+                        }
+                        return;
+                    }
 
-        if (readStr(4) !== "MThd") throw new Error("Geen geldig MIDI-bestand");
-        const headerLen = view.getUint32(pos);
-        pos += 4;
-        const numTracks = view.getUint16(pos + 2);
-        const division = view.getUint16(pos + 4);
-        pos += headerLen;
+                    // Fallback ingebouwde Mr. Blue Sky chiptune
+                    const pat = this.getPattern();
+                    const eighth = 60 / this.tempo / 2;
+                    while (this.nextTime < ctx.currentTime + 0.14) {
+                        const row = pat[this.step % pat.length];
+                        const t = this.nextTime;
+                        if (row[0]) this.playVoice(ctx, row[0], 'square', t, eighth * 1.4, 0.13);
+                        if (row[1]) this.playVoice(ctx, row[1], 'triangle', t, eighth * 1.7, 0.26);
+                        if (row[2]) this.playPerc(ctx, row[2], t);
+                        if (row[3]) {
+                            for (let i = 0; i < row[3].length; i++) {
+                                this.playVoice(ctx, row[3][i], 'square', t, eighth * 0.85, 0.045);
+                            }
+                        }
+                        this.nextTime += eighth;
+                        this.step = (this.step + 1) % pat.length;
+                    }
+                },
+                start(reset) {
+                    if (reset) {
+                        this.step = 0;
+                        if (this.midiNotes) {
+                            this.midiCursor = this.midiFirstNote;
+                            this.midiIndex = this.midiNotes.findIndex((n) => n.time >= this.midiFirstNote);
+                            if (this.midiIndex < 0) this.midiIndex = 0;
+                        }
+                    }
+                    if (!this.enabled) return;
+                    const ctx = SFX.init();
+                    if (!ctx || !this.setup(ctx)) return;
+                    try {
+                        this.master.gain.setTargetAtTime(0.22, ctx.currentTime, 0.03);
+                    } catch (e) {}
+                    if (this.playing) return;
+                    this.playing = true;
+                    this.nextTime = ctx.currentTime + 0.04;
+                    this.tick();
+                    this.timer = setInterval(() => this.tick(), 35);
+                },
+                stop() {
+                    this.playing = false;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                        this.timer = null;
+                    }
+                },
+                gameOver() {
+                    this.stop();
+                    if (!this.enabled) return;
+                    const ctx = SFX.init();
+                    if (!ctx || !this.setup(ctx)) return;
+                    const n = this.N;
+                    const seq = [
+                        [n.A5, 0.0], [n.F5, 0.14], [n.D5, 0.28], [n.C5, 0.44],
+                        [n.Bb4, 0.6], [n.A4, 0.76], [n.G4, 0.92], [n.F4, 1.08]
+                    ];
+                    const now = ctx.currentTime + 0.04;
+                    seq.forEach((item) => this.playVoice(ctx, item[0], 'square', now + item[1], 0.22, 0.14));
+                }
+            };
 
-        if (division & 0x8000) throw new Error("SMPTE niet ondersteund");
-        const ticksPerQuarter = division;
+            // Probeer ELO.mid direct op te halen (werkt op webserver)
+            try {
+                fetch('./ELO.mid')
+                    .then((r) => {
+                        if (!r.ok) throw new Error('404');
+                        return r.arrayBuffer();
+                    })
+                    .then((buf) => Music.loadBuffer(buf, 'ELO.mid'))
+                    .catch(() => {});
+            } catch (e) {}
 
-        const rawEvents = [];
-        for (let t = 0; t < numTracks && pos < view.byteLength; t++) {
-          const chunkId = readStr(4);
-          const chunkLen = view.getUint32(pos);
-          pos += 4;
-          const trackEnd = pos + chunkLen;
-          if (chunkId !== "MTrk") {
-            pos = trackEnd;
-            continue;
-          }
+            // 4. DOM Referenties
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const hudScore = document.getElementById('hud-score');
+            const hudHighscore = document.getElementById('hud-highscore');
+            const hudLevel = document.getElementById('hud-level');
+            const hudWorld = document.getElementById('hud-world');
 
-          let tick = 0;
-          let runningStatus = 0;
+            const btnMusicTop = document.getElementById('btn-music-top');
+            const btnSfxTop = document.getElementById('btn-sfx-top');
+            const btnMusicStart = document.getElementById('btn-music-start');
+            const btnSfxStart = document.getElementById('btn-sfx-start');
+            const btnMidiTop = document.getElementById('btn-midi-top');
+            const btnMidiStart = document.getElementById('btn-midi-start');
+            const midiInput = document.getElementById('midi-file-input');
+            const btnPause = document.getElementById('btn-pause');
 
-          while (pos < trackEnd && pos < view.byteLength) {
-            const delta = readVarLen();
-            tick += delta;
-            let status = view.getUint8(pos);
+            const startScreen = document.getElementById('start-screen');
+            const pauseScreen = document.getElementById('pause-screen');
+            const gameoverScreen = document.getElementById('gameover-screen');
+            const downloadModal = document.getElementById('download-modal');
 
-            if (status < 0x80) {
-              status = runningStatus;
-            } else {
-              pos++;
-              if (status < 0xf0) runningStatus = status;
+            function updateMidiUI() {
+                if (Music.midiNotes) {
+                    btnMidiTop.textContent = '✅ ELO.mid';
+                    btnMidiTop.classList.remove('orange');
+                    btnMidiTop.classList.add('green');
+                    btnMidiStart.textContent = '✅ ' + Music.midiName + ' Geladen!';
+                    btnMidiStart.classList.remove('orange');
+                    btnMidiStart.classList.add('green');
+                }
             }
 
-            if (status === 0xff) {
-              const metaType = view.getUint8(pos++);
-              const metaLen = readVarLen();
-              if (metaType === 0x51 && metaLen === 3) {
-                const mpqn = (view.getUint8(pos) << 16) | (view.getUint8(pos + 1) << 8) | view.getUint8(pos + 2);
-                rawEvents.push({ tick, type: "tempo", mpqn });
-              }
-              pos += metaLen;
-            } else if (status === 0xf0 || status === 0xf7) {
-              const sysLen = readVarLen();
-              pos += sysLen;
-            } else {
-              const cmd = status & 0xf0;
-              const ch = status & 0x0f;
-              const d1 = view.getUint8(pos++);
-              const d2 = (cmd === 0xc0 || cmd === 0xd0) ? 0 : view.getUint8(pos++);
-
-              if (cmd === 0x90 && d2 > 0) {
-                rawEvents.push({ tick, type: "on", ch, note: d1 });
-              } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
-                rawEvents.push({ tick, type: "off", ch, note: d1 });
-              }
-            }
-          }
-          pos = trackEnd;
-        }
-
-        rawEvents.sort((a, b) => a.tick - b.tick || (a.type === "tempo" ? -1 : 1));
-
-        let currentTempo = 500000;
-        let lastTick = 0;
-        let currentSec = 0;
-
-        const activeNotes = new Map();
-        const finishedNotes = [];
-
-        for (const ev of rawEvents) {
-          const deltaTicks = ev.tick - lastTick;
-          currentSec += (deltaTicks / ticksPerQuarter) * (currentTempo / 1000000);
-          lastTick = ev.tick;
-
-          if (ev.type === "tempo") {
-            currentTempo = ev.mpqn;
-          } else if (ev.type === "on") {
-            const key = ev.ch + "_" + ev.note;
-            if (!activeNotes.has(key)) {
-              activeNotes.set(key, { time: currentSec, midi: ev.note, ch: ev.ch });
-            }
-          } else if (ev.type === "off") {
-            const key = ev.ch + "_" + ev.note;
-            const started = activeNotes.get(key);
-            if (started) {
-              const dur = Math.max(0.06, Math.min(2.5, currentSec - started.time));
-              finishedNotes.push({
-                time: started.time,
-                duration: dur,
-                midi: started.midi,
-                ch: started.ch
-              });
-              activeNotes.delete(key);
-            }
-          }
-        }
-
-        for (const started of activeNotes.values()) {
-          finishedNotes.push({
-            time: started.time,
-            duration: 0.25,
-            midi: started.midi,
-            ch: started.ch
-          });
-        }
-
-        finishedNotes.sort((a, b) => a.time - b.time);
-
-        // Bepaal eerste melodische noot zodat lange stilte aan het begin wordt overgeslagen
-        const melodicNotes = finishedNotes.filter(n => n.ch !== 9);
-        const firstNoteTime = melodicNotes.length ? melodicNotes[0].time : 0;
-        const totalDur = finishedNotes.length
-          ? Math.max(...finishedNotes.map(n => n.time + n.duration)) + 0.3
-          : 0;
-
-        return { notes: finishedNotes, duration: totalDur, firstNoteTime };
-      }
-
-      function applyLoadedMidiBuffer(buf, fileName) {
-        try {
-          const parsed = parseStandardMidi(buf);
-          if (parsed && parsed.notes && parsed.notes.length > 0) {
-            customMidiEvents = parsed.notes;
-            customMidiDuration = parsed.duration;
-            customMidiFirstNoteTime = parsed.firstNoteTime;
-            loadedMidiFileName = fileName || "ELO.mid";
-
-            // Zet cursor direct op eerste noot zodat hij meteen start zonder stilte
-            midiCursorSec = customMidiFirstNoteTime;
-            midiIndex = customMidiEvents.findIndex(n => n.time >= customMidiFirstNoteTime);
-            if (midiIndex < 0) midiIndex = 0;
-
-            updateMidiButtonsUI();
-            if (musicEnabled && gameState === "PLAYING") {
-              startMusicLoop();
-            }
-            return true;
-          }
-        } catch (err) {}
-        return false;
-      }
-
-      function updateMidiButtonsUI() {
-        const startMidiBtn = document.getElementById("start-midi-btn");
-        const hudMidiBtn = document.getElementById("hud-midi-btn");
-        if (customMidiEvents) {
-          startMidiBtn.textContent = "✅ " + loadedMidiFileName.toUpperCase() + " GELADEN!";
-          startMidiBtn.classList.add("loaded");
-          hudMidiBtn.textContent = "✅ ELO.MID";
-          hudMidiBtn.style.background = "#00c853";
-        }
-      }
-
-      // 1) Probeer automatisch ELO.mid te laden (werkt op webserver / Live Server)
-      try {
-        fetch("./ELO.mid")
-          .then(res => {
-            if (!res.ok) throw new Error("Niet gevonden");
-            return res.arrayBuffer();
-          })
-          .then(buf => {
-            applyLoadedMidiBuffer(buf, "ELO.mid");
-          })
-          .catch(() => {});
-      } catch (e) {}
-
-      // 2) Handmatige bestandskiezer (werkt ook bij file:// op pc, tablet & telefoon)
-      const midiFileInput = document.getElementById("midi-file-input");
-      midiFileInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          if (ev.target && ev.target.result) {
-            const ok = applyLoadedMidiBuffer(ev.target.result, file.name);
-            if (ok) {
-              initAudio();
-              playSfx("coin");
-            }
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      });
-
-      function openMidiPicker(e) {
-        if (e) e.stopPropagation();
-        midiFileInput.value = "";
-        midiFileInput.click();
-      }
-
-      document.getElementById("start-midi-btn").addEventListener("click", openMidiPicker);
-      document.getElementById("hud-midi-btn").addEventListener("click", openMidiPicker);
-
-      const BUILTIN_STEP_SEC = 60 / 176 / 2;
-      const BUILTIN_MELODY = [
-        [0, 53, 1], [0, 0, 0], [0, 53, 1], [0, 0, 0],
-        [0, 53, 1], [0, 0, 0], [0, 53, 1], [0, 0, 0],
-        [69, 53, 1], [69, 0, 0], [72, 53, 1], [69, 0, 0],
-        [74, 53, 1], [72, 0, 0], [69, 53, 1], [0, 0, 0],
-        [67, 52, 1], [67, 0, 0], [71, 52, 1], [67, 0, 0],
-        [72, 52, 1], [71, 0, 0], [67, 52, 1], [0, 0, 0],
-        [65, 50, 1], [69, 0, 0], [74, 50, 1], [72, 0, 0],
-        [70, 46, 1], [70, 0, 0], [74, 46, 1], [70, 0, 0],
-        [69, 48, 1], [67, 0, 0], [65, 48, 1], [67, 0, 0],
-        [69, 53, 1], [72, 0, 0], [77, 53, 1], [0, 0, 0],
-        [77, 53, 1], [76, 0, 0], [74, 53, 1], [72, 0, 0],
-        [74, 46, 1], [72, 0, 0], [70, 46, 1], [69, 0, 0],
-        [67, 48, 1], [69, 0, 0], [70, 48, 1], [72, 0, 0],
-        [74, 53, 1], [0, 0, 0], [72, 53, 1], [0, 0, 0]
-      ];
-
-      let musicTimer = null;
-      let builtinStep = 0;
-      let midiCursorSec = 0;
-      let midiIndex = 0;
-
-      function play8BitNote(freq, duration, type, gainVal, delaySec) {
-        if (!audioCtx || !musicEnabled) return;
-        const start = audioCtx.currentTime + (delaySec || 0);
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, start);
-
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.linearRampToValueAtTime(gainVal, start + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.05, duration));
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + Math.max(0.06, duration + 0.02));
-      }
-
-      function stopMusicLoop() {
-        if (musicTimer) {
-          clearInterval(musicTimer);
-          musicTimer = null;
-        }
-      }
-
-      function startMusicLoop() {
-        stopMusicLoop();
-        if (!musicEnabled) return;
-        initAudio();
-        if (!audioCtx) return;
-
-        if (customMidiEvents && customMidiEvents.length > 0) {
-          const tickMs = 35;
-          musicTimer = setInterval(() => {
-            if (!musicEnabled || gameState !== "PLAYING") return;
-            const windowStart = midiCursorSec;
-            const windowEnd = midiCursorSec + (tickMs / 1000);
-
-            while (midiIndex < customMidiEvents.length && customMidiEvents[midiIndex].time < windowEnd) {
-              const ev = customMidiEvents[midiIndex];
-              if (ev.time >= windowStart - 0.02 && ev.ch !== 9) {
-                const wave = ev.midi < 55 ? "triangle" : "square";
-                const vol = ev.midi < 55 ? 0.095 : 0.07;
-                play8BitNote(
-                  midiToFreq(ev.midi),
-                  Math.min(ev.duration, 0.75),
-                  wave,
-                  vol,
-                  Math.max(0, ev.time - windowStart)
-                );
-              }
-              midiIndex++;
+            function triggerMidiSelect(e) {
+                if (e) e.stopPropagation();
+                midiInput.value = '';
+                midiInput.click();
             }
 
-            midiCursorSec = windowEnd;
-            if (midiCursorSec >= customMidiDuration) {
-              midiCursorSec = customMidiFirstNoteTime;
-              midiIndex = customMidiEvents.findIndex(n => n.time >= customMidiFirstNoteTime);
-              if (midiIndex < 0) midiIndex = 0;
-            }
-          }, tickMs);
-          return;
-        }
-
-        musicTimer = setInterval(() => {
-          if (!musicEnabled || gameState !== "PLAYING") return;
-          const [mel, bass, stab] = BUILTIN_MELODY[builtinStep % BUILTIN_MELODY.length];
-
-          if (mel > 0) {
-            play8BitNote(midiToFreq(mel), BUILTIN_STEP_SEC * 1.35, "square", 0.065, 0);
-          }
-          if (bass > 0) {
-            play8BitNote(midiToFreq(bass), BUILTIN_STEP_SEC * 1.1, "triangle", 0.095, 0);
-          }
-          if (stab > 0) {
-            play8BitNote(midiToFreq(65), 0.06, "square", 0.03, 0);
-            play8BitNote(midiToFreq(69), 0.06, "square", 0.03, 0);
-          }
-
-          builtinStep++;
-        }, BUILTIN_STEP_SEC * 1000);
-      }
-
-      /* ---------------------------------------------------------
-         8-bit Geluidseffecten (SFX)
-         --------------------------------------------------------- */
-      function playSfx(type) {
-        if (!sfxEnabled) return;
-        initAudio();
-        if (!audioCtx) return;
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "flap") {
-          osc.type = "square";
-          osc.frequency.setValueAtTime(260, now);
-          osc.frequency.exponentialRampToValueAtTime(490, now + 0.08);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        } else if (type === "coin") {
-          osc.type = "square";
-          osc.frequency.setValueAtTime(988, now);
-          osc.frequency.setValueAtTime(1319, now + 0.06);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.22);
-        } else if (type === "cameo") {
-          osc.type = "square";
-          [659, 784, 988, 1319, 1568].forEach((f, i) => {
-            osc.frequency.setValueAtTime(f, now + i * 0.055);
-          });
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-          osc.start(now);
-          osc.stop(now + 0.34);
-        } else if (type === "levelup") {
-          osc.type = "square";
-          [523, 659, 784, 1046].forEach((f, i) => {
-            osc.frequency.setValueAtTime(f, now + i * 0.07);
-          });
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-          osc.start(now);
-          osc.stop(now + 0.34);
-        } else if (type === "crash") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.38);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-          osc.start(now);
-          osc.stop(now + 0.4);
-        }
-      }
-
-      /* =========================================================
-         3. RUIMER GEZICHTSVELD & TILBURG SKYLINE (INCL. STADSHEER)
-         ========================================================= */
-      const shell = document.getElementById("game-shell");
-      const canvas = document.getElementById("gameCanvas");
-      const ctx = canvas.getContext("2d");
-
-      const H = 680;
-      let W = 1140;
-      const GROUND_H = 56;
-      const PLAY_H = H - GROUND_H;
-      const SKYLINE_WIDTH = 1480;
-
-      const player = {
-        x: 110,
-        y: 260,
-        vy: 0,
-        w: 34,
-        h: 48,
-        tilt: 0
-      };
-
-      function updatePlayerHorizontalAnchor() {
-        player.x = Math.max(46, Math.min(125, Math.round(W * 0.16)));
-      }
-
-      function resizeCanvas() {
-        const rect = shell.getBoundingClientRect();
-        const viewW = Math.max(1, rect.width || window.innerWidth);
-        const viewH = Math.max(1, rect.height || window.innerHeight);
-        const aspect = viewW / viewH;
-
-        W = Math.max(360, Math.round(H * aspect));
-        canvas.width = W;
-        canvas.height = H;
-        updatePlayerHorizontalAnchor();
-      }
-
-      resizeCanvas();
-      window.addEventListener("resize", resizeCanvas);
-      window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 120));
-
-      let gameState = "START";
-      let score = 0;
-      let bonusPoints = 0;
-      let distancePoints = 0;
-      let currentLevel = 1;
-      let levelUpBannerTimer = 0;
-      let floatingPopups = [];
-      let isHoldingFly = false;
-      let frameCount = 0;
-      let lastTime = 0;
-
-      let rocks = [];
-      let birds = [];
-      let studs = [];
-      let cameos = [];
-      let levelCameoQueue = [];
-      let levelCameoTimer = 0;
-      let extraCoinTimer = 0;
-      let particles = [];
-      let clouds = [];
-      let skylineScroll = 0;
-      let groundScroll = 0;
-      let spawnTimer = 0;
-
-      function initScenery() {
-        clouds = [
-          { x: 90, y: 88, w: 96, speed: 18 },
-          { x: 380, y: 135, w: 112, speed: 14 },
-          { x: 720, y: 78, w: 84, speed: 22 }
-        ];
-      }
-      initScenery();
-
-      function drawBrickRect(x, y, w, h, color, studCount) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, w, h);
-
-        ctx.fillStyle = "rgba(255,255,255,0.28)";
-        ctx.fillRect(x, y, w, 4);
-        ctx.fillStyle = "rgba(0,0,0,0.22)";
-        ctx.fillRect(x, y + h - 4, w, 4);
-
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, w, h);
-
-        if (studCount && studCount > 0) {
-          const step = w / studCount;
-          for (let i = 0; i < studCount; i++) {
-            const sx = x + i * step + step * 0.22;
-            const sw = step * 0.56;
-            ctx.fillStyle = color;
-            ctx.fillRect(sx, y - 5, sw, 5);
-            ctx.strokeRect(sx, y - 5, sw, 5);
-          }
-        }
-      }
-
-      function drawLandmarkLabel(text, centerX, y) {
-        ctx.save();
-        ctx.font = "900 10px sans-serif";
-        const tw = ctx.measureText(text).width + 12;
-        ctx.fillStyle = "rgba(17, 17, 17, 0.78)";
-        ctx.fillRect(centerX - tw / 2, y, tw, 16);
-        ctx.strokeStyle = "#ffd500";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(centerX - tw / 2, y, tw, 16);
-        ctx.fillStyle = "#ffd500";
-        ctx.textAlign = "center";
-        ctx.fillText(text, centerX, y + 11.5);
-        ctx.restore();
-      }
-
-      // Tilburg Skyline met 7 herkenbare gebouwen in Brick-stijl (incl. StadsHeer)
-      function drawTilburgSkyline(offsetX) {
-        if (offsetX > W + 50 || offsetX + SKYLINE_WIDTH < -50) return;
-        const base = PLAY_H;
-
-        // 1. WESTPOINT
-        const wpX = offsetX + 35;
-        drawBrickRect(wpX, base - 310, 58, 310, "#455a64", 3);
-        drawBrickRect(wpX + 8, base - 334, 42, 24, "#37474f", 2);
-        ctx.fillStyle = "#e53935";
-        ctx.fillRect(wpX + 27, base - 372, 4, 38);
-        for (let r = 0; r < 13; r++) {
-          for (let c = 0; c < 3; c++) {
-            ctx.fillStyle = (r * 3 + c) % 4 === 0 ? "#ffd500" : "#90a4ae";
-            ctx.fillRect(wpX + 9 + c * 15, base - 294 + r * 22, 9, 12);
-          }
-        }
-        drawLandmarkLabel("WESTPOINT", wpX + 29, base - 22);
-
-        // 2. DE STADSHEER
-        const shX = offsetX + 140;
-        drawBrickRect(shX, base - 135, 62, 135, "#a5382b", 0);
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 3; c++) {
-            ctx.fillStyle = "#263238";
-            ctx.fillRect(shX + 9 + c * 17, base - 122 + r * 23, 10, 13);
-          }
-        }
-        drawBrickRect(shX + 4, base - 270, 54, 135, "#f5f7fa", 0);
-        drawBrickRect(shX, base - 282, 64, 12, "#eceff1", 3);
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 3; c++) {
-            ctx.fillStyle = (r + c) % 4 === 0 ? "#ffd500" : "#37474f";
-            ctx.fillRect(shX + 10 + c * 15, base - 258 + r * 20, 9, 13);
-          }
-        }
-        drawLandmarkLabel("STADSHEER", shX + 31, base - 22);
-
-        // 3. TILBURG CENTRAAL STATION (Kroepoekdak)
-        const stX = offsetX + 255;
-        drawBrickRect(stX + 12, base - 72, 186, 72, "#cfd8dc", 0);
-        for (let p = 0; p < 6; p++) {
-          drawBrickRect(stX + 18 + p * 34, base - 72, 10, 72, "#e53935", 0);
-        }
-        for (let seg = 0; seg < 11; seg++) {
-          const waveY = Math.sin(seg * 0.95) * 9;
-          drawBrickRect(stX + seg * 19, base - 90 + waveY, 20, 17, "#ffffff", 1);
-        }
-        drawBrickRect(stX + 44, base - 113, 122, 19, "#1565c0", 5);
-        ctx.fillStyle = "#ffd500";
-        ctx.font = "900 10px sans-serif";
-        ctx.fillText("TILBURG CENTRAAL", stX + 54, base - 100);
-
-        // 4. POPPODIUM 013
-        const popX = offsetX + 510;
-        drawBrickRect(popX, base - 126, 148, 126, "#1c1c1c", 6);
-        drawBrickRect(popX, base - 138, 148, 12, "#90a4ae", 6);
-        const bollen = [
-          [22, -102, 11], [54, -88, 15], [95, -106, 12],
-          [126, -82, 14], [32, -60, 13], [78, -56, 11], [116, -46, 10]
-        ];
-        bollen.forEach(([bx, by, br]) => {
-          ctx.fillStyle = "#ffd500";
-          ctx.strokeStyle = "#111";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(popX + bx, base + by, br, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-        drawBrickRect(popX + 44, base - 96, 60, 32, "#ffd500", 3);
-        ctx.fillStyle = "#111";
-        ctx.font = "900 20px sans-serif";
-        ctx.fillText("013", popX + 56, base - 73);
-
-        // 5. HET DRAAIEND HUIS
-        const dhX = offsetX + 705;
-        drawBrickRect(dhX + 24, base - 48, 36, 48, "#78909c", 0);
-        const spinPhase = Math.sin(frameCount * 0.025);
-        const houseW = 48 + Math.abs(spinPhase) * 14;
-        const hx = dhX + 42 - houseW / 2;
-        drawBrickRect(hx, base - 98, houseW, 50, "#c62828", 0);
-        drawBrickRect(hx - 3, base - 112, houseW + 6, 14, "#37474f", 2);
-        drawBrickRect(hx + 7, base - 124, Math.max(16, houseW - 14), 12, "#37474f", 1);
-        const winOffset = spinPhase * 10;
-        ctx.fillStyle = "#fff59d";
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 1.8;
-        ctx.fillRect(dhX + 34 + winOffset, base - 86, 12, 14);
-        ctx.strokeRect(dhX + 34 + winOffset, base - 86, 12, 14);
-        drawLandmarkLabel("DRAAIEND HUIS", dhX + 42, base - 22);
-
-        // 6. HET WITTE PALEIS
-        const wpPalX = offsetX + 825;
-        drawBrickRect(wpPalX, base - 122, 175, 122, "#ffffff", 0);
-        drawBrickRect(wpPalX + 58, base - 150, 58, 150, "#f5f5f5", 3);
-        drawBrickRect(wpPalX - 6, base - 138, 22, 138, "#eceff1", 1);
-        drawBrickRect(wpPalX + 159, base - 138, 22, 138, "#eceff1", 1);
-        drawBrickRect(wpPalX + 64, base - 26, 46, 26, "#cfd8dc", 2);
-        ctx.fillStyle = "#ffd500";
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(wpPalX + 87, base - 128, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        for (let r = 0; r < 2; r++) {
-          for (let c = 0; c < 6; c++) {
-            if (c === 2 || c === 3) continue;
-            ctx.fillStyle = "#4fc3f7";
-            ctx.fillRect(wpPalX + 22 + c * 23, base - 102 + r * 36, 11, 20);
-            ctx.strokeRect(wpPalX + 22 + c * 23, base - 102 + r * 36, 11, 20);
-          }
-        }
-        drawLandmarkLabel("HET WITTE PALEIS", wpPalX + 87, base - 22);
-
-        // 7. DE KEMPENTOREN
-        const ktX = offsetX + 1065;
-        drawBrickRect(ktX, base - 250, 12, 250, "#37474f", 1);
-        drawBrickRect(ktX + 58, base - 250, 12, 250, "#37474f", 1);
-        drawBrickRect(ktX - 8, base - 268, 86, 18, "#ff6f00", 4);
-        ctx.strokeStyle = "#ffd500";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        for (let step = 0; step < 7; step++) {
-          const y1 = base - step * 35;
-          const y2 = base - (step + 1) * 35;
-          if (step % 2 === 0) {
-            ctx.moveTo(ktX + 12, y1);
-            ctx.lineTo(ktX + 58, y2);
-          } else {
-            ctx.moveTo(ktX + 58, y1);
-            ctx.lineTo(ktX + 12, y2);
-          }
-        }
-        ctx.stroke();
-        for (let b = 1; b < 7; b++) {
-          drawBrickRect(ktX + 10, base - b * 35, 50, 6, "#546e7a", 0);
-        }
-        drawLandmarkLabel("KEMPENTOREN", ktX + 35, base - 22);
-      }
-
-      // Teken de Brick Minifiguur (zwart haar, zwarte kleren, rode cape)
-      function drawPlayer() {
-        ctx.save();
-        ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
-        ctx.scale(0.9, 0.9);
-        ctx.rotate(player.tilt);
-
-        const flapWave = Math.sin(frameCount * 0.32) * 6;
-
-        // Wapperende Rode Cape
-        ctx.fillStyle = "#e53935";
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-6, -8);
-        ctx.quadraticCurveTo(-28, -4 + flapWave, -44, 10 - flapWave);
-        ctx.lineTo(-36, 24 + flapWave * 0.6);
-        ctx.quadraticCurveTo(-20, 14, -6, 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Zwarte Benen
-        ctx.fillStyle = "#1c1c1c";
-        ctx.fillRect(-16, 12, 16, 10);
-        ctx.strokeRect(-16, 12, 16, 10);
-        ctx.fillRect(-24, 14, 10, 9);
-        ctx.strokeRect(-24, 14, 10, 9);
-
-        // Zwart Torso
-        ctx.fillStyle = "#111111";
-        ctx.beginPath();
-        ctx.moveTo(-10, -10);
-        ctx.lineTo(10, -10);
-        ctx.lineTo(12, 13);
-        ctx.lineTo(-12, 13);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#424242";
-        ctx.fillRect(-11, 9, 22, 3);
-
-        // Zwarte Arm + Geel Minifig Handje
-        ctx.fillStyle = "#1c1c1c";
-        ctx.fillRect(4, -6, 16, 7);
-        ctx.strokeRect(4, -6, 16, 7);
-
-        ctx.fillStyle = "#ffd500";
-        ctx.beginPath();
-        ctx.arc(23, -2.5, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Geel Minifig Hoofdje
-        ctx.fillStyle = "#ffd500";
-        ctx.fillRect(-9, -26, 18, 16);
-        ctx.strokeRect(-9, -26, 18, 16);
-
-        // Oog & Glimlach
-        ctx.fillStyle = "#111";
-        ctx.fillRect(2, -22, 3, 3);
-        ctx.beginPath();
-        ctx.arc(3, -15, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
-        ctx.stroke();
-
-        // Zwart Haar + Nopje bovenop
-        ctx.fillStyle = "#111111";
-        ctx.fillRect(-10, -31, 20, 7);
-        ctx.strokeRect(-10, -31, 20, 7);
-        ctx.fillRect(5, -28, 6, 5);
-        ctx.fillRect(-4, -35, 8, 4);
-        ctx.strokeRect(-4, -35, 8, 4);
-
-        ctx.restore();
-      }
-
-      // Teken Brick Rotsformaties
-      function drawRock(r) {
-        const layers = Math.ceil(r.h / 26);
-        for (let i = 0; i < layers; i++) {
-          const ly = r.fromTop ? r.y + i * 26 : r.y + r.h - (i + 1) * 26;
-          const lh = Math.min(26, r.h - i * 26);
-          if (lh <= 0) continue;
-          const inset = i * 3;
-          const color = i % 2 === 0 ? "#607d8b" : "#78909c";
-          const studs = (!r.fromTop && i === layers - 1) ? 2 : 0;
-          drawBrickRect(r.x + inset, ly, Math.max(18, r.w - inset * 2), lh, color, studs);
-        }
-      }
-
-      // Teken Vliegende Brick-Vogels
-      function drawBird(b) {
-        ctx.save();
-        ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
-        const wingY = Math.sin(frameCount * 0.35 + b.phase) * 9;
-
-        drawBrickRect(-16, -9, 28, 18, b.color, 2);
-
-        ctx.fillStyle = "#ffd500";
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-16, -4);
-        ctx.lineTo(-26, 0);
-        ctx.lineTo(-16, 5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(-11, -6, 6, 6);
-        ctx.fillStyle = "#111";
-        ctx.fillRect(-10, -4, 3, 3);
-
-        drawBrickRect(-4, -4 + wingY, 14, 9, "#ffd500", 0);
-
-        ctx.restore();
-      }
-
-      // Teken Gouden Bonus-Nopjes
-      function drawStud(s) {
-        const pulse = Math.sin(frameCount * 0.15 + s.x * 0.05) * 2;
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.fillStyle = "#ffd500";
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, s.r + pulse, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(0, 0, (s.r + pulse) * 0.55, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Teken Speciale Brick-Cameo's (Groot, Luffy, Calcifer)
-      function drawCameo(c) {
-        const bobY = Math.sin(frameCount * 0.12 + c.phase) * 6;
-        ctx.save();
-        ctx.translate(c.x + c.w / 2, c.y + c.h / 2 + bobY);
-
-        ctx.strokeStyle = "rgba(255, 213, 0, 0.85)";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, 28 + Math.sin(frameCount * 0.18) * 3, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#111";
-
-        if (c.type === "GROOT") {
-          ctx.fillStyle = "#6d4c41";
-          ctx.fillRect(-8, 10, 7, 11);
-          ctx.strokeRect(-8, 10, 7, 11);
-          ctx.fillRect(1, 10, 7, 11);
-          ctx.strokeRect(1, 10, 7, 11);
-
-          ctx.fillStyle = "#8d6e63";
-          ctx.fillRect(-10, -4, 20, 14);
-          ctx.strokeRect(-10, -4, 20, 14);
-          ctx.beginPath();
-          ctx.moveTo(-4, -2);
-          ctx.lineTo(-4, 8);
-          ctx.moveTo(4, 0);
-          ctx.lineTo(4, 9);
-          ctx.stroke();
-
-          ctx.fillStyle = "#6d4c41";
-          ctx.fillRect(-15, -3, 5, 11);
-          ctx.strokeRect(-15, -3, 5, 11);
-          ctx.fillRect(10, -3, 5, 11);
-          ctx.strokeRect(10, -3, 5, 11);
-
-          ctx.fillStyle = "#8d6e63";
-          ctx.fillRect(-9, -22, 18, 18);
-          ctx.strokeRect(-9, -22, 18, 18);
-          ctx.fillRect(-9, -26, 4, 4);
-          ctx.fillRect(-2, -27, 4, 5);
-          ctx.fillRect(5, -26, 4, 4);
-
-          ctx.fillStyle = "#43a047";
-          ctx.beginPath();
-          ctx.ellipse(7, -25, 6, 3.5, -0.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#111";
-          ctx.beginPath();
-          ctx.arc(-4, -14, 2.3, 0, Math.PI * 2);
-          ctx.arc(4, -14, 2.3, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(0, -10, 3, 0.1 * Math.PI, 0.9 * Math.PI);
-          ctx.stroke();
-
-          drawLandmarkLabel("GROOT +75", 0, 26);
-
-        } else if (c.type === "LUFFY") {
-          ctx.fillStyle = "#1565c0";
-          ctx.fillRect(-8, 10, 7, 8);
-          ctx.strokeRect(-8, 10, 7, 8);
-          ctx.fillRect(1, 10, 7, 8);
-          ctx.strokeRect(1, 10, 7, 8);
-          ctx.fillStyle = "#ffcc80";
-          ctx.fillRect(-8, 18, 7, 4);
-          ctx.fillRect(1, 18, 7, 4);
-
-          ctx.fillStyle = "#e53935";
-          ctx.fillRect(-10, -4, 20, 12);
-          ctx.strokeRect(-10, -4, 20, 12);
-          ctx.fillStyle = "#ffcc80";
-          ctx.fillRect(-3, -4, 6, 11);
-          ctx.fillStyle = "#ffd500";
-          ctx.fillRect(-10, 7, 20, 4);
-          ctx.strokeRect(-10, 7, 20, 4);
-
-          ctx.fillStyle = "#ffcc80";
-          ctx.fillRect(-14, -3, 4, 11);
-          ctx.strokeRect(-14, -3, 4, 11);
-          ctx.fillRect(10, -3, 4, 11);
-          ctx.strokeRect(10, -3, 4, 11);
-
-          ctx.fillStyle = "#ffcc80";
-          ctx.fillRect(-8, -18, 16, 14);
-          ctx.strokeRect(-8, -18, 16, 14);
-          ctx.fillStyle = "#111";
-          ctx.fillRect(-5, -14, 2.5, 2.5);
-          ctx.fillRect(2.5, -14, 2.5, 2.5);
-          ctx.fillStyle = "#fff";
-          ctx.fillRect(-5, -9, 10, 3.5);
-          ctx.strokeRect(-5, -9, 10, 3.5);
-
-          ctx.fillStyle = "#111";
-          ctx.fillRect(-9, -19, 18, 4);
-
-          ctx.fillStyle = "#fdd835";
-          ctx.fillRect(-15, -21, 30, 4);
-          ctx.strokeRect(-15, -21, 30, 4);
-          ctx.fillRect(-9, -28, 18, 7);
-          ctx.strokeRect(-9, -28, 18, 7);
-          ctx.fillStyle = "#e53935";
-          ctx.fillRect(-9, -24, 18, 3);
-
-          drawLandmarkLabel("LUFFY +75", 0, 26);
-
-        } else if (c.type === "CALCIFER") {
-          drawBrickRect(-14, 12, 28, 7, "#6d4c41", 0);
-          drawBrickRect(-10, 7, 20, 6, "#4e342e", 0);
-
-          const flicker = Math.sin(frameCount * 0.4) * 3;
-          ctx.fillStyle = "#ff5722";
-          ctx.beginPath();
-          ctx.moveTo(0, -24 + flicker);
-          ctx.quadraticCurveTo(18, -10, 14, 8);
-          ctx.lineTo(-14, 8);
-          ctx.quadraticCurveTo(-18, -10, 0, -24 + flicker);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#ffd500";
-          ctx.beginPath();
-          ctx.moveTo(0, -14 + flicker * 0.6);
-          ctx.quadraticCurveTo(10, -4, 8, 7);
-          ctx.lineTo(-8, 7);
-          ctx.quadraticCurveTo(-10, -4, 0, -14 + flicker * 0.6);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = "#fff";
-          ctx.beginPath();
-          ctx.arc(-4.5, -2, 4.2, 0, Math.PI * 2);
-          ctx.arc(4.5, -2, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#111";
-          ctx.beginPath();
-          ctx.arc(-4.5, -2, 1.8, 0, Math.PI * 2);
-          ctx.arc(4.5, -2, 1.8, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(0, 3, 3.5, 0, Math.PI);
-          ctx.stroke();
-
-          drawLandmarkLabel("CALCIFER +75", 0, 24);
-        }
-
-        ctx.restore();
-      }
-
-      /* =========================================================
-         4. SPEL LOGICA, SPAWNING (SETJES VAN 3 & CAMEO'S PER LEVEL)
-         ========================================================= */
-      function prepareLevelCameos() {
-        const list = ["GROOT", "LUFFY", "CALCIFER"];
-        for (let i = list.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = list[i];
-          list[i] = list[j];
-          list[j] = tmp;
-        }
-        levelCameoQueue = list;
-        levelCameoTimer = 1.6;
-      }
-
-      function spawnStudCluster(startX, baseY, count) {
-        for (let i = 0; i < count; i++) {
-          const arcY = count === 3 ? -Math.sin((i / 2) * Math.PI) * 18 : 0;
-          const sy = Math.max(45, Math.min(PLAY_H - 45, baseY + arcY));
-          studs.push({
-            x: startX + i * 36,
-            y: sy,
-            r: 13
-          });
-        }
-      }
-
-      function resetGame() {
-        score = 0;
-        bonusPoints = 0;
-        distancePoints = 0;
-        currentLevel = 1;
-        levelUpBannerTimer = 0;
-        floatingPopups = [];
-
-        updatePlayerHorizontalAnchor();
-        player.y = 260;
-        player.vy = 0;
-        player.tilt = 0;
-
-        rocks = [];
-        birds = [];
-        studs = [];
-        cameos = [];
-        particles = [];
-        spawnTimer = 1.25;
-        extraCoinTimer = 1.5;
-
-        prepareLevelCameos();
-        updateHud();
-      }
-
-      function updateHud() {
-        document.getElementById("hud-score").textContent = "SCORE: " + score;
-        document.getElementById("hud-high").textContent = "RECORD: " + highScore;
-        document.getElementById("hud-level").textContent = "LVL " + currentLevel;
-      }
-
-      function spawnObstacles() {
-        const birdChance = Math.min(0.85, 0.38 + (currentLevel - 1) * 0.11);
-        const speedMult = 1 + Math.min(0.65, (currentLevel - 1) * 0.08);
-
-        if (Math.random() < birdChance) {
-          let birdCount = 1;
-          if (currentLevel >= 2 && Math.random() < 0.45 + (currentLevel - 2) * 0.12) {
-            birdCount = 2;
-          }
-          if (currentLevel >= 4 && Math.random() < 0.35) {
-            birdCount = 3;
-          }
-
-          const baseY = 65 + Math.random() * (PLAY_H - 170);
-          for (let i = 0; i < birdCount; i++) {
-            const offsetY = (i - (birdCount - 1) / 2) * 84;
-            const by = Math.max(40, Math.min(PLAY_H - 70, baseY + offsetY));
-            birds.push({
-              x: W + 50 + i * 60,
-              y: by,
-              w: 36,
-              h: 20,
-              vx: (290 + Math.random() * 80) * speedMult,
-              phase: Math.random() * Math.PI * 2,
-              color: i % 2 === 0 ? "#e53935" : "#1e88e5"
+            midiInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    if (ev.target && ev.target.result) {
+                        const ok = Music.loadBuffer(ev.target.result, file.name);
+                        if (ok) {
+                            SFX.init();
+                            SFX.coin();
+                        }
+                    }
+                };
+                reader.readAsArrayBuffer(file);
             });
-          }
 
-          const safeY = baseY > PLAY_H / 2 ? baseY - 105 : baseY + 105;
-          const coinCount = Math.random() < 0.55 ? 3 : 1;
-          spawnStudCluster(W + 85, safeY, coinCount);
-        } else {
-          const fromTop = Math.random() < 0.42;
-          const rh = 130 + Math.random() * 145;
-          rocks.push({
-            x: W + 40,
-            y: fromTop ? 0 : PLAY_H - rh,
-            w: 66,
-            h: rh,
-            fromTop
-          });
+            btnMidiTop.addEventListener('click', triggerMidiSelect);
+            btnMidiStart.addEventListener('click', triggerMidiSelect);
 
-          const safeY = fromTop ? rh + 68 : PLAY_H - rh - 68;
-          const coinCount = Math.random() < 0.55 ? 3 : 1;
-          spawnStudCluster(W + 55, safeY, coinCount);
-        }
-      }
-
-      function triggerGameOver() {
-        gameState = "GAMEOVER";
-        stopMusicLoop();
-        playSfx("crash");
-
-        let isNewRecord = false;
-        if (score > highScore) {
-          highScore = score;
-          safeSetStorage(STORAGE_KEY_HIGH, String(highScore));
-          isNewRecord = true;
-        }
-
-        updateHud();
-        document.getElementById("final-score").textContent = score;
-        document.getElementById("final-high").textContent = highScore;
-
-        const badge = document.getElementById("new-record-badge");
-        if (isNewRecord && score > 0) {
-          badge.classList.remove("hidden");
-        } else {
-          badge.classList.add("hidden");
-        }
-
-        document.getElementById("gameover-overlay").classList.remove("hidden");
-      }
-
-      function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
-        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-      }
-
-      function update(dt) {
-        frameCount++;
-
-        const baseSpeed = 230 + Math.min(150, (currentLevel - 1) * 18);
-        skylineScroll = (skylineScroll - baseSpeed * 0.28 * dt) % SKYLINE_WIDTH;
-        groundScroll = (groundScroll - baseSpeed * dt) % 48;
-
-        for (const c of clouds) {
-          c.x -= c.speed * dt;
-          if (c.x + c.w < -20) c.x = W + 40;
-        }
-
-        if (gameState !== "PLAYING") return;
-
-        const gravity = 1020;
-        const thrust = -2050;
-
-        if (isHoldingFly) {
-          player.vy += thrust * dt;
-          if (frameCount % 4 === 0) {
-            particles.push({
-              x: player.x - 4,
-              y: player.y + 26,
-              vx: -110 - Math.random() * 50,
-              vy: (Math.random() - 0.5) * 40,
-              size: 7,
-              color: "#ffd500",
-              life: 0.35
-            });
-          }
-        }
-        player.vy += gravity * dt;
-        player.vy = Math.max(-420, Math.min(490, player.vy));
-        player.y += player.vy * dt;
-        player.tilt = Math.max(-0.35, Math.min(0.45, player.vy * 0.0009));
-
-        if (player.y < 6) {
-          player.y = 6;
-          player.vy = 0;
-        }
-        if (player.y + player.h >= PLAY_H) {
-          player.y = PLAY_H - player.h;
-          triggerGameOver();
-          return;
-        }
-
-        distancePoints += dt * 26;
-        score = Math.floor(distancePoints) + bonusPoints;
-
-        const newLevel = Math.floor(score / 200) + 1;
-        if (newLevel > currentLevel) {
-          currentLevel = newLevel;
-          levelUpBannerTimer = 2.2;
-          playSfx("levelup");
-          prepareLevelCameos();
-        }
-        if (levelUpBannerTimer > 0) levelUpBannerTimer -= dt;
-        updateHud();
-
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          spawnObstacles();
-          const minGap = Math.max(1.0, 1.9 - (currentLevel - 1) * 0.14);
-          spawnTimer = minGap + Math.random() * 0.55;
-        }
-
-        extraCoinTimer -= dt;
-        if (extraCoinTimer <= 0) {
-          const cy = 75 + Math.random() * (PLAY_H - 160);
-          spawnStudCluster(W + 60, cy, 3);
-          extraCoinTimer = 3.2 + Math.random() * 1.8;
-        }
-
-        if (levelCameoQueue.length > 0) {
-          levelCameoTimer -= dt;
-          if (levelCameoTimer <= 0) {
-            const type = levelCameoQueue.shift();
-            const cy = 85 + Math.random() * (PLAY_H - 190);
-            cameos.push({
-              x: W + 65,
-              y: cy,
-              w: 36,
-              h: 48,
-              type,
-              phase: Math.random() * Math.PI * 2
-            });
-            levelCameoTimer = 2.1 + Math.random() * 0.9;
-          }
-        }
-
-        const hitBox = { x: player.x + 7, y: player.y + 7, w: player.w - 14, h: player.h - 14 };
-        for (let i = rocks.length - 1; i >= 0; i--) {
-          const r = rocks[i];
-          r.x -= baseSpeed * dt;
-          if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, r.x + 5, r.y + 4, r.w - 10, r.h - 8)) {
-            triggerGameOver();
-            return;
-          }
-          if (r.x + r.w < -40) rocks.splice(i, 1);
-        }
-
-        for (let i = birds.length - 1; i >= 0; i--) {
-          const b = birds[i];
-          b.x -= b.vx * dt;
-          b.y += Math.sin(frameCount * 0.08 + b.phase) * 35 * dt;
-          if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, b.x + 4, b.y + 4, b.w - 8, b.h - 8)) {
-            triggerGameOver();
-            return;
-          }
-          if (b.x + b.w < -50) birds.splice(i, 1);
-        }
-
-        for (let i = studs.length - 1; i >= 0; i--) {
-          const s = studs[i];
-          s.x -= baseSpeed * dt;
-          if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)) {
-            bonusPoints += 25;
-            playSfx("coin");
-            floatingPopups.push({ x: s.x, y: s.y - 10, text: "+25", color: "#ffd500", life: 0.75 });
-            for (let p = 0; p < 8; p++) {
-              particles.push({
-                x: s.x,
-                y: s.y,
-                vx: (Math.random() - 0.5) * 180,
-                vy: (Math.random() - 0.5) * 180,
-                size: 6,
-                color: "#ffd500",
-                life: 0.4
-              });
+            // 5. Offline Download via document.documentElement.outerHTML
+            function downloadGame() {
+                try {
+                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Flyin-Brick-Manoah-B.html';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        if (a.parentNode) a.parentNode.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                    document.getElementById('download-msg').innerHTML =
+                        'Het bestand <b>Flyin-Brick-Manoah-B.html</b> is gedownload! Open dit bestand vanuit je map <b>Downloads</b> om op telefoon, tablet of pc volledig zonder internet te spelen.';
+                } catch (e) {
+                    document.getElementById('download-msg').innerHTML =
+                        'Gebruik in je browser <b>Pagina opslaan als...</b> (Ctrl+S / Cmd+S) om <b>Flyin-Brick-Manoah-B.html</b> offline op te slaan.';
+                }
+                downloadModal.classList.remove('hidden');
             }
-            studs.splice(i, 1);
-            continue;
-          }
-          if (s.x < -30) studs.splice(i, 1);
-        }
 
-        for (let i = cameos.length - 1; i >= 0; i--) {
-          const c = cameos[i];
-          c.x -= baseSpeed * 0.92 * dt;
-          if (rectsOverlap(hitBox.x - 6, hitBox.y - 6, hitBox.w + 12, hitBox.h + 12, c.x - 6, c.y - 6, c.w + 12, c.h + 12)) {
-            bonusPoints += 75;
-            playSfx("cameo");
-            const labelMap = { GROOT: "GROOT +75!", LUFFY: "LUFFY +75!", CALCIFER: "CALCIFER +75!" };
-            floatingPopups.push({ x: c.x + 18, y: c.y - 12, text: labelMap[c.type] || "+75!", color: "#ff6f00", life: 1.1 });
-            for (let p = 0; p < 14; p++) {
-              particles.push({
-                x: c.x + c.w / 2,
-                y: c.y + c.h / 2,
-                vx: (Math.random() - 0.5) * 240,
-                vy: (Math.random() - 0.5) * 240,
-                size: 7,
-                color: p % 2 === 0 ? "#ffd500" : "#ff6f00",
-                life: 0.55
-              });
+            // 6. Werelden & Spelstatus
+            // 0 = Tilburg (Lvl 1, 5, ...), 1 = Ruimte (Lvl 2, 6, ...), 2 = Bos (Lvl 3, 7, ...), 3 = Zee (Lvl 4, 8, ...)
+            const WORLDS = [
+                { id: 'TILBURG', label: 'TILBURG', item: 'COIN', pts: 25, banner: 'WELKOM IN TILBURG!' },
+                { id: 'SPACE',   label: 'RUIMTE',  item: 'PLANET', pts: 30, banner: 'LEVEL 2: DE RUIMTE! PAK PLANETEN!' },
+                { id: 'FOREST',  label: 'BOS',     item: 'LEAF',   pts: 35, banner: 'LEVEL 3: HET BOS! PAK BLADEREN!' },
+                { id: 'SEA',     label: 'ZEE',     item: 'FISH',   pts: 40, banner: 'LEVEL 4: DE ZEE! PAK VISSEN!' }
+            ];
+
+            let state = 'START';
+            let score = 0;
+            let levelTier = 0;
+            let highScore = Storage.get();
+            hudHighscore.textContent = highScore;
+
+            let pressing = false;
+            let lastTime = 0;
+            let flapTimer = 0;
+            let worldDist = 0;
+            let speed = 285;
+            let scale = 1;
+
+            let rockTimer = 1.1;
+            let birdTimer = 1.6;
+            let coinTimer = 1.3;
+            let cameoTimer = 8.5;
+            let lastCameoType = '';
+            let bannerTimer = 0;
+            let bannerText = '';
+
+            let clouds = [];
+            let stars = [];
+            let bubbles = [];
+            let smoke = [{ p: 0.1 }, { p: 0.45 }, { p: 0.8 }];
+            let skylineX = 0;
+            let hillsX = 0;
+            let rocks = [];
+            let birds = [];
+            let coins = [];
+            let cameos = [];
+            let particles = [];
+            let popups = [];
+
+            function getWorldIndex() {
+                return levelTier % 4;
             }
-            cameos.splice(i, 1);
-            continue;
-          }
-          if (c.x + c.w < -50) cameos.splice(i, 1);
-        }
+            function getWorld() {
+                return WORLDS[getWorldIndex()];
+            }
 
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.life -= dt;
-          if (p.life <= 0) particles.splice(i, 1);
-        }
+            const player = {
+                x: 120,
+                y: 220,
+                w: 44,
+                h: 62,
+                vy: 0,
+                gravity: 1150,
+                thrust: -2550,
+                tilt: 0,
+                cape: 0
+            };
 
-        for (let i = floatingPopups.length - 1; i >= 0; i--) {
-          const fp = floatingPopups[i];
-          fp.y -= 42 * dt;
-          fp.life -= dt;
-          if (fp.life <= 0) floatingPopups.splice(i, 1);
-        }
-      }
+            function vw() { return window.innerWidth || 800; }
+            function vh() { return window.innerHeight || 600; }
+            function groundH() { return Math.max(40, Math.round(vh() * 0.08)); }
+            function hudTop() { return vw() < 640 ? 60 : 72; }
 
-      function render() {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, PLAY_H);
-        skyGrad.addColorStop(0, "#4fc3f7");
-        skyGrad.addColorStop(1, "#e1f5fe");
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, PLAY_H);
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = vw();
+                const h = vh();
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Brick Zon
-        drawBrickRect(W - 88, 62, 48, 48, "#ffd500", 2);
+                scale = Math.max(0.75, Math.min(1.06, Math.min(w, h) / 640));
+                player.w = Math.round(44 * scale);
+                player.h = Math.round(62 * scale);
+                player.x = Math.max(52, Math.min(170, w * 0.15));
+            }
+            window.addEventListener('resize', resize);
+            resize();
 
-        // Brick Wolken
-        for (const c of clouds) {
-          drawBrickRect(c.x, c.y, c.w, 22, "#ffffff", 4);
-          drawBrickRect(c.x + 16, c.y - 14, c.w - 32, 16, "#ffffff", 3);
-        }
+            // 7. Brick Tekenhulpfuncties
+            function drawBrick(x, y, w, h, color, studs) {
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, w, h);
+                ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                ctx.fillRect(x, y, w, Math.min(4, h * 0.25));
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                ctx.fillRect(x, y + h - Math.min(4, h * 0.25), w, Math.min(4, h * 0.25));
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, w, h);
 
-        // Tilburg Skyline in Bricks (naadloos herhalend)
-        drawTilburgSkyline(skylineScroll);
-        drawTilburgSkyline(skylineScroll + SKYLINE_WIDTH);
-        drawTilburgSkyline(skylineScroll + SKYLINE_WIDTH * 2);
+                if (studs && w >= 18) {
+                    const sw = 12, sh = 5, step = 22;
+                    const count = Math.max(1, Math.floor((w - 6) / step));
+                    const startX = x + (w - ((count - 1) * step + sw)) / 2;
+                    for (let i = 0; i < count; i++) {
+                        const sx = startX + i * step;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(sx, y - sh, sw, sh);
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeRect(sx, y - sh, sw, sh);
+                    }
+                }
+            }
 
-        // Obstakels, Munten & Speciale Brick-Cameo's
-        for (const r of rocks) drawRock(r);
-        for (const s of studs) drawStud(s);
-        for (const c of cameos) drawCameo(c);
-        for (const b of birds) drawBird(b);
+            function drawWindows(x, y, cols, rows, ww, wh, gx, gy, onCol, offCol) {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        ctx.fillStyle = ((r * 7 + c * 13) % 5 !== 0) ? onCol : offCol;
+                        ctx.fillRect(x + c * (ww + gx), y + r * (wh + gy), ww, wh);
+                    }
+                }
+            }
 
-        // Deeltjes
-        for (const p of particles) {
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, p.size, p.size);
-        }
+            function initScenery() {
+                clouds = [];
+                for (let i = 0; i < 6; i++) {
+                    clouds.push({
+                        x: (vw() / 5) * i + Math.random() * 60,
+                        y: hudTop() + 15 + Math.random() * (vh() * 0.28),
+                        blocks: 3 + (i % 3),
+                        spd: 26 + (i % 4) * 5
+                    });
+                }
+                stars = [];
+                for (let i = 0; i < 45; i++) {
+                    stars.push({
+                        x: Math.random() * 1800,
+                        y: Math.random() * 750,
+                        sz: 2 + (i % 3) * 2,
+                        spd: 12 + (i % 5) * 6,
+                        phase: Math.random() * 6
+                    });
+                }
+                bubbles = [];
+                for (let i = 0; i < 24; i++) {
+                    bubbles.push({
+                        x: Math.random() * 1800,
+                        y: Math.random() * 750,
+                        r: 4 + (i % 4) * 3,
+                        vy: 30 + (i % 4) * 14,
+                        wobble: Math.random() * 6
+                    });
+                }
+            }
+            initScenery();
 
-        // Zwevende score-popups (+25 / +75)
-        for (const fp of floatingPopups) {
-          ctx.save();
-          ctx.font = "900 15px sans-serif";
-          ctx.textAlign = "center";
-          ctx.strokeStyle = "#111";
-          ctx.lineWidth = 3.5;
-          ctx.strokeText(fp.text, fp.x, fp.y);
-          ctx.fillStyle = fp.color;
-          ctx.fillText(fp.text, fp.x, fp.y);
-          ctx.restore();
-        }
+            // 8A. Tilburg Skyline (Wereld 0)
+            function drawTilburgSegment(baseY, dt, moving) {
+                drawBrick(40, baseY - 290, 76, 290, '#365578', true);
+                drawBrick(110, baseY - 215, 24, 215, '#496e96', true);
+                drawBrick(56, baseY - 312, 44, 22, '#273f59', true);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(76, baseY - 346, 4, 34);
+                ctx.fillStyle = '#e3000b';
+                ctx.fillRect(75, baseY - 352, 6, 6);
+                drawWindows(50, baseY - 276, 4, 15, 11, 11, 5, 7, '#ffe66d', '#22364d');
 
-        // Speler
-        drawPlayer();
+                drawBrick(220, baseY - 72, 220, 72, '#7dd3fc', false);
+                drawWindows(230, baseY - 62, 8, 3, 18, 14, 6, 5, '#e0f2fe', '#0284c7');
+                for (let p = 0; p < 5; p++) {
+                    drawBrick(218 + p * 52, baseY - 76, 12, 76, '#e3000b', false);
+                }
+                for (let z = 0; z < 12; z++) {
+                    const peak = z % 2 === 0;
+                    drawBrick(208 + z * 20, baseY - 72 - (peak ? 26 : 14), 22, peak ? 26 : 14, peak ? '#f8fafc' : '#cbd5e1', true);
+                }
+                drawBrick(286, baseY - 68, 88, 16, '#006cb7', false);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('TILBURG', 330, baseY - 56);
 
-        // Groene Brick Grondplaat
-        ctx.fillStyle = "#43a047";
-        ctx.fillRect(0, PLAY_H, W, GROUND_H);
-        ctx.fillStyle = "#2e7d32";
-        ctx.fillRect(0, PLAY_H + 14, W, GROUND_H - 14);
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, PLAY_H);
-        ctx.lineTo(W, PLAY_H);
-        ctx.stroke();
+                drawBrick(485, baseY - 146, 204, 146, '#334155', true);
+                drawBrick(505, baseY - 168, 164, 22, '#475569', true);
+                drawWindows(497, baseY - 132, 7, 5, 21, 18, 5, 6, '#67e8f9', '#1e293b');
+                drawBrick(502, baseY - 38, 46, 38, '#f97316', true);
+                drawBrick(518, baseY - 60, 30, 22, '#fb923c', true);
 
-        for (let gx = groundScroll; gx < W + 48; gx += 48) {
-          drawBrickRect(gx, PLAY_H, 48, 16, "#66bb6a", 2);
-        }
+                drawBrick(730, baseY - 96, 210, 96, '#b93829', false);
+                drawWindows(744, baseY - 80, 6, 3, 24, 18, 8, 7, '#fde047', '#451a14');
+                for (let s = 0; s < 4; s++) {
+                    drawBrick(730 + s * 52, baseY - 120, 52, 24, '#992b1e', true);
+                    drawBrick(735 + s * 52, baseY - 116, 14, 16, '#bae6fd', false);
+                }
+                drawBrick(906, baseY - 192, 26, 192, '#992b1e', true);
+                drawBrick(903, baseY - 192, 32, 12, '#e2e8f0', true);
+                smoke.forEach((puff) => {
+                    if (moving) {
+                        puff.p += dt * 0.28;
+                        if (puff.p >= 1) puff.p -= 1;
+                    }
+                    const sy = baseY - 204 - puff.p * 68;
+                    const sx = 919 - puff.p * 34;
+                    const sz = 14 + puff.p * 12;
+                    ctx.globalAlpha = Math.max(0, 0.75 * (1 - puff.p));
+                    drawBrick(sx - sz / 2, sy - sz / 2, sz, sz * 0.65, '#f1f5f9', false);
+                    ctx.globalAlpha = 1;
+                });
 
-        // Level-Up melding elke 200 punten
-        if (levelUpBannerTimer > 0 && gameState === "PLAYING") {
-          ctx.save();
-          ctx.fillStyle = "#ffd500";
-          ctx.strokeStyle = "#111";
-          ctx.lineWidth = 4;
-          const bw = Math.min(W - 24, 300);
-          const bh = 44;
-          const bx = (W - bw) / 2;
-          const by = 102;
-          ctx.fillRect(bx, by, bw, bh);
-          ctx.strokeRect(bx, by, bw, bh);
+                drawBrick(1010, baseY - 104, 78, 104, '#c2593f', false);
+                [976, 1086].forEach((tx) => {
+                    drawBrick(tx, baseY - 172, 36, 172, '#b84a32', false);
+                    drawWindows(tx + 10, baseY - 150, 1, 3, 16, 22, 0, 12, '#fef08a', '#3b1810');
+                    drawBrick(tx + 4, baseY - 194, 28, 22, '#334155', true);
+                    drawBrick(tx + 10, baseY - 214, 16, 20, '#334155', true);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillRect(tx + 17, baseY - 228, 3, 14);
+                    ctx.fillRect(tx + 13, baseY - 224, 11, 3);
+                });
 
-          ctx.fillStyle = "#e53935";
-          ctx.font = "900 18px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("LEVEL " + currentLevel + "! MEER VOGELS!", W / 2, by + 28);
-          ctx.restore();
-        }
-      }
+                drawBrick(1165, baseY - 110, 190, 110, '#e9d8a6', true);
+                drawWindows(1180, baseY - 92, 6, 3, 18, 18, 10, 8, '#fef9c3', '#5c4d28');
+                drawBrick(1240, baseY - 144, 40, 34, '#d4be85', true);
+                drawBrick(1295, baseY - 134, 52, 24, '#ffd500', true);
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('013', 1321, baseY - 118);
 
-      function gameLoop(timestamp) {
-        if (!lastTime) lastTime = timestamp;
-        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
-        lastTime = timestamp;
+                drawBrick(1395, baseY - 210, 84, 210, '#2563eb', true);
+                drawWindows(1405, baseY - 196, 4, 10, 13, 12, 5, 6, '#bae6fd', '#1e3a8a');
+                drawBrick(1495, baseY - 175, 72, 175, '#d97706', true);
+                drawWindows(1505, baseY - 160, 3, 8, 14, 12, 6, 6, '#fef3c7', '#78350f');
+            }
 
-        update(dt);
-        render();
-        requestAnimationFrame(gameLoop);
-      }
+            // 8B. Ruimte Skyline (Wereld 1)
+            function drawSpaceSegment() {
+                // Grote brick-planeet Saturnus op achtergrond
+                drawBrick(160, -250, 96, 96, '#f59e0b', false);
+                drawBrick(174, -264, 68, 14, '#fbbf24', true);
+                drawBrick(132, -210, 152, 14, '#fde68a', false);
+                // Ruimtestation in brick-stijl
+                drawBrick(480, -290, 26, 130, '#cbd5e1', true);
+                drawBrick(420, -240, 146, 22, '#3b82f6', true);
+                drawBrick(472, -160, 42, 34, '#e3000b', true);
+                // Maankraters & antennes
+                drawBrick(760, -70, 130, 70, '#475569', true);
+                drawBrick(790, -100, 70, 30, '#64748b', true);
+                drawBrick(1080, -190, 36, 190, '#334155', true);
+                drawBrick(1070, -210, 56, 20, '#ef4444', true);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(1096, -246, 4, 36);
+                // Blauwe gasreus
+                drawBrick(1340, -270, 82, 82, '#0284c7', false);
+                drawBrick(1352, -282, 58, 12, '#38bdf8', true);
+            }
 
-      /* =========================================================
-         5. BESTURING & KNOPPEN
-         ========================================================= */
-      function setHolding(state) {
-        if (state && !isHoldingFly && gameState === "PLAYING") {
-          playSfx("flap");
-        }
-        isHoldingFly = state;
-      }
+            // 8C. Bos Skyline (Wereld 2)
+            function drawForestSegment() {
+                const trees = [
+                    { x: 60, w: 32, h: 170, cw: 120, ch: 95, c: '#15803d' },
+                    { x: 250, w: 26, h: 135, cw: 96, ch: 80, c: '#166534' },
+                    { x: 470, w: 38, h: 210, cw: 140, ch: 110, c: '#15803d' },
+                    { x: 720, w: 28, h: 150, cw: 108, ch: 85, c: '#14532d' },
+                    { x: 960, w: 34, h: 190, cw: 130, ch: 100, c: '#15803d' },
+                    { x: 1230, w: 30, h: 160, cw: 112, ch: 90, c: '#166534' },
+                    { x: 1450, w: 36, h: 200, cw: 136, ch: 105, c: '#15803d' }
+                ];
+                trees.forEach((t) => {
+                    drawBrick(t.x, -t.h, t.w, t.h, '#78350f', false);
+                    const cx = t.x + t.w / 2 - t.cw / 2;
+                    drawBrick(cx, -t.h - t.ch * 0.55, t.cw, t.ch * 0.6, t.c, true);
+                    drawBrick(cx + 16, -t.h - t.ch, t.cw - 32, t.ch * 0.5, '#22c55e', true);
+                });
+                // Paddenstoelen op bosgrond
+                [175, 620, 1110].forEach((mx) => {
+                    drawBrick(mx + 8, -22, 16, 22, '#fef3c7', false);
+                    drawBrick(mx, -38, 32, 16, '#dc2626', true);
+                });
+            }
 
-      function startGame() {
-        initAudio();
-        resetGame();
-        gameState = "PLAYING";
-        document.getElementById("start-overlay").classList.add("hidden");
-        document.getElementById("gameover-overlay").classList.add("hidden");
-        document.getElementById("pause-overlay").classList.add("hidden");
-        if (musicEnabled) startMusicLoop();
-      }
+            // 8D. Zee Skyline (Wereld 3)
+            function drawSeaSegment(dt) {
+                // Kelp-zeewier dat zacht wiegt
+                const sway = Math.sin(worldDist * 0.015) * 8;
+                [90, 340, 650, 980, 1290, 1520].forEach((kx, idx) => {
+                    const segs = 4 + (idx % 3);
+                    for (let s = 0; s < segs; s++) {
+                        drawBrick(kx + Math.sin(s + sway * 0.15) * 6, -(s + 1) * 34, 18, 34, s % 2 === 0 ? '#059669' : '#10b981', s === segs - 1);
+                    }
+                });
+                // Koraalriffen & gezonken brick-schip
+                drawBrick(200, -56, 68, 56, '#f43f5e', true);
+                drawBrick(216, -82, 36, 26, '#fb7185', true);
 
-      function togglePause() {
-        if (gameState === "PLAYING") {
-          gameState = "PAUSED";
-          isHoldingFly = false;
-          stopMusicLoop();
-          document.getElementById("pause-overlay").classList.remove("hidden");
-        } else if (gameState === "PAUSED") {
-          gameState = "PLAYING";
-          document.getElementById("pause-overlay").classList.add("hidden");
-          if (musicEnabled) startMusicLoop();
-        }
-      }
+                // Gezonken schip
+                drawBrick(770, -64, 170, 64, '#92400e', true);
+                drawBrick(805, -96, 95, 32, '#78350f', true);
+                drawBrick(848, -175, 12, 79, '#b45309', false);
+                drawBrick(860, -162, 54, 34, '#e2e8f0', true);
 
-      function syncAudioButtons() {
-        const mText = musicEnabled ? "🎵 MUZIEK: AAN" : "🎵 MUZIEK: UIT";
-        const sText = sfxEnabled ? "🔊 SFX: AAN" : "🔊 SFX: UIT";
+                // Paars koraal
+                drawBrick(1130, -68, 76, 68, '#a855f7', true);
+                drawBrick(1148, -94, 40, 26, '#c084fc', true);
+            }
 
-        ["hud-music-btn", "start-music-btn"].forEach(id => {
-          const el = document.getElementById(id);
-          el.textContent = mText;
-          el.classList.toggle("off", !musicEnabled);
-        });
+            function drawBackground(dt, moving) {
+                const w = vw();
+                const h = vh();
+                const gH = groundH();
+                const gY = h - gH;
+                const wIdx = getWorldIndex();
 
-        ["hud-sfx-btn", "start-sfx-btn"].forEach(id => {
-          const el = document.getElementById(id);
-          el.textContent = sText;
-          el.classList.toggle("off", !sfxEnabled);
-        });
-      }
+                // Lucht / Achtergrondverloop per wereld
+                const sky = ctx.createLinearGradient(0, 0, 0, gY);
+                if (wIdx === 0) {
+                    sky.addColorStop(0, '#3898ec');
+                    sky.addColorStop(1, '#bce6ff');
+                } else if (wIdx === 1) {
+                    sky.addColorStop(0, '#090d1e');
+                    sky.addColorStop(1, '#1e1b4b');
+                } else if (wIdx === 2) {
+                    sky.addColorStop(0, '#14532d');
+                    sky.addColorStop(1, '#86efac');
+                } else {
+                    sky.addColorStop(0, '#0369a1');
+                    sky.addColorStop(1, '#38bdf8');
+                }
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, w, h);
 
-      function toggleMusic(e) {
-        if (e) e.stopPropagation();
-        musicEnabled = !musicEnabled;
-        syncAudioButtons();
-        if (musicEnabled && gameState === "PLAYING") {
-          startMusicLoop();
-        } else {
-          stopMusicLoop();
-        }
-      }
+                // Hemellichaam / licht per wereld
+                if (wIdx === 0) {
+                    drawBrick(w - 108, hudTop() + 18, 52, 52, '#ffe033', true);
+                } else if (wIdx === 1) {
+                    // Sterren & Brick-Maan
+                    stars.forEach((st) => {
+                        if (moving) {
+                            st.x -= st.spd * dt;
+                            if (st.x < -10) st.x = w + 20;
+                        }
+                        ctx.fillStyle = Math.sin(worldDist * 0.02 + st.phase) > 0 ? '#ffffff' : '#fde047';
+                        ctx.fillRect(st.x % (w + 30), st.y % Math.max(100, gY - 20), st.sz, st.sz);
+                    });
+                    drawBrick(w - 116, hudTop() + 18, 56, 56, '#e2e8f0', true);
+                } else if (wIdx === 2) {
+                    // Warme zon tussen de boomtoppen
+                    drawBrick(w - 108, hudTop() + 18, 50, 50, '#fde047', true);
+                } else {
+                    // Zonnestralen van boven het wateroppervlak & luchtbellen
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.25, 0); ctx.lineTo(w * 0.42, 0); ctx.lineTo(w * 0.56, gY); ctx.lineTo(w * 0.14, gY);
+                    ctx.closePath();
+                    ctx.fill();
+                    bubbles.forEach((bb) => {
+                        if (moving) {
+                            bb.y -= bb.vy * dt;
+                            bb.x -= speed * 0.25 * dt;
+                            if (bb.y < -15) { bb.y = gY + 10; bb.x = Math.random() * w; }
+                            if (bb.x < -15) bb.x = w + 15;
+                        }
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
+                        ctx.stroke();
+                    });
+                }
 
-      function toggleSfx(e) {
-        if (e) e.stopPropagation();
-        sfxEnabled = !sfxEnabled;
-        syncAudioButtons();
-        if (sfxEnabled) playSfx("coin");
-      }
+                // Wolken alleen in Tilburg
+                if (wIdx === 0) {
+                    clouds.forEach((c) => {
+                        if (moving) {
+                            c.x -= c.spd * dt;
+                            if (c.x < -160) c.x = w + 50;
+                        }
+                        const bw = c.blocks * 28;
+                        drawBrick(c.x, c.y, bw, 20, '#ffffff', true);
+                        drawBrick(c.x + 14, c.y - 16, bw - 28, 16, '#ffffff', true);
+                    });
+                }
 
-      document.getElementById("start-btn").addEventListener("click", startGame);
-      document.getElementById("restart-btn").addEventListener("click", startGame);
-      document.getElementById("resume-btn").addEventListener("click", togglePause);
-      document.getElementById("hud-pause-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        togglePause();
-      });
+                // Achtergrond Skyline / Decor per wereld
+                const skyScale = h < 520 ? 0.72 : (h < 680 ? 0.86 : 1.0);
+                const segW = 1640 * skyScale;
+                if (moving) skylineX = (skylineX + speed * 0.24 * dt) % segW;
+                ctx.save();
+                ctx.globalAlpha = 0.92;
+                for (let sx = -skylineX; sx < w + segW; sx += segW) {
+                    ctx.save();
+                    ctx.translate(sx, gY);
+                    ctx.scale(skyScale, skyScale);
+                    if (wIdx === 0) drawTilburgSegment(0, dt, moving);
+                    else if (wIdx === 1) drawSpaceSegment();
+                    else if (wIdx === 2) drawForestSegment();
+                    else drawSeaSegment(dt);
+                    ctx.restore();
+                }
+                ctx.restore();
 
-      document.getElementById("hud-music-btn").addEventListener("click", toggleMusic);
-      document.getElementById("start-music-btn").addEventListener("click", toggleMusic);
-      document.getElementById("hud-sfx-btn").addEventListener("click", toggleSfx);
-      document.getElementById("start-sfx-btn").addEventListener("click", toggleSfx);
+                // Heuvels / Duinen / Kraters boven de grondplaat
+                const hillSeg = 700;
+                if (moving) hillsX = (hillsX + speed * 0.42 * dt) % hillSeg;
+                const hillCols = [
+                    ['#22a33a', '#34c749', '#1e9634', '#4ade80'],
+                    ['#334155', '#475569', '#1e293b', '#64748b'],
+                    ['#166534', '#15803d', '#14532d', '#22c55e'],
+                    ['#d97706', '#f59e0b', '#b45309', '#fbbf24']
+                ][wIdx];
+                for (let hx = -hillsX; hx < w + hillSeg; hx += hillSeg) {
+                    drawBrick(hx + 30, gY - 22, 180, 22, hillCols[0], true);
+                    drawBrick(hx + 66, gY - 40, 108, 18, hillCols[1], true);
+                    drawBrick(hx + 350, gY - 20, 210, 20, hillCols[2], true);
+                    drawBrick(hx + 395, gY - 38, 120, 18, hillCols[3], true);
+                }
 
-      window.addEventListener("keydown", (e) => {
-        if (["Space", "ArrowUp", "KeyW"].includes(e.code)) {
-          e.preventDefault();
-          if (gameState === "START" || gameState === "GAMEOVER") {
-            startGame();
-          } else if (gameState === "PLAYING") {
-            setHolding(true);
-          }
-        } else if (e.code === "Enter") {
-          if (gameState === "START" || gameState === "GAMEOVER") startGame();
-        } else if (e.code === "KeyP" || e.code === "Escape") {
-          togglePause();
-        }
-      });
+                // Brick Grondplaat per wereld
+                const groundCols = [
+                    ['#00852b', '#00591d', '#4cc417'], // Tilburg gras
+                    ['#475569', '#334155', '#94a3b8'], // Ruimte maanbodem
+                    ['#713f12', '#422006', '#65a30d'], // Bos mos & aarde
+                    ['#eab308', '#ca8a04', '#fef08a']  // Zee zandbodem
+                ][wIdx];
 
-      window.addEventListener("keyup", (e) => {
-        if (["Space", "ArrowUp", "KeyW"].includes(e.code)) {
-          setHolding(false);
-        }
-      });
+                ctx.fillStyle = groundCols[0];
+                ctx.fillRect(0, gY, w, gH);
+                ctx.fillStyle = groundCols[1];
+                ctx.fillRect(0, gY + 22, w, gH - 22);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(0, gY);
+                ctx.lineTo(w, gY);
+                ctx.stroke();
 
-      canvas.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (gameState === "PLAYING") setHolding(true);
-      });
-      window.addEventListener("pointerup", () => setHolding(false));
-      window.addEventListener("pointercancel", () => setHolding(false));
+                const step = 32;
+                const off = moving ? (worldDist % step) : 0;
+                for (let x = -off; x < w + step; x += step) {
+                    ctx.fillStyle = groundCols[2];
+                    ctx.fillRect(x, gY - 7, 18, 7);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, gY - 7, 18, 7);
+                }
+            }
 
-      updateHud();
-      syncAudioButtons();
-      requestAnimationFrame(gameLoop);
-    })();
-  </script>
+            // 9. Speler Tekenen
+            function drawPlayer(dt) {
+                const targetTilt = Math.max(-0.4, Math.min(0.45, player.vy * 0.00085));
+                player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 12);
+                player.cape += dt * (pressing ? 18 : 11);
+
+                ctx.save();
+                ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+                ctx.rotate(player.tilt);
+                ctx.scale(scale, scale);
+
+                const left = -22, top = -31;
+                const wave1 = Math.sin(player.cape) * 7;
+                const wave2 = Math.cos(player.cape * 0.85) * 9;
+                const capeLen = pressing ? 52 : 44;
+
+                // Rode cape
+                ctx.beginPath();
+                ctx.moveTo(left + 12, top + 25);
+                ctx.bezierCurveTo(left - 18, top + 24 + wave1, left - 34, top + 34 + wave2, left - capeLen, top + 42 + wave1);
+                ctx.lineTo(left - capeLen + 6, top + 58 + wave2);
+                ctx.bezierCurveTo(left - 28, top + 54 + wave1, left - 12, top + 46, left + 10, top + 43);
+                ctx.closePath();
+                ctx.fillStyle = '#e3000b';
+                ctx.fill();
+                ctx.lineWidth = 2.4;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                // Zwarte benen
+                ctx.fillStyle = '#111317';
+                ctx.fillRect(left + 10, top + 45, 11, 17);
+                ctx.strokeRect(left + 10, top + 45, 11, 17);
+                ctx.fillStyle = '#1b1d21';
+                ctx.fillRect(left + 18, top + 44, 13, 17);
+                ctx.strokeRect(left + 18, top + 44, 13, 17);
+
+                // Zwarte torso
+                ctx.beginPath();
+                ctx.moveTo(left + 10, top + 26);
+                ctx.lineTo(left + 32, top + 26);
+                ctx.lineTo(left + 35, top + 46);
+                ctx.lineTo(left + 7, top + 46);
+                ctx.closePath();
+                ctx.fillStyle = '#1b1d21';
+                ctx.fill();
+                ctx.stroke();
+
+                // Geel hoofd
+                const hx = left + 10, hy = top + 7;
+                ctx.fillStyle = '#f7d117';
+                ctx.fillRect(hx, hy, 22, 18);
+                ctx.strokeRect(hx, hy, 22, 18);
+
+                // Ogen & glimlach
+                ctx.fillStyle = '#111317';
+                ctx.beginPath();
+                ctx.arc(hx + 12, hy + 8, 2.1, 0, Math.PI * 2);
+                ctx.arc(hx + 18.5, hy + 8, 2.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(hx + 15.2, hy + 11.5, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.strokeStyle = '#111317';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // Zwart brick-haar + nopje
+                ctx.fillStyle = '#1b1d21';
+                ctx.fillRect(hx + 6, top - 2, 10, 5);
+                ctx.strokeRect(hx + 6, top - 2, 10, 5);
+                ctx.beginPath();
+                ctx.moveTo(hx - 2, hy + 9);
+                ctx.lineTo(hx - 2, hy + 1);
+                ctx.quadraticCurveTo(hx + 10, hy - 4, hx + 25, hy + 1);
+                ctx.lineTo(hx + 23, hy + 5);
+                ctx.lineTo(hx + 8, hy + 4);
+                ctx.lineTo(hx + 5, hy + 9);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Zwarte arm & geel handje
+                ctx.save();
+                ctx.translate(left + 24, top + 31);
+                ctx.rotate(pressing ? -0.55 : -0.25);
+                ctx.fillStyle = '#1b1d21';
+                ctx.fillRect(0, -3, 15, 7);
+                ctx.strokeRect(0, -3, 15, 7);
+                ctx.beginPath();
+                ctx.arc(18, 0.5, 4.5, -0.75 * Math.PI, 0.75 * Math.PI);
+                ctx.strokeStyle = '#f7d117';
+                ctx.lineWidth = 3.2;
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // 10. Obstakels, Wereld-Collectibles & Zeldzame Brick-Helden
+            function drawRock(r) {
+                const bh = Math.round(22 * scale);
+                const rows = Math.max(1, Math.ceil(r.h / bh));
+                for (let row = 0; row < rows; row++) {
+                    const y = r.fromTop ? r.y + row * bh : r.y + r.h - (row + 1) * bh;
+                    const ah = Math.min(bh, r.h - row * bh);
+                    if (ah <= 0) continue;
+                    const topCap = row === rows - 1;
+                    drawBrick(r.x + (topCap ? 4 : 0), y, r.w - (topCap ? 8 : 0), ah, row % 2 === 0 ? r.c1 : r.c2, !r.fromTop && topCap);
+                }
+            }
+
+            function drawBird(b) {
+                const wIdx = getWorldIndex();
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.scale(scale, scale);
+                const flap = Math.sin(b.wing) * 8;
+
+                if (wIdx === 1) {
+                    // Ruimte: UFO / Ruimteschip
+                    drawBrick(10, 2, 24, 10, '#38bdf8', true);
+                    drawBrick(2, 12, 40, 10, '#94a3b8', false);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(8, 15, 5, 4);
+                    ctx.fillRect(19, 15, 5, 4);
+                    ctx.fillRect(30, 15, 5, 4);
+                } else if (wIdx === 2) {
+                    // Bos: Bosuil
+                    drawBrick(8, 2, 28, 22, '#92400e', true);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(11, 7, 7, 7);
+                    ctx.fillRect(24, 7, 7, 7);
+                    ctx.fillStyle = '#111';
+                    ctx.fillRect(13, 9, 3, 3);
+                    ctx.fillRect(26, 9, 3, 3);
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(19, 13, 5, 5);
+                    drawBrick(4, 10 + flap * 0.45, 10, 8, '#78350f', false);
+                    drawBrick(30, 10 + flap * 0.45, 10, 8, '#78350f', false);
+                } else if (wIdx === 3) {
+                    // Zee: Kwal / Stekelvis
+                    drawBrick(6, 2, 32, 15, '#ec4899', true);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(11, 7, 5, 5);
+                    ctx.fillRect(24, 7, 5, 5);
+                    ctx.fillStyle = '#111';
+                    ctx.fillRect(12, 8, 3, 3);
+                    ctx.fillRect(25, 8, 3, 3);
+                    // Tentakels
+                    for (let t = 0; t < 4; t++) {
+                        drawBrick(9 + t * 7, 17, 4, 8 + ((t + Math.round(flap * 0.2)) % 2) * 4, '#f472b6', false);
+                    }
+                } else {
+                    // Tilburg: Brick-vogel
+                    drawBrick(38, 8, 10, 8, b.c2, false);
+                    drawBrick(8, 4, 28, 18, b.c1, true);
+                    drawBrick(2, 6, 12, 14, b.c1, false);
+                    ctx.fillStyle = '#ff922b';
+                    ctx.fillRect(-6, 11, 8, 6);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-6, 11, 8, 6);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(5, 8, 5, 5);
+                    ctx.fillStyle = '#111';
+                    ctx.fillRect(5, 9, 3, 3);
+                    drawBrick(14, 10 + flap * 0.5, 16, 8, b.c2, false);
+                }
+                ctx.restore();
+            }
+
+            // Collectibles: Munten (Tilburg), Planeten (Ruimte), Bladeren (Bos), Vissen (Zee)
+            function drawCollectible(c) {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+
+                if (c.kind === 'PLANET') {
+                    // Planeet met ring
+                    ctx.beginPath();
+                    ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+                    ctx.fillStyle = c.col || '#38bdf8';
+                    ctx.fill();
+                    ctx.lineWidth = 2.4;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.stroke();
+                    // Ring
+                    ctx.save();
+                    ctx.rotate(-0.35);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, c.r * 1.55, c.r * 0.42, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 3.2;
+                    ctx.stroke();
+                    ctx.restore();
+
+                } else if (c.kind === 'LEAF') {
+                    // Herfstblad in brick-tinten
+                    ctx.rotate(Math.sin(c.spin) * 0.45);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -c.r * 1.15);
+                    ctx.quadraticCurveTo(c.r * 1.25, -c.r * 0.2, 0, c.r * 1.15);
+                    ctx.quadraticCurveTo(-c.r * 1.25, -c.r * 0.2, 0, -c.r * 1.15);
+                    ctx.fillStyle = c.col || '#f97316';
+                    ctx.fill();
+                    ctx.lineWidth = 2.3;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.stroke();
+                    // Nerf & steeltje
+                    ctx.beginPath();
+                    ctx.moveTo(0, -c.r * 0.7);
+                    ctx.lineTo(0, c.r * 1.45);
+                    ctx.stroke();
+
+                } else if (c.kind === 'FISH') {
+                    // Vrolijke brick-vis
+                    const wag = Math.sin(c.spin * 1.4) * 3;
+                    ctx.fillStyle = c.col || '#fb923c';
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2.2;
+                    // Staartvin
+                    ctx.beginPath();
+                    ctx.moveTo(c.r * 0.6, 0);
+                    ctx.lineTo(c.r * 1.4, -c.r * 0.65 + wag);
+                    ctx.lineTo(c.r * 1.4, c.r * 0.65 + wag);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    // Lijfje
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, c.r * 1.05, c.r * 0.72, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Oogje
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(-c.r * 0.45, -c.r * 0.15, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#111';
+                    ctx.beginPath();
+                    ctx.arc(-c.r * 0.5, -c.r * 0.15, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                } else {
+                    // Tilburg gouden nopje (munt)
+                    ctx.scale(0.68 + Math.abs(Math.sin(c.spin)) * 0.32, 1);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fill();
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(0, 0, c.r * 0.55, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffe866';
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Zeldzame Vliegende Brick-Helden (Groot, Rocket, Luffy, Calcifer)
+            function drawCameo(c) {
+                const bob = Math.sin(c.phase) * 7;
+                ctx.save();
+                ctx.translate(c.x + c.w / 2, c.y + c.h / 2 + bob);
+                ctx.scale(scale, scale);
+
+                // Gouden sterren-aura
+                ctx.strokeStyle = 'rgba(255, 213, 0, 0.9)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 30 + Math.sin(c.phase * 1.5) * 3, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+
+                if (c.type === 'GROOT') {
+                    // Benen
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(-8, 10, 7, 11); ctx.strokeRect(-8, 10, 7, 11);
+                    ctx.fillRect(1, 10, 7, 11); ctx.strokeRect(1, 10, 7, 11);
+                    // Houten torso
+                    ctx.fillStyle = '#8d6e63';
+                    ctx.fillRect(-10, -4, 20, 14); ctx.strokeRect(-10, -4, 20, 14);
+                    ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(-4, 8); ctx.moveTo(4, 0); ctx.lineTo(4, 9); ctx.stroke();
+                    // Armpjes
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(-15, -3, 5, 11); ctx.strokeRect(-15, -3, 5, 11);
+                    ctx.fillRect(10, -3, 5, 11); ctx.strokeRect(10, -3, 5, 11);
+                    // Hoofd + schorspieken + groene blaadjes
+                    ctx.fillStyle = '#8d6e63';
+                    ctx.fillRect(-9, -22, 18, 18); ctx.strokeRect(-9, -22, 18, 18);
+                    ctx.fillRect(-9, -26, 4, 4); ctx.fillRect(-2, -27, 4, 5); ctx.fillRect(5, -26, 4, 4);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.beginPath(); ctx.ellipse(7, -25, 6, 3.5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    // Oogjes & glimlach
+                    ctx.fillStyle = '#111';
+                    ctx.beginPath(); ctx.arc(-4, -14, 2.2, 0, Math.PI * 2); ctx.arc(4, -14, 2.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(0, -10, 3, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+                } else if (c.type === 'ROCKET') {
+                    // Jetpack vlammen
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(10, -2, 8, 12); ctx.strokeRect(10, -2, 8, 12);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillRect(12, 10, 5, 7 + Math.sin(c.phase * 4) * 3);
+                    // Oranje ruimtepak
+                    ctx.fillStyle = '#ea580c';
+                    ctx.fillRect(-9, -2, 18, 14); ctx.strokeRect(-9, -2, 18, 14);
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(-8, 12, 7, 8); ctx.strokeRect(-8, 12, 7, 8);
+                    ctx.fillRect(1, 12, 7, 8); ctx.strokeRect(1, 12, 7, 8);
+                    // Wasbeer-kop & spitse oortjes
+                    ctx.fillStyle = '#78716c';
+                    ctx.fillRect(-9, -16, 18, 14); ctx.strokeRect(-9, -16, 18, 14);
+                    ctx.fillRect(-8, -22, 5, 6); ctx.strokeRect(-8, -22, 5, 6);
+                    ctx.fillRect(3, -22, 5, 6); ctx.strokeRect(3, -22, 5, 6);
+                    // Donker masker & snuitje
+                    ctx.fillStyle = '#1c1917';
+                    ctx.fillRect(-7, -12, 14, 5);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(-5, -11, 3, 3);
+                    ctx.fillRect(2, -11, 3, 3);
+                    ctx.fillStyle = '#d6d3d1';
+                    ctx.fillRect(-4, -7, 8, 4);
+
+                } else if (c.type === 'LUFFY') {
+                    // Blauwe broek
+                    ctx.fillStyle = '#1d4ed8';
+                    ctx.fillRect(-8, 10, 7, 8); ctx.strokeRect(-8, 10, 7, 8);
+                    ctx.fillRect(1, 10, 7, 8); ctx.strokeRect(1, 10, 7, 8);
+                    // Rood vestje & gele sjerp
+                    ctx.fillStyle = '#e3000b';
+                    ctx.fillRect(-10, -4, 20, 12); ctx.strokeRect(-10, -4, 20, 12);
+                    ctx.fillStyle = '#ffcc80';
+                    ctx.fillRect(-3, -4, 6, 11);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillRect(-10, 7, 20, 4); ctx.strokeRect(-10, 7, 20, 4);
+                    // Hoofd + grijns
+                    ctx.fillStyle = '#ffcc80';
+                    ctx.fillRect(-8, -18, 16, 14); ctx.strokeRect(-8, -18, 16, 14);
+                    ctx.fillStyle = '#111';
+                    ctx.fillRect(-5, -14, 2.5, 2.5); ctx.fillRect(2.5, -14, 2.5, 2.5);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(-5, -9, 10, 3.5); ctx.strokeRect(-5, -9, 10, 3.5);
+                    // Gele strohoed met rood lint
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(-15, -21, 30, 4); ctx.strokeRect(-15, -21, 30, 4);
+                    ctx.fillRect(-9, -28, 18, 7); ctx.strokeRect(-9, -28, 18, 7);
+                    ctx.fillStyle = '#e3000b';
+                    ctx.fillRect(-9, -24, 18, 3);
+
+                } else {
+                    // CALCIFER
+                    drawBrick(-14, 12, 28, 7, '#6d4c41', false);
+                    drawBrick(-10, 7, 20, 6, '#4e342e', false);
+                    const fl = Math.sin(c.phase * 3) * 3;
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -24 + fl);
+                    ctx.quadraticCurveTo(18, -10, 14, 8);
+                    ctx.lineTo(-14, 8);
+                    ctx.quadraticCurveTo(-18, -10, 0, -24 + fl);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffd500';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -14 + fl * 0.6);
+                    ctx.quadraticCurveTo(10, -4, 8, 7);
+                    ctx.lineTo(-8, 7);
+                    ctx.quadraticCurveTo(-10, -4, 0, -14 + fl * 0.6);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath(); ctx.arc(-4.5, -2, 4.2, 0, Math.PI * 2); ctx.arc(4.5, -2, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#111';
+                    ctx.beginPath(); ctx.arc(-4.5, -2, 1.8, 0, Math.PI * 2); ctx.arc(4.5, -2, 1.8, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Naamlabel onder het poppetje
+                ctx.font = '900 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-34, 24, 68, 14);
+                ctx.fillStyle = '#ffd500';
+                ctx.fillText(c.type + ' +75', 0, 34);
+
+                ctx.restore();
+            }
+
+            // 11. Spawnen & Botsingen
+            function spawnBird(xOff, yPos, extraSpd) {
+                const pals = [
+                    { c1: '#e3000b', c2: '#ff6b6b' },
+                    { c1: '#006cb7', c2: '#4dabf7' },
+                    { c1: '#10b981', c2: '#6ee7b7' }
+                ];
+                const p = pals[Math.floor(Math.random() * pals.length)];
+                birds.push({
+                    x: vw() + 50 + xOff,
+                    y: yPos,
+                    baseY: yPos,
+                    w: Math.round(44 * scale),
+                    h: Math.round(26 * scale),
+                    spd: 85 + levelTier * 14 + extraSpd + Math.random() * 50,
+                    wave: Math.random() * 6,
+                    wing: Math.random() * 6,
+                    amp: Math.min(24, (14 + levelTier * 1.5) * scale),
+                    c1: p.c1,
+                    c2: p.c2
+                });
+            }
+
+            function spawnEntities(dt) {
+                const w = vw();
+                const playH = vh() - groundH();
+                const topSafe = hudTop() + 10;
+                const world = getWorld();
+
+                rockTimer -= dt;
+                if (rockTimer <= 0) {
+                    const fromTop = Math.random() < 0.35;
+                    const rh = Math.max(58, playH * 0.16) + Math.random() * Math.max(20, Math.min(220 * scale, playH * 0.38) - 58);
+                    const rw = Math.round((64 + Math.floor(Math.random() * 2) * 22) * scale);
+                    const wIdx = getWorldIndex();
+                    const cols = [
+                        Math.random() < 0.4 ? ['#7c4722', '#522d13'] : ['#7c858e', '#525960'], // Tilburg rotsen
+                        ['#475569', '#1e293b'], // Ruimte asteroïde
+                        ['#78350f', '#451a03'], // Bos boomstam
+                        ['#e11d48', '#9f1239']  // Zee koraalpilaar
+                    ][wIdx];
+
+                    rocks.push({
+                        x: w + 45,
+                        y: fromTop ? 0 : playH - rh,
+                        w: rw,
+                        h: rh,
+                        fromTop,
+                        c1: cols[0],
+                        c2: cols[1]
+                    });
+                    rockTimer = Math.max(0.95, 1.6 - (speed - 285) / 500) + Math.random() * 0.6;
+                }
+
+                birdTimer -= dt;
+                if (birdTimer <= 0) {
+                    const botSafe = playH - Math.round(76 * scale);
+                    const range = Math.max(60, botSafe - topSafe);
+                    const y1 = topSafe + Math.random() * range;
+                    spawnBird(0, y1, 0);
+
+                    if (levelTier >= 1 && Math.random() < Math.min(0.85, levelTier * 0.24)) {
+                        const gap = Math.max(85, 110 * scale);
+                        let y2 = y1 + (y1 < topSafe + range * 0.5 ? gap : -gap);
+                        y2 = Math.max(topSafe, Math.min(botSafe, y2));
+                        spawnBird(70 + Math.random() * 45, y2, 10);
+                    }
+                    if (levelTier >= 3 && Math.random() < Math.min(0.55, (levelTier - 2) * 0.18)) {
+                        spawnBird(150 + Math.random() * 40, topSafe + Math.random() * range, 18);
+                    }
+                    birdTimer = Math.max(0.72, 1.9 - levelTier * 0.22) + Math.random() * 0.5;
+                }
+
+                // Wereld-specifieke collectibles (Munten, Planeten, Bladeren, Vissen)
+                coinTimer -= dt;
+                if (coinTimer <= 0) {
+                    const cy = topSafe + 16 + Math.random() * Math.max(50, playH - topSafe - 110);
+                    const count = 1 + Math.floor(Math.random() * 3);
+                    const planetCols = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399'];
+                    const leafCols = ['#f97316', '#eab308', '#dc2626', '#65a30d'];
+                    const fishCols = ['#fb923c', '#38bdf8', '#facc15', '#f472b6'];
+
+                    for (let i = 0; i < count; i++) {
+                        let col = '#ffd500';
+                        if (world.item === 'PLANET') col = planetCols[(i + levelTier) % planetCols.length];
+                        else if (world.item === 'LEAF') col = leafCols[(i + levelTier) % leafCols.length];
+                        else if (world.item === 'FISH') col = fishCols[(i + levelTier) % fishCols.length];
+
+                        coins.push({
+                            x: w + 45 + i * Math.round(40 * scale),
+                            y: cy + Math.sin(i) * 14,
+                            r: Math.round(14 * scale),
+                            spin: i * 0.5,
+                            kind: world.item,
+                            pts: world.pts,
+                            col
+                        });
+                    }
+                    coinTimer = 1.65 + Math.random() * 1.1;
+                }
+
+                // Heel af en toe Groot, Rocket, Luffy of Calcifer voor +75 extra punten
+                cameoTimer -= dt;
+                if (cameoTimer <= 0) {
+                    const pool = ['GROOT', 'ROCKET', 'LUFFY', 'CALCIFER'].filter((t) => t !== lastCameoType);
+                    const chosen = pool[Math.floor(Math.random() * pool.length)];
+                    lastCameoType = chosen;
+                    const cy = topSafe + 24 + Math.random() * Math.max(60, playH - topSafe - 130);
+                    cameos.push({
+                        x: w + 60,
+                        y: cy,
+                        w: Math.round(38 * scale),
+                        h: Math.round(48 * scale),
+                        type: chosen,
+                        phase: Math.random() * 6
+                    });
+                    cameoTimer = 11 + Math.random() * 7;
+                }
+            }
+
+            function hit(a, b) {
+                return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+            }
+
+            function addPopup(x, y, text, color) {
+                popups.push({ x, y, text, color: color || '#ffd500', life: 0.95 });
+            }
+
+            function gameOver(reason) {
+                if (state === 'GAMEOVER') return;
+                state = 'GAMEOVER';
+                pressing = false;
+                SFX.crash();
+                Music.gameOver();
+
+                const cols = ['#1b1d21', '#e3000b', '#f7d117', '#ffd500', '#006cb7'];
+                for (let i = 0; i < 26; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 130 + Math.random() * 320;
+                    particles.push({
+                        x: player.x + player.w / 2,
+                        y: player.y + player.h / 2,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 170,
+                        sz: (8 + Math.random() * 9) * scale,
+                        col: cols[i % cols.length],
+                        rot: Math.random() * 6,
+                        vRot: (Math.random() - 0.5) * 14,
+                        life: 0.85 + Math.random() * 0.4
+                    });
+                }
+
+                const final = Math.floor(score);
+                let isRec = false;
+                if (final > highScore) {
+                    highScore = final;
+                    Storage.set(highScore);
+                    hudHighscore.textContent = highScore;
+                    isRec = true;
+                }
+
+                document.getElementById('crash-reason').textContent = reason;
+                document.getElementById('final-score').textContent = final;
+                document.getElementById('final-highscore').textContent = highScore;
+                document.getElementById('final-level').textContent = 'LVL ' + (levelTier + 1);
+                document.getElementById('new-record-badge').classList.toggle('hidden', !(isRec && final > 0));
+                gameoverScreen.classList.remove('hidden');
+            }
+
+            function update(dt) {
+                const playH = vh() - groundH();
+                speed = Math.min(580, speed + dt * (6.2 + levelTier * 0.8));
+                worldDist += speed * dt;
+                score += dt * 10;
+
+                const intScore = Math.floor(score);
+                hudScore.textContent = intScore;
+
+                const newTier = Math.floor(intScore / 200);
+                if (newTier > levelTier) {
+                    levelTier = newTier;
+                    const lvl = levelTier + 1;
+                    const w = getWorld();
+                    hudLevel.textContent = 'LVL ' + lvl;
+                    hudWorld.textContent = w.label;
+                    SFX.levelUp();
+                    bannerText = w.banner;
+                    bannerTimer = 2.6;
+                    addPopup(player.x + 30, player.y - 16, 'LVL ' + lvl + ' • ' + w.label, '#fb923c');
+                }
+
+                if (pressing) {
+                    player.vy += player.thrust * dt;
+                    flapTimer -= dt;
+                    if (flapTimer <= 0) {
+                        SFX.flap();
+                        flapTimer = 0.16;
+                    }
+                } else {
+                    player.vy += player.gravity * dt;
+                }
+
+                player.vy = Math.max(-460, Math.min(540, player.vy));
+                player.y += player.vy * dt;
+
+                if (player.y < 10) {
+                    player.y = 10;
+                    if (player.vy < 0) player.vy = 0;
+                }
+                if (player.y + player.h >= playH) {
+                    player.y = playH - player.h;
+                    gameOver('Je botste hard op de bodem!');
+                    return;
+                }
+
+                const pBox = {
+                    x: player.x + 9 * scale,
+                    y: player.y + 8 * scale,
+                    w: player.w - 17 * scale,
+                    h: player.h - 14 * scale
+                };
+
+                spawnEntities(dt);
+
+                for (let i = rocks.length - 1; i >= 0; i--) {
+                    const r = rocks[i];
+                    r.x -= speed * dt;
+                    if (hit(pBox, { x: r.x + 5, y: r.y + 4, w: r.w - 10, h: r.h - 8 })) {
+                        gameOver('Je vloog tegen een gestapeld obstakel!');
+                        return;
+                    }
+                    if (r.x + r.w < -60) rocks.splice(i, 1);
+                }
+
+                for (let i = birds.length - 1; i >= 0; i--) {
+                    const b = birds[i];
+                    b.x -= (speed + b.spd) * dt;
+                    b.wave += dt * 4.6;
+                    b.wing += dt * 16;
+                    b.y = b.baseY + Math.sin(b.wave) * b.amp;
+                    if (hit(pBox, { x: b.x + 4 * scale, y: b.y + 4 * scale, w: b.w - 8 * scale, h: b.h - 8 * scale })) {
+                        gameOver('Oei! Je botste onderweg tegen een vijand!');
+                        return;
+                    }
+                    if (b.x + b.w < -60) birds.splice(i, 1);
+                }
+
+                for (let i = coins.length - 1; i >= 0; i--) {
+                    const c = coins[i];
+                    c.x -= speed * dt;
+                    c.spin += dt * 6;
+                    if (hit(pBox, { x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2 })) {
+                        score += c.pts;
+                        hudScore.textContent = Math.floor(score);
+                        SFX.coin();
+                        addPopup(c.x, c.y - 10, '+' + c.pts, c.col || '#ffd500');
+                        coins.splice(i, 1);
+                        continue;
+                    }
+                    if (c.x < -40) coins.splice(i, 1);
+                }
+
+                for (let i = cameos.length - 1; i >= 0; i--) {
+                    const cm = cameos[i];
+                    cm.x -= speed * 0.88 * dt;
+                    cm.phase += dt * 4;
+                    if (hit(pBox, { x: cm.x - 6, y: cm.y - 6, w: cm.w + 12, h: cm.h + 12 })) {
+                        score += 75;
+                        hudScore.textContent = Math.floor(score);
+                        SFX.cameo();
+                        addPopup(cm.x + 18, cm.y - 12, cm.type + ' +75!', '#ffd500');
+                        for (let p = 0; p < 12; p++) {
+                            const ang = (p / 12) * Math.PI * 2;
+                            particles.push({
+                                x: cm.x + cm.w / 2,
+                                y: cm.y + cm.h / 2,
+                                vx: Math.cos(ang) * 160,
+                                vy: Math.sin(ang) * 160 - 60,
+                                sz: 7 * scale,
+                                col: p % 2 === 0 ? '#ffd500' : '#f97316',
+                                rot: 0,
+                                vRot: 8,
+                                life: 0.55
+                            });
+                        }
+                        cameos.splice(i, 1);
+                        continue;
+                    }
+                    if (cm.x + cm.w < -60) cameos.splice(i, 1);
+                }
+            }
+
+            // 12. Starten, Pauzeren & Audio Toggles
+            function startGame() {
+                SFX.init();
+                resize();
+                score = 0;
+                levelTier = 0;
+                hudScore.textContent = '0';
+                hudLevel.textContent = 'LVL 1';
+                hudWorld.textContent = 'TILBURG';
+                bannerTimer = 0;
+                speed = 285;
+                pressing = false;
+                flapTimer = 0;
+
+                rocks = [];
+                birds = [];
+                coins = [];
+                cameos = [];
+                particles = [];
+                popups = [];
+                rockTimer = 1.1;
+                birdTimer = 1.6;
+                coinTimer = 1.3;
+                cameoTimer = 7.5 + Math.random() * 5;
+
+                player.y = Math.max(hudTop() + 12, (vh() - groundH()) * 0.38);
+                player.vy = -120;
+                player.tilt = 0;
+
+                startScreen.classList.add('hidden');
+                pauseScreen.classList.add('hidden');
+                gameoverScreen.classList.add('hidden');
+                downloadModal.classList.add('hidden');
+
+                state = 'PLAYING';
+                btnPause.textContent = '⏸ PAUZE';
+                Music.start(true);
+            }
+
+            function togglePause() {
+                if (state === 'PLAYING') {
+                    state = 'PAUSED';
+                    pressing = false;
+                    pauseScreen.classList.remove('hidden');
+                    btnPause.textContent = '▶ VERDER';
+                    Music.stop();
+                } else if (state === 'PAUSED') {
+                    state = 'PLAYING';
+                    pauseScreen.classList.add('hidden');
+                    btnPause.textContent = '⏸ PAUZE';
+                    lastTime = performance.now();
+                    Music.start(false);
+                }
+            }
+
+            function syncAudioUI() {
+                [btnMusicTop, btnMusicStart].forEach((b) => {
+                    b.textContent = Music.enabled ? '🎵 Muziek: AAN' : '🔇 Muziek: UIT';
+                    b.classList.toggle('green', Music.enabled);
+                    b.classList.toggle('gray', !Music.enabled);
+                });
+                [btnSfxTop, btnSfxStart].forEach((b) => {
+                    b.textContent = SFX.enabled ? '🔊 SFX: AAN' : '🔇 SFX: UIT';
+                    b.classList.toggle('yellow', SFX.enabled);
+                    b.classList.toggle('gray', !SFX.enabled);
+                });
+            }
+
+            function toggleMusic(e) {
+                if (e) e.stopPropagation();
+                Music.enabled = !Music.enabled;
+                syncAudioUI();
+                if (Music.enabled && state === 'PLAYING') Music.start(false);
+                if (!Music.enabled) Music.stop();
+            }
+
+            function toggleSfx(e) {
+                if (e) e.stopPropagation();
+                SFX.enabled = !SFX.enabled;
+                syncAudioUI();
+                if (SFX.enabled) SFX.coin();
+            }
+
+            // Event Listeners
+            document.getElementById('btn-start').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-restart').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-restart-pause').addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+            document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopPropagation(); if (state === 'PAUSED') togglePause(); });
+            btnPause.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'PLAYING' || state === 'PAUSED') togglePause(); });
+
+            btnMusicTop.addEventListener('click', toggleMusic);
+            btnMusicStart.addEventListener('click', toggleMusic);
+            btnSfxTop.addEventListener('click', toggleSfx);
+            btnSfxStart.addEventListener('click', toggleSfx);
+
+            document.getElementById('btn-download-start').addEventListener('click', (e) => { e.stopPropagation(); downloadGame(); });
+            document.getElementById('btn-download-end').addEventListener('click', (e) => { e.stopPropagation(); downloadGame(); });
+            document.getElementById('btn-close-download').addEventListener('click', (e) => { e.stopPropagation(); downloadModal.classList.add('hidden'); });
+
+            window.addEventListener('keydown', (e) => {
+                if (!downloadModal.classList.contains('hidden')) {
+                    if (e.code === 'Escape' || e.code === 'Enter') downloadModal.classList.add('hidden');
+                    return;
+                }
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    e.preventDefault();
+                    if (state === 'START' || state === 'GAMEOVER') {
+                        startGame();
+                        pressing = true;
+                    } else if (state === 'PLAYING') {
+                        pressing = true;
+                    }
+                } else if (e.code === 'Enter') {
+                    if (state === 'START' || state === 'GAMEOVER') startGame();
+                    else if (state === 'PAUSED') togglePause();
+                } else if (e.code === 'Escape' || e.code === 'KeyP') {
+                    if (state === 'PLAYING' || state === 'PAUSED') togglePause();
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') pressing = false;
+            });
+
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.button === 0 && state === 'PLAYING') pressing = true;
+            });
+            window.addEventListener('mouseup', () => { pressing = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (state === 'PLAYING') {
+                    e.preventDefault();
+                    SFX.init();
+                    pressing = true;
+                }
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                if (state === 'PLAYING') e.preventDefault();
+            }, { passive: false });
+            window.addEventListener('touchend', () => { pressing = false; });
+            window.addEventListener('touchcancel', () => { pressing = false; });
+            window.addEventListener('blur', () => { pressing = false; });
+
+            // 13. Hoofd Animatielus
+            function loop(now) {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
+
+                const moving = state === 'PLAYING' || state === 'START';
+                if (state === 'START') {
+                    worldDist += 120 * dt;
+                    player.y = (vh() - groundH()) * 0.44 + Math.sin(now * 0.004) * 16;
+                    player.vy = Math.cos(now * 0.004) * 35;
+                } else if (state === 'PLAYING') {
+                    update(dt);
+                }
+
+                if (bannerTimer > 0) bannerTimer -= dt;
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 900 * dt;
+                    p.rot += p.vRot * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = popups.length - 1; i >= 0; i--) {
+                    const f = popups[i];
+                    f.y -= 48 * dt;
+                    f.life -= dt;
+                    if (f.life <= 0) popups.splice(i, 1);
+                }
+
+                drawBackground(dt, moving);
+                rocks.forEach(drawRock);
+                coins.forEach(drawCollectible);
+                cameos.forEach(drawCameo);
+                birds.forEach(drawBird);
+                if (state !== 'GAMEOVER') drawPlayer(dt);
+
+                particles.forEach((p) => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.col;
+                    ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz);
+                    ctx.restore();
+                });
+
+                popups.forEach((f) => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.4));
+                    ctx.font = '900 ' + Math.round(20 * scale) + 'px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.strokeText(f.text, f.x, f.y);
+                    ctx.fillStyle = f.color;
+                    ctx.fillText(f.text, f.x, f.y);
+                    ctx.restore();
+                });
+
+                if (bannerTimer > 0 && state === 'PLAYING') {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, bannerTimer * 1.5);
+                    ctx.font = '900 ' + (vw() < 540 ? 15 : 21) + 'px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 5;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.strokeText(bannerText, vw() / 2, hudTop() + 34);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillText(bannerText, vw() / 2, hudTop() + 34);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            window.onload = function () {
+                lastTime = performance.now();
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
 </body>
 </html>
