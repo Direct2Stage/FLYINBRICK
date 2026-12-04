@@ -47,7 +47,7 @@
             left: 50%;
             transform: translateX(-50%);
             width: calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
-            max-width: 1160px;
+            max-width: 1180px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -78,6 +78,7 @@
         .brick-badge.blue { background: var(--blue); color: #fff; }
         .brick-badge.orange { background: var(--orange); color: #fff; }
         .brick-badge.purple { background: #7c3aed; color: #fff; }
+        .brick-badge.red { background: var(--red); color: #fff; }
         .badge-label { font-size: 0.65rem; text-transform: uppercase; font-weight: 800; opacity: 0.9; }
         .badge-value { font-size: 1.12rem; font-weight: 900; line-height: 1.1; }
         .brick-btn {
@@ -106,7 +107,7 @@
         .brick-btn.blue { background: var(--blue); }
         .brick-btn.orange { background: var(--orange); color: #fff; }
         .brick-btn.gray { background: #64748b; }
-        .brick-btn.large { font-size: 1.1rem; padding: 12px 20px; min-height: 50px; border-radius: 16px; }
+        .brick-btn.large { font-size: 1.1rem; padding: 12px 24px; min-height: 50px; border-radius: 16px; }
         .overlay {
             position: fixed;
             inset: 0;
@@ -233,18 +234,16 @@
             white-space: nowrap;
         }
         .footer-credit span { color: var(--yellow); font-weight: 900; }
-        @media (max-width: 640px) {
-            .brick-badge { padding: 3px 8px; border-bottom-width: 4px; }
-            .badge-label { font-size: 0.56rem; }
-            .badge-value { font-size: 0.94rem; }
+        @media (max-width: 680px) {
+            .brick-badge { padding: 3px 7px; border-bottom-width: 4px; }
+            .badge-label { font-size: 0.54rem; }
+            .badge-value { font-size: 0.9rem; }
             .brick-btn { padding: 6px 9px; font-size: 0.76rem; min-height: 36px; border-bottom-width: 4px; }
-            .brick-btn.large { font-size: 1.02rem; padding: 11px 16px; min-height: 46px; }
+            .brick-btn.large { font-size: 1.02rem; padding: 11px 18px; min-height: 46px; }
         }
     </style>
 </head>
 <body>
-
-    <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" style="display:none;" />
 
     <div class="top-bar">
         <div class="hud-group">
@@ -264,9 +263,12 @@
                 <span class="badge-label">Wereld</span>
                 <span class="badge-value" id="hud-world">TILBURG</span>
             </div>
+            <div class="brick-badge red">
+                <span class="badge-label">Levens</span>
+                <span class="badge-value" id="hud-lives">❤️❤️❤️</span>
+            </div>
         </div>
         <div class="hud-group">
-            <button id="btn-midi-top" type="button" class="brick-btn orange">📂 ELO.mid</button>
             <button id="btn-music-top" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
             <button id="btn-sfx-top" type="button" class="brick-btn yellow">🔊 SFX: AAN</button>
             <button id="btn-pause" type="button" class="brick-btn">⏸ PAUZE</button>
@@ -293,16 +295,14 @@
                 <span class="creator-dot"></span>
             </div>
             <p class="intro-text">
-                Vlieg door <b>Tilburg (LVL 1)</b>, de <b>Ruimte (LVL 2)</b>, het <b>Bos (LVL 3)</b> en de <b>Zee (LVL 4)</b>! Verzamel munten, planeten, bladeren, vissen en spot zeldzame brick-helden (Groot, Rocket, Luffy &amp; Calcifer) voor +75 punten!
+                Je hebt <b>3 levens</b>! Vlieg door <b>Tilburg (LVL 1)</b>, de <b>Ruimte (LVL 2)</b>, het <b>Bos (LVL 3)</b>, de <b>Zee (LVL 4)</b> en de <b>Dinotijd (LVL 5)</b>! Verzamel munten, planeten, bladeren, vissen, botten en spot zeldzame brick-helden (+75 pt)!
             </p>
             <div class="btn-row">
                 <button id="btn-music-start" type="button" class="brick-btn green">🎵 Muziek: AAN</button>
                 <button id="btn-sfx-start" type="button" class="brick-btn yellow">🔊 SFX: AAN</button>
-                <button id="btn-midi-start" type="button" class="brick-btn orange">📂 Kies ELO.mid</button>
             </div>
             <div class="btn-row">
                 <button id="btn-start" type="button" class="brick-btn green large">▶ START VLUCHT</button>
-                <button id="btn-download-start" type="button" class="brick-btn blue large">DOWNLOAD</button>
             </div>
         </div>
     </div>
@@ -329,7 +329,7 @@
         <div class="brick-card">
             <div id="new-record-badge" class="record-pill hidden">🏆 NIEUW RECORD!</div>
             <h2 class="game-title">UIT ELKAAR GEVALLEN!</h2>
-            <p id="crash-reason" style="font-weight: 700; color: #475569; margin-bottom: 6px;">Je botste tegen een obstakel!</p>
+            <p id="crash-reason" style="font-weight: 700; color: #475569; margin-bottom: 6px;">Alle 3 je levens zijn op!</p>
             <div class="stats-box">
                 <div class="stat-col">
                     <span>Score</span>
@@ -351,27 +351,13 @@
             </div>
             <div class="btn-row">
                 <button id="btn-restart" type="button" class="brick-btn green large">🔄 OPNIEUW SPELEN</button>
-                <button id="btn-download-end" type="button" class="brick-btn blue large">DOWNLOAD</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- DOWNLOAD FEEDBACK POP-UP -->
-    <div id="download-modal" class="overlay hidden" style="z-index: 40;">
-        <div class="brick-card">
-            <h2 class="game-title" style="color: var(--green); font-size: 1.8rem;">OFFLINE DOWNLOAD</h2>
-            <p id="download-msg" class="intro-text">
-                Het bestand <b>Flyin-Brick-Manoah-B.html</b> is gedownload! Open dit bestand vanuit je map <b>Downloads</b> om op telefoon, tablet of pc volledig zonder internet te spelen.
-            </p>
-            <div class="btn-row">
-                <button id="btn-close-download" type="button" class="brick-btn blue large">✔ BEGREPEN</button>
             </div>
         </div>
     </div>
 
     <script>
         (function () {
-            const HIGHSCORE_KEY = 'flyin_brick_manoah_highscore_v2';
+            const HIGHSCORE_KEY = 'flyin_brick_manoah_highscore_v3';
 
             // 1. Blijvende Highscore-opslag
             const Storage = {
@@ -453,6 +439,10 @@
                     this.tone(783.99, 'square', 0.08, 0.1, null, 0.16);
                     this.tone(1046.50, 'square', 0.22, 0.12, null, 0.24);
                 },
+                hurt() {
+                    this.tone(260, 'sawtooth', 0.2, 0.14, 95, 0);
+                    this.tone(170, 'square', 0.18, 0.12, 70, 0.05);
+                },
                 crash() {
                     this.tone(190, 'sawtooth', 0.34, 0.16, 42, 0);
                     this.tone(120, 'square', 0.28, 0.14, 34, 0.04);
@@ -474,7 +464,6 @@
                 midiFirstNote: 0,
                 midiCursor: 0,
                 midiIndex: 0,
-                midiName: '',
                 N: {
                     F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
                     F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
@@ -591,7 +580,7 @@
                     const totalDur = notes.length ? Math.max.apply(null, notes.map((n) => n.time + n.dur)) + 0.3 : 0;
                     return { notes, totalDur, firstNote };
                 },
-                loadBuffer(buf, name) {
+                loadBuffer(buf) {
                     try {
                         const parsed = this.parseMidi(buf);
                         if (parsed && parsed.notes && parsed.notes.length > 0) {
@@ -601,8 +590,6 @@
                             this.midiCursor = parsed.firstNote;
                             this.midiIndex = parsed.notes.findIndex((n) => n.time >= parsed.firstNote);
                             if (this.midiIndex < 0) this.midiIndex = 0;
-                            this.midiName = name || 'ELO.mid';
-                            updateMidiUI();
                             if (this.playing) {
                                 this.stop();
                                 this.start(true);
@@ -712,7 +699,6 @@
                     const ctx = SFX.init();
                     if (!ctx || !this.setup(ctx)) return;
 
-                    // Speel geladen ELO.mid af indien aanwezig
                     if (this.midiNotes && this.midiNotes.length > 0) {
                         const dtSec = 0.04;
                         const wStart = this.midiCursor;
@@ -742,7 +728,6 @@
                         return;
                     }
 
-                    // Fallback ingebouwde Mr. Blue Sky chiptune
                     const pat = this.getPattern();
                     const eighth = 60 / this.tempo / 2;
                     while (this.nextTime < ctx.currentTime + 0.14) {
@@ -803,14 +788,14 @@
                 }
             };
 
-            // Probeer ELO.mid direct op te halen (werkt op webserver)
+            // Probeer ELO.mid automatisch op de achtergrond op te halen
             try {
                 fetch('./ELO.mid')
                     .then((r) => {
                         if (!r.ok) throw new Error('404');
                         return r.arrayBuffer();
                     })
-                    .then((buf) => Music.loadBuffer(buf, 'ELO.mid'))
+                    .then((buf) => Music.loadBuffer(buf))
                     .catch(() => {});
             } catch (e) {}
 
@@ -821,93 +806,33 @@
             const hudHighscore = document.getElementById('hud-highscore');
             const hudLevel = document.getElementById('hud-level');
             const hudWorld = document.getElementById('hud-world');
+            const hudLives = document.getElementById('hud-lives');
 
             const btnMusicTop = document.getElementById('btn-music-top');
             const btnSfxTop = document.getElementById('btn-sfx-top');
             const btnMusicStart = document.getElementById('btn-music-start');
             const btnSfxStart = document.getElementById('btn-sfx-start');
-            const btnMidiTop = document.getElementById('btn-midi-top');
-            const btnMidiStart = document.getElementById('btn-midi-start');
-            const midiInput = document.getElementById('midi-file-input');
             const btnPause = document.getElementById('btn-pause');
 
             const startScreen = document.getElementById('start-screen');
             const pauseScreen = document.getElementById('pause-screen');
             const gameoverScreen = document.getElementById('gameover-screen');
-            const downloadModal = document.getElementById('download-modal');
 
-            function updateMidiUI() {
-                if (Music.midiNotes) {
-                    btnMidiTop.textContent = '✅ ELO.mid';
-                    btnMidiTop.classList.remove('orange');
-                    btnMidiTop.classList.add('green');
-                    btnMidiStart.textContent = '✅ ' + Music.midiName + ' Geladen!';
-                    btnMidiStart.classList.remove('orange');
-                    btnMidiStart.classList.add('green');
-                }
-            }
-
-            function triggerMidiSelect(e) {
-                if (e) e.stopPropagation();
-                midiInput.value = '';
-                midiInput.click();
-            }
-
-            midiInput.addEventListener('change', (e) => {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    if (ev.target && ev.target.result) {
-                        const ok = Music.loadBuffer(ev.target.result, file.name);
-                        if (ok) {
-                            SFX.init();
-                            SFX.coin();
-                        }
-                    }
-                };
-                reader.readAsArrayBuffer(file);
-            });
-
-            btnMidiTop.addEventListener('click', triggerMidiSelect);
-            btnMidiStart.addEventListener('click', triggerMidiSelect);
-
-            // 5. Offline Download via document.documentElement.outerHTML
-            function downloadGame() {
-                try {
-                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'Flyin-Brick-Manoah-B.html';
-                    document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => {
-                        if (a.parentNode) a.parentNode.removeChild(a);
-                        URL.revokeObjectURL(url);
-                    }, 1000);
-                    document.getElementById('download-msg').innerHTML =
-                        'Het bestand <b>Flyin-Brick-Manoah-B.html</b> is gedownload! Open dit bestand vanuit je map <b>Downloads</b> om op telefoon, tablet of pc volledig zonder internet te spelen.';
-                } catch (e) {
-                    document.getElementById('download-msg').innerHTML =
-                        'Gebruik in je browser <b>Pagina opslaan als...</b> (Ctrl+S / Cmd+S) om <b>Flyin-Brick-Manoah-B.html</b> offline op te slaan.';
-                }
-                downloadModal.classList.remove('hidden');
-            }
-
-            // 6. Werelden & Spelstatus
-            // 0 = Tilburg (Lvl 1, 5, ...), 1 = Ruimte (Lvl 2, 6, ...), 2 = Bos (Lvl 3, 7, ...), 3 = Zee (Lvl 4, 8, ...)
+            // 5. Werelden & Spelstatus
+            // 0 = Tilburg (Lvl 1, 6, ...), 1 = Ruimte (Lvl 2, 7, ...), 2 = Bos (Lvl 3, 8, ...), 3 = Zee (Lvl 4, 9, ...), 4 = Dinotijd (Lvl 5, 10, ...)
             const WORLDS = [
-                { id: 'TILBURG', label: 'TILBURG', item: 'COIN', pts: 25, banner: 'WELKOM IN TILBURG!' },
-                { id: 'SPACE',   label: 'RUIMTE',  item: 'PLANET', pts: 30, banner: 'LEVEL 2: DE RUIMTE! PAK PLANETEN!' },
-                { id: 'FOREST',  label: 'BOS',     item: 'LEAF',   pts: 35, banner: 'LEVEL 3: HET BOS! PAK BLADEREN!' },
-                { id: 'SEA',     label: 'ZEE',     item: 'FISH',   pts: 40, banner: 'LEVEL 4: DE ZEE! PAK VISSEN!' }
+                { id: 'TILBURG', label: 'TILBURG',  item: 'COIN',   pts: 25, banner: 'WELKOM IN TILBURG!' },
+                { id: 'SPACE',   label: 'RUIMTE',   item: 'PLANET', pts: 30, banner: 'DE RUIMTE! PAK PLANETEN!' },
+                { id: 'FOREST',  label: 'BOS',      item: 'LEAF',   pts: 35, banner: 'HET BOS! PAK BLADEREN!' },
+                { id: 'SEA',     label: 'ZEE',      item: 'FISH',   pts: 40, banner: 'DE ZEE! PAK VISSEN!' },
+                { id: 'DINO',    label: 'DINOTIJD', item: 'BONE',   pts: 45, banner: 'LEVEL 5: DE DINOTIJD! PAK BOTTEN!' }
             ];
 
             let state = 'START';
             let score = 0;
             let levelTier = 0;
+            let lives = 3;
+            let invulnTimer = 0;
             let highScore = Storage.get();
             hudHighscore.textContent = highScore;
 
@@ -930,6 +855,7 @@
             let stars = [];
             let bubbles = [];
             let smoke = [{ p: 0.1 }, { p: 0.45 }, { p: 0.8 }];
+            let volcanoSmoke = [{ p: 0.15 }, { p: 0.5 }, { p: 0.85 }];
             let skylineX = 0;
             let hillsX = 0;
             let rocks = [];
@@ -940,10 +866,17 @@
             let popups = [];
 
             function getWorldIndex() {
-                return levelTier % 4;
+                return levelTier % WORLDS.length;
             }
             function getWorld() {
                 return WORLDS[getWorldIndex()];
+            }
+            function syncLivesUI() {
+                let hearts = '';
+                for (let i = 0; i < 3; i++) {
+                    hearts += i < lives ? '❤️' : '🖤';
+                }
+                hudLives.textContent = hearts;
             }
 
             const player = {
@@ -961,7 +894,7 @@
             function vw() { return window.innerWidth || 800; }
             function vh() { return window.innerHeight || 600; }
             function groundH() { return Math.max(40, Math.round(vh() * 0.08)); }
-            function hudTop() { return vw() < 640 ? 60 : 72; }
+            function hudTop() { return vw() < 680 ? 62 : 74; }
 
             function resize() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -979,7 +912,7 @@
             window.addEventListener('resize', resize);
             resize();
 
-            // 7. Brick Tekenhulpfuncties
+            // 6. Brick Tekenhulpfuncties
             function drawBrick(x, y, w, h, color, studs) {
                 ctx.fillStyle = color;
                 ctx.fillRect(x, y, w, h);
@@ -1048,7 +981,7 @@
             }
             initScenery();
 
-            // 8A. Tilburg Skyline (Wereld 0)
+            // 7A. Tilburg Skyline (Wereld 0)
             function drawTilburgSegment(baseY, dt, moving) {
                 drawBrick(40, baseY - 290, 76, 290, '#365578', true);
                 drawBrick(110, baseY - 215, 24, 215, '#496e96', true);
@@ -1127,29 +1060,25 @@
                 drawWindows(1505, baseY - 160, 3, 8, 14, 12, 6, 6, '#fef3c7', '#78350f');
             }
 
-            // 8B. Ruimte Skyline (Wereld 1)
+            // 7B. Ruimte Skyline (Wereld 1)
             function drawSpaceSegment() {
-                // Grote brick-planeet Saturnus op achtergrond
                 drawBrick(160, -250, 96, 96, '#f59e0b', false);
                 drawBrick(174, -264, 68, 14, '#fbbf24', true);
                 drawBrick(132, -210, 152, 14, '#fde68a', false);
-                // Ruimtestation in brick-stijl
                 drawBrick(480, -290, 26, 130, '#cbd5e1', true);
                 drawBrick(420, -240, 146, 22, '#3b82f6', true);
                 drawBrick(472, -160, 42, 34, '#e3000b', true);
-                // Maankraters & antennes
                 drawBrick(760, -70, 130, 70, '#475569', true);
                 drawBrick(790, -100, 70, 30, '#64748b', true);
                 drawBrick(1080, -190, 36, 190, '#334155', true);
                 drawBrick(1070, -210, 56, 20, '#ef4444', true);
                 ctx.fillStyle = '#38bdf8';
                 ctx.fillRect(1096, -246, 4, 36);
-                // Blauwe gasreus
                 drawBrick(1340, -270, 82, 82, '#0284c7', false);
                 drawBrick(1352, -282, 58, 12, '#38bdf8', true);
             }
 
-            // 8C. Bos Skyline (Wereld 2)
+            // 7C. Bos Skyline (Wereld 2)
             function drawForestSegment() {
                 const trees = [
                     { x: 60, w: 32, h: 170, cw: 120, ch: 95, c: '#15803d' },
@@ -1166,16 +1095,14 @@
                     drawBrick(cx, -t.h - t.ch * 0.55, t.cw, t.ch * 0.6, t.c, true);
                     drawBrick(cx + 16, -t.h - t.ch, t.cw - 32, t.ch * 0.5, '#22c55e', true);
                 });
-                // Paddenstoelen op bosgrond
                 [175, 620, 1110].forEach((mx) => {
                     drawBrick(mx + 8, -22, 16, 22, '#fef3c7', false);
                     drawBrick(mx, -38, 32, 16, '#dc2626', true);
                 });
             }
 
-            // 8D. Zee Skyline (Wereld 3)
-            function drawSeaSegment(dt) {
-                // Kelp-zeewier dat zacht wiegt
+            // 7D. Zee Skyline (Wereld 3)
+            function drawSeaSegment() {
                 const sway = Math.sin(worldDist * 0.015) * 8;
                 [90, 340, 650, 980, 1290, 1520].forEach((kx, idx) => {
                     const segs = 4 + (idx % 3);
@@ -1183,19 +1110,83 @@
                         drawBrick(kx + Math.sin(s + sway * 0.15) * 6, -(s + 1) * 34, 18, 34, s % 2 === 0 ? '#059669' : '#10b981', s === segs - 1);
                     }
                 });
-                // Koraalriffen & gezonken brick-schip
                 drawBrick(200, -56, 68, 56, '#f43f5e', true);
                 drawBrick(216, -82, 36, 26, '#fb7185', true);
-
-                // Gezonken schip
                 drawBrick(770, -64, 170, 64, '#92400e', true);
                 drawBrick(805, -96, 95, 32, '#78350f', true);
                 drawBrick(848, -175, 12, 79, '#b45309', false);
                 drawBrick(860, -162, 54, 34, '#e2e8f0', true);
-
-                // Paars koraal
                 drawBrick(1130, -68, 76, 68, '#a855f7', true);
                 drawBrick(1148, -94, 40, 26, '#c084fc', true);
+            }
+
+            // 7E. Dinotijd Skyline (Wereld 4 - Level 5)
+            function drawDinoSegment(dt, moving) {
+                // 1. Grote Brachiosaurus (Langnek) op de achtergrond
+                drawBrick(110, -76, 26, 76, '#15803d', false);
+                drawBrick(178, -76, 26, 76, '#15803d', false);
+                drawBrick(96, -138, 122, 62, '#16a34a', true);
+                // Staart
+                drawBrick(42, -124, 54, 24, '#16a34a', false);
+                drawBrick(10, -114, 32, 16, '#22c55e', false);
+                // Lange nek & kop
+                drawBrick(192, -252, 28, 114, '#16a34a', false);
+                drawBrick(192, -280, 56, 28, '#22c55e', true);
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(230, -274, 7, 7);
+                ctx.fillStyle = '#111';
+                ctx.fillRect(233, -272, 4, 4);
+
+                // 2. Prehistorische Varens & Palmboom
+                [350, 1020].forEach((fx) => {
+                    drawBrick(fx + 14, -130, 18, 130, '#78350f', false);
+                    drawBrick(fx - 26, -148, 98, 20, '#15803d', true);
+                    drawBrick(fx - 10, -168, 66, 20, '#22c55e', true);
+                });
+
+                // 3. Rokende Vulkaan met lava
+                drawBrick(520, -66, 260, 66, '#57534e', false);
+                drawBrick(556, -132, 188, 66, '#44403c', false);
+                drawBrick(592, -196, 116, 64, '#292524', false);
+                // Lava-krater
+                drawBrick(604, -206, 92, 16, '#f97316', true);
+                drawBrick(636, -190, 26, 58, '#ef4444', false);
+                volcanoSmoke.forEach((puff) => {
+                    if (moving) {
+                        puff.p += dt * 0.3;
+                        if (puff.p >= 1) puff.p -= 1;
+                    }
+                    const sy = -218 - puff.p * 82;
+                    const sx = 650 + Math.sin(puff.p * 5) * 18;
+                    const sz = 18 + puff.p * 18;
+                    ctx.globalAlpha = Math.max(0, 0.78 * (1 - puff.p));
+                    drawBrick(sx - sz / 2, sy - sz / 2, sz, sz * 0.65, '#334155', false);
+                    ctx.globalAlpha = 1;
+                });
+
+                // 4. Grote T-Rex in Brick-stijl
+                drawBrick(1185, -58, 26, 58, '#b91c1c', false);
+                drawBrick(1235, -58, 26, 58, '#991b1b', false);
+                drawBrick(1170, -128, 104, 70, '#dc2626', true);
+                // Staart & kleine armpjes
+                drawBrick(1274, -112, 66, 26, '#dc2626', false);
+                drawBrick(1340, -102, 34, 16, '#ef4444', false);
+                drawBrick(1148, -104, 22, 12, '#ef4444', false);
+                // Grote T-Rex kop & tanden
+                drawBrick(1130, -196, 86, 68, '#dc2626', true);
+                drawBrick(1118, -152, 62, 16, '#991b1b', false);
+                ctx.fillStyle = '#ffffff';
+                for (let t = 0; t < 4; t++) {
+                    ctx.fillRect(1124 + t * 13, -158, 6, 7);
+                }
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(1144, -184, 10, 10);
+                ctx.fillStyle = '#111';
+                ctx.fillRect(1146, -182, 5, 5);
+
+                // 5. Reuzen-dino-ei in nest
+                drawBrick(1470, -24, 96, 24, '#92400e', true);
+                drawBrick(1494, -76, 48, 52, '#fef9c3', true);
             }
 
             function drawBackground(dt, moving) {
@@ -1205,7 +1196,6 @@
                 const gY = h - gH;
                 const wIdx = getWorldIndex();
 
-                // Lucht / Achtergrondverloop per wereld
                 const sky = ctx.createLinearGradient(0, 0, 0, gY);
                 if (wIdx === 0) {
                     sky.addColorStop(0, '#3898ec');
@@ -1216,18 +1206,21 @@
                 } else if (wIdx === 2) {
                     sky.addColorStop(0, '#14532d');
                     sky.addColorStop(1, '#86efac');
-                } else {
+                } else if (wIdx === 3) {
                     sky.addColorStop(0, '#0369a1');
                     sky.addColorStop(1, '#38bdf8');
+                } else {
+                    // Dinotijd: warme prehistorische zonsondergang
+                    sky.addColorStop(0, '#c2410c');
+                    sky.addColorStop(0.55, '#fb923c');
+                    sky.addColorStop(1, '#fef08a');
                 }
                 ctx.fillStyle = sky;
                 ctx.fillRect(0, 0, w, h);
 
-                // Hemellichaam / licht per wereld
                 if (wIdx === 0) {
                     drawBrick(w - 108, hudTop() + 18, 52, 52, '#ffe033', true);
                 } else if (wIdx === 1) {
-                    // Sterren & Brick-Maan
                     stars.forEach((st) => {
                         if (moving) {
                             st.x -= st.spd * dt;
@@ -1238,10 +1231,8 @@
                     });
                     drawBrick(w - 116, hudTop() + 18, 56, 56, '#e2e8f0', true);
                 } else if (wIdx === 2) {
-                    // Warme zon tussen de boomtoppen
                     drawBrick(w - 108, hudTop() + 18, 50, 50, '#fde047', true);
-                } else {
-                    // Zonnestralen van boven het wateroppervlak & luchtbellen
+                } else if (wIdx === 3) {
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
                     ctx.beginPath();
                     ctx.moveTo(w * 0.25, 0); ctx.lineTo(w * 0.42, 0); ctx.lineTo(w * 0.56, gY); ctx.lineTo(w * 0.14, gY);
@@ -1260,18 +1251,22 @@
                         ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
                         ctx.stroke();
                     });
+                } else {
+                    // Dinotijd grote oerzon
+                    drawBrick(w - 118, hudTop() + 16, 62, 62, '#fde047', true);
                 }
 
-                // Wolken alleen in Tilburg
-                if (wIdx === 0) {
+                // Wolken in Tilburg & Dinotijd
+                if (wIdx === 0 || wIdx === 4) {
+                    const cloudCol = wIdx === 4 ? '#fed7aa' : '#ffffff';
                     clouds.forEach((c) => {
                         if (moving) {
                             c.x -= c.spd * dt;
                             if (c.x < -160) c.x = w + 50;
                         }
                         const bw = c.blocks * 28;
-                        drawBrick(c.x, c.y, bw, 20, '#ffffff', true);
-                        drawBrick(c.x + 14, c.y - 16, bw - 28, 16, '#ffffff', true);
+                        drawBrick(c.x, c.y, bw, 20, cloudCol, true);
+                        drawBrick(c.x + 14, c.y - 16, bw - 28, 16, cloudCol, true);
                     });
                 }
 
@@ -1280,7 +1275,7 @@
                 const segW = 1640 * skyScale;
                 if (moving) skylineX = (skylineX + speed * 0.24 * dt) % segW;
                 ctx.save();
-                ctx.globalAlpha = 0.92;
+                ctx.globalAlpha = 0.94;
                 for (let sx = -skylineX; sx < w + segW; sx += segW) {
                     ctx.save();
                     ctx.translate(sx, gY);
@@ -1288,7 +1283,8 @@
                     if (wIdx === 0) drawTilburgSegment(0, dt, moving);
                     else if (wIdx === 1) drawSpaceSegment();
                     else if (wIdx === 2) drawForestSegment();
-                    else drawSeaSegment(dt);
+                    else if (wIdx === 3) drawSeaSegment();
+                    else drawDinoSegment(dt, moving);
                     ctx.restore();
                 }
                 ctx.restore();
@@ -1300,7 +1296,8 @@
                     ['#22a33a', '#34c749', '#1e9634', '#4ade80'],
                     ['#334155', '#475569', '#1e293b', '#64748b'],
                     ['#166534', '#15803d', '#14532d', '#22c55e'],
-                    ['#d97706', '#f59e0b', '#b45309', '#fbbf24']
+                    ['#d97706', '#f59e0b', '#b45309', '#fbbf24'],
+                    ['#65a30d', '#84cc16', '#4d7c0f', '#a3e635']
                 ][wIdx];
                 for (let hx = -hillsX; hx < w + hillSeg; hx += hillSeg) {
                     drawBrick(hx + 30, gY - 22, 180, 22, hillCols[0], true);
@@ -1314,7 +1311,8 @@
                     ['#00852b', '#00591d', '#4cc417'], // Tilburg gras
                     ['#475569', '#334155', '#94a3b8'], // Ruimte maanbodem
                     ['#713f12', '#422006', '#65a30d'], // Bos mos & aarde
-                    ['#eab308', '#ca8a04', '#fef08a']  // Zee zandbodem
+                    ['#eab308', '#ca8a04', '#fef08a'], // Zee zandbodem
+                    ['#4d7c0f', '#365314', '#84cc16']  // Dinotijd oergrond
                 ][wIdx];
 
                 ctx.fillStyle = groundCols[0];
@@ -1339,8 +1337,12 @@
                 }
             }
 
-            // 9. Speler Tekenen
+            // 8. Speler Tekenen (met knippereffect bij korte onkwetsbaarheid na verlies leven)
             function drawPlayer(dt) {
+                if (invulnTimer > 0 && Math.floor(invulnTimer * 16) % 2 === 1) {
+                    return;
+                }
+
                 const targetTilt = Math.max(-0.4, Math.min(0.45, player.vy * 0.00085));
                 player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 12);
                 player.cape += dt * (pressing ? 18 : 11);
@@ -1437,7 +1439,7 @@
                 ctx.restore();
             }
 
-            // 10. Obstakels, Wereld-Collectibles & Zeldzame Brick-Helden
+            // 9. Obstakels, Vijanden, Collectibles & Zeldzame Brick-Helden
             function drawRock(r) {
                 const bh = Math.round(22 * scale);
                 const rows = Math.max(1, Math.ceil(r.h / bh));
@@ -1479,7 +1481,7 @@
                     drawBrick(4, 10 + flap * 0.45, 10, 8, '#78350f', false);
                     drawBrick(30, 10 + flap * 0.45, 10, 8, '#78350f', false);
                 } else if (wIdx === 3) {
-                    // Zee: Kwal / Stekelvis
+                    // Zee: Kwal
                     drawBrick(6, 2, 32, 15, '#ec4899', true);
                     ctx.fillStyle = '#fff';
                     ctx.fillRect(11, 7, 5, 5);
@@ -1487,10 +1489,29 @@
                     ctx.fillStyle = '#111';
                     ctx.fillRect(12, 8, 3, 3);
                     ctx.fillRect(25, 8, 3, 3);
-                    // Tentakels
                     for (let t = 0; t < 4; t++) {
                         drawBrick(9 + t * 7, 17, 4, 8 + ((t + Math.round(flap * 0.2)) % 2) * 4, '#f472b6', false);
                     }
+                } else if (wIdx === 4) {
+                    // Dinotijd: Vliegende Dino (Pterodactylus)
+                    drawBrick(34, 9, 14, 7, '#7e22ce', false);
+                    drawBrick(10, 6, 26, 13, '#9333ea', true);
+                    // Spitse dino-kop & kam
+                    drawBrick(2, 5, 12, 11, '#a855f7', false);
+                    drawBrick(8, 0, 10, 5, '#f97316', false);
+                    // Lange snavel
+                    ctx.fillStyle = '#fb923c';
+                    ctx.fillRect(-10, 9, 12, 5);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-10, 9, 12, 5);
+                    // Oog
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(4, 7, 4, 4);
+                    ctx.fillStyle = '#111';
+                    ctx.fillRect(4, 8, 2, 2);
+                    // Grote klapperende dinovleugel
+                    drawBrick(12, 8 + flap * 0.65, 22, 7, '#c084fc', false);
                 } else {
                     // Tilburg: Brick-vogel
                     drawBrick(38, 8, 10, 8, b.c2, false);
@@ -1510,13 +1531,12 @@
                 ctx.restore();
             }
 
-            // Collectibles: Munten (Tilburg), Planeten (Ruimte), Bladeren (Bos), Vissen (Zee)
+            // Collectibles: Munten (Tilburg), Planeten (Ruimte), Bladeren (Bos), Vissen (Zee), Botten (Dinotijd)
             function drawCollectible(c) {
                 ctx.save();
                 ctx.translate(c.x, c.y);
 
                 if (c.kind === 'PLANET') {
-                    // Planeet met ring
                     ctx.beginPath();
                     ctx.arc(0, 0, c.r, 0, Math.PI * 2);
                     ctx.fillStyle = c.col || '#38bdf8';
@@ -1524,7 +1544,6 @@
                     ctx.lineWidth = 2.4;
                     ctx.strokeStyle = '#1e293b';
                     ctx.stroke();
-                    // Ring
                     ctx.save();
                     ctx.rotate(-0.35);
                     ctx.beginPath();
@@ -1535,7 +1554,6 @@
                     ctx.restore();
 
                 } else if (c.kind === 'LEAF') {
-                    // Herfstblad in brick-tinten
                     ctx.rotate(Math.sin(c.spin) * 0.45);
                     ctx.beginPath();
                     ctx.moveTo(0, -c.r * 1.15);
@@ -1546,19 +1564,16 @@
                     ctx.lineWidth = 2.3;
                     ctx.strokeStyle = '#1e293b';
                     ctx.stroke();
-                    // Nerf & steeltje
                     ctx.beginPath();
                     ctx.moveTo(0, -c.r * 0.7);
                     ctx.lineTo(0, c.r * 1.45);
                     ctx.stroke();
 
                 } else if (c.kind === 'FISH') {
-                    // Vrolijke brick-vis
                     const wag = Math.sin(c.spin * 1.4) * 3;
                     ctx.fillStyle = c.col || '#fb923c';
                     ctx.strokeStyle = '#1e293b';
                     ctx.lineWidth = 2.2;
-                    // Staartvin
                     ctx.beginPath();
                     ctx.moveTo(c.r * 0.6, 0);
                     ctx.lineTo(c.r * 1.4, -c.r * 0.65 + wag);
@@ -1566,12 +1581,10 @@
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
-                    // Lijfje
                     ctx.beginPath();
                     ctx.ellipse(0, 0, c.r * 1.05, c.r * 0.72, 0, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
-                    // Oogje
                     ctx.fillStyle = '#fff';
                     ctx.beginPath();
                     ctx.arc(-c.r * 0.45, -c.r * 0.15, 3.5, 0, Math.PI * 2);
@@ -1580,6 +1593,28 @@
                     ctx.beginPath();
                     ctx.arc(-c.r * 0.5, -c.r * 0.15, 1.8, 0, Math.PI * 2);
                     ctx.fill();
+
+                } else if (c.kind === 'BONE') {
+                    // Dinobot in brick-stijl
+                    ctx.rotate(-0.35 + Math.sin(c.spin * 0.7) * 0.25);
+                    const s = c.r / 14;
+                    ctx.scale(s, s);
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2.2;
+                    // Schacht
+                    ctx.fillRect(-10, -4, 20, 8);
+                    ctx.strokeRect(-10, -4, 20, 8);
+                    // Botuiteinden
+                    [[-11, -5], [-11, 5], [11, -5], [11, 5]].forEach((pt) => {
+                        ctx.beginPath();
+                        ctx.arc(pt[0], pt[1], 4.8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                    // Licht glanslijntje
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(-8, 1, 16, 2);
 
                 } else {
                     // Tilburg gouden nopje (munt)
@@ -1606,7 +1641,6 @@
                 ctx.translate(c.x + c.w / 2, c.y + c.h / 2 + bob);
                 ctx.scale(scale, scale);
 
-                // Gouden sterren-aura
                 ctx.strokeStyle = 'rgba(255, 213, 0, 0.9)';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
@@ -1617,47 +1651,38 @@
                 ctx.lineWidth = 2;
 
                 if (c.type === 'GROOT') {
-                    // Benen
                     ctx.fillStyle = '#6d4c41';
                     ctx.fillRect(-8, 10, 7, 11); ctx.strokeRect(-8, 10, 7, 11);
                     ctx.fillRect(1, 10, 7, 11); ctx.strokeRect(1, 10, 7, 11);
-                    // Houten torso
                     ctx.fillStyle = '#8d6e63';
                     ctx.fillRect(-10, -4, 20, 14); ctx.strokeRect(-10, -4, 20, 14);
                     ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(-4, 8); ctx.moveTo(4, 0); ctx.lineTo(4, 9); ctx.stroke();
-                    // Armpjes
                     ctx.fillStyle = '#6d4c41';
                     ctx.fillRect(-15, -3, 5, 11); ctx.strokeRect(-15, -3, 5, 11);
                     ctx.fillRect(10, -3, 5, 11); ctx.strokeRect(10, -3, 5, 11);
-                    // Hoofd + schorspieken + groene blaadjes
                     ctx.fillStyle = '#8d6e63';
                     ctx.fillRect(-9, -22, 18, 18); ctx.strokeRect(-9, -22, 18, 18);
                     ctx.fillRect(-9, -26, 4, 4); ctx.fillRect(-2, -27, 4, 5); ctx.fillRect(5, -26, 4, 4);
                     ctx.fillStyle = '#22c55e';
                     ctx.beginPath(); ctx.ellipse(7, -25, 6, 3.5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    // Oogjes & glimlach
                     ctx.fillStyle = '#111';
                     ctx.beginPath(); ctx.arc(-4, -14, 2.2, 0, Math.PI * 2); ctx.arc(4, -14, 2.2, 0, Math.PI * 2); ctx.fill();
                     ctx.beginPath(); ctx.arc(0, -10, 3, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
 
                 } else if (c.type === 'ROCKET') {
-                    // Jetpack vlammen
                     ctx.fillStyle = '#f97316';
                     ctx.fillRect(10, -2, 8, 12); ctx.strokeRect(10, -2, 8, 12);
                     ctx.fillStyle = '#ffd500';
                     ctx.fillRect(12, 10, 5, 7 + Math.sin(c.phase * 4) * 3);
-                    // Oranje ruimtepak
                     ctx.fillStyle = '#ea580c';
                     ctx.fillRect(-9, -2, 18, 14); ctx.strokeRect(-9, -2, 18, 14);
                     ctx.fillStyle = '#334155';
                     ctx.fillRect(-8, 12, 7, 8); ctx.strokeRect(-8, 12, 7, 8);
                     ctx.fillRect(1, 12, 7, 8); ctx.strokeRect(1, 12, 7, 8);
-                    // Wasbeer-kop & spitse oortjes
                     ctx.fillStyle = '#78716c';
                     ctx.fillRect(-9, -16, 18, 14); ctx.strokeRect(-9, -16, 18, 14);
                     ctx.fillRect(-8, -22, 5, 6); ctx.strokeRect(-8, -22, 5, 6);
                     ctx.fillRect(3, -22, 5, 6); ctx.strokeRect(3, -22, 5, 6);
-                    // Donker masker & snuitje
                     ctx.fillStyle = '#1c1917';
                     ctx.fillRect(-7, -12, 14, 5);
                     ctx.fillStyle = '#fff';
@@ -1667,25 +1692,21 @@
                     ctx.fillRect(-4, -7, 8, 4);
 
                 } else if (c.type === 'LUFFY') {
-                    // Blauwe broek
                     ctx.fillStyle = '#1d4ed8';
                     ctx.fillRect(-8, 10, 7, 8); ctx.strokeRect(-8, 10, 7, 8);
                     ctx.fillRect(1, 10, 7, 8); ctx.strokeRect(1, 10, 7, 8);
-                    // Rood vestje & gele sjerp
                     ctx.fillStyle = '#e3000b';
                     ctx.fillRect(-10, -4, 20, 12); ctx.strokeRect(-10, -4, 20, 12);
                     ctx.fillStyle = '#ffcc80';
                     ctx.fillRect(-3, -4, 6, 11);
                     ctx.fillStyle = '#ffd500';
                     ctx.fillRect(-10, 7, 20, 4); ctx.strokeRect(-10, 7, 20, 4);
-                    // Hoofd + grijns
                     ctx.fillStyle = '#ffcc80';
                     ctx.fillRect(-8, -18, 16, 14); ctx.strokeRect(-8, -18, 16, 14);
                     ctx.fillStyle = '#111';
                     ctx.fillRect(-5, -14, 2.5, 2.5); ctx.fillRect(2.5, -14, 2.5, 2.5);
                     ctx.fillStyle = '#fff';
                     ctx.fillRect(-5, -9, 10, 3.5); ctx.strokeRect(-5, -9, 10, 3.5);
-                    // Gele strohoed met rood lint
                     ctx.fillStyle = '#fde047';
                     ctx.fillRect(-15, -21, 30, 4); ctx.strokeRect(-15, -21, 30, 4);
                     ctx.fillRect(-9, -28, 18, 7); ctx.strokeRect(-9, -28, 18, 7);
@@ -1693,7 +1714,6 @@
                     ctx.fillRect(-9, -24, 18, 3);
 
                 } else {
-                    // CALCIFER
                     drawBrick(-14, 12, 28, 7, '#6d4c41', false);
                     drawBrick(-10, 7, 20, 6, '#4e342e', false);
                     const fl = Math.sin(c.phase * 3) * 3;
@@ -1722,7 +1742,6 @@
                     ctx.beginPath(); ctx.arc(-4.5, -2, 1.8, 0, Math.PI * 2); ctx.arc(4.5, -2, 1.8, 0, Math.PI * 2); ctx.fill();
                 }
 
-                // Naamlabel onder het poppetje
                 ctx.font = '900 10px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#1e293b';
@@ -1733,7 +1752,7 @@
                 ctx.restore();
             }
 
-            // 11. Spawnen & Botsingen
+            // 10. Spawnen, Levens & Botsingen
             function spawnBird(xOff, yPos, extraSpd) {
                 const pals = [
                     { c1: '#e3000b', c2: '#ff6b6b' },
@@ -1772,7 +1791,8 @@
                         Math.random() < 0.4 ? ['#7c4722', '#522d13'] : ['#7c858e', '#525960'], // Tilburg rotsen
                         ['#475569', '#1e293b'], // Ruimte asteroïde
                         ['#78350f', '#451a03'], // Bos boomstam
-                        ['#e11d48', '#9f1239']  // Zee koraalpilaar
+                        ['#e11d48', '#9f1239'], // Zee koraalpilaar
+                        ['#57534e', '#292524']  // Dinotijd vulkaanrots
                     ][wIdx];
 
                     rocks.push({
@@ -1806,7 +1826,7 @@
                     birdTimer = Math.max(0.72, 1.9 - levelTier * 0.22) + Math.random() * 0.5;
                 }
 
-                // Wereld-specifieke collectibles (Munten, Planeten, Bladeren, Vissen)
+                // Wereld-specifieke collectibles (Munten, Planeten, Bladeren, Vissen, Botten)
                 coinTimer -= dt;
                 if (coinTimer <= 0) {
                     const cy = topSafe + 16 + Math.random() * Math.max(50, playH - topSafe - 110);
@@ -1820,6 +1840,7 @@
                         if (world.item === 'PLANET') col = planetCols[(i + levelTier) % planetCols.length];
                         else if (world.item === 'LEAF') col = leafCols[(i + levelTier) % leafCols.length];
                         else if (world.item === 'FISH') col = fishCols[(i + levelTier) % fishCols.length];
+                        else if (world.item === 'BONE') col = '#f8fafc';
 
                         coins.push({
                             x: w + 45 + i * Math.round(40 * scale),
@@ -1861,6 +1882,54 @@
                 popups.push({ x, y, text, color: color || '#ffd500', life: 0.95 });
             }
 
+            function spawnHitParticles(cx, cy, count) {
+                const cols = ['#1b1d21', '#e3000b', '#f7d117', '#ffd500', '#006cb7'];
+                for (let i = 0; i < count; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 120 + Math.random() * 280;
+                    particles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 150,
+                        sz: (7 + Math.random() * 8) * scale,
+                        col: cols[i % cols.length],
+                        rot: Math.random() * 6,
+                        vRot: (Math.random() - 0.5) * 14,
+                        life: 0.75 + Math.random() * 0.35
+                    });
+                }
+            }
+
+            function loseLife(reason, hitGround) {
+                if (invulnTimer > 0) return;
+                lives--;
+                syncLivesUI();
+                spawnHitParticles(player.x + player.w / 2, player.y + player.h / 2, 14);
+
+                if (lives <= 0) {
+                    gameOver(reason);
+                    return;
+                }
+
+                // Ga verder waar je af ging, met tijdelijke onkwetsbaarheid en vrijgemaakte directe gevarenzone
+                SFX.hurt();
+                invulnTimer = 2.0;
+                const playH = vh() - groundH();
+                if (hitGround) {
+                    player.y = Math.max(hudTop() + 20, playH * 0.42);
+                }
+                player.vy = -210;
+
+                // Verwijder alleen obstakels/vijanden direct op je positie zodat je niet meteen nog een leven verliest
+                const safeLeft = player.x - 90 * scale;
+                const safeRight = player.x + 210 * scale;
+                rocks = rocks.filter((r) => r.x + r.w < safeLeft || r.x > safeRight);
+                birds = birds.filter((b) => b.x + b.w < safeLeft || b.x > safeRight);
+
+                addPopup(player.x + 24, player.y - 16, '❤️ NOG ' + lives + (lives === 1 ? ' LEVEN!' : ' LEVENS!'), '#ff6b6b');
+            }
+
             function gameOver(reason) {
                 if (state === 'GAMEOVER') return;
                 state = 'GAMEOVER';
@@ -1868,22 +1937,7 @@
                 SFX.crash();
                 Music.gameOver();
 
-                const cols = ['#1b1d21', '#e3000b', '#f7d117', '#ffd500', '#006cb7'];
-                for (let i = 0; i < 26; i++) {
-                    const ang = Math.random() * Math.PI * 2;
-                    const spd = 130 + Math.random() * 320;
-                    particles.push({
-                        x: player.x + player.w / 2,
-                        y: player.y + player.h / 2,
-                        vx: Math.cos(ang) * spd,
-                        vy: Math.sin(ang) * spd - 170,
-                        sz: (8 + Math.random() * 9) * scale,
-                        col: cols[i % cols.length],
-                        rot: Math.random() * 6,
-                        vRot: (Math.random() - 0.5) * 14,
-                        life: 0.85 + Math.random() * 0.4
-                    });
-                }
+                spawnHitParticles(player.x + player.w / 2, player.y + player.h / 2, 26);
 
                 const final = Math.floor(score);
                 let isRec = false;
@@ -1894,7 +1948,7 @@
                     isRec = true;
                 }
 
-                document.getElementById('crash-reason').textContent = reason;
+                document.getElementById('crash-reason').textContent = reason + ' (3x af gegaan)';
                 document.getElementById('final-score').textContent = final;
                 document.getElementById('final-highscore').textContent = highScore;
                 document.getElementById('final-level').textContent = 'LVL ' + (levelTier + 1);
@@ -1908,6 +1962,8 @@
                 worldDist += speed * dt;
                 score += dt * 10;
 
+                if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+
                 const intScore = Math.floor(score);
                 hudScore.textContent = intScore;
 
@@ -1919,7 +1975,7 @@
                     hudLevel.textContent = 'LVL ' + lvl;
                     hudWorld.textContent = w.label;
                     SFX.levelUp();
-                    bannerText = w.banner;
+                    bannerText = lvl === 5 ? w.banner : ('LVL ' + lvl + ' • ' + w.banner);
                     bannerTimer = 2.6;
                     addPopup(player.x + 30, player.y - 16, 'LVL ' + lvl + ' • ' + w.label, '#fb923c');
                 }
@@ -1944,8 +2000,8 @@
                 }
                 if (player.y + player.h >= playH) {
                     player.y = playH - player.h;
-                    gameOver('Je botste hard op de bodem!');
-                    return;
+                    loseLife('Je botste hard op de bodem!', true);
+                    if (state === 'GAMEOVER') return;
                 }
 
                 const pBox = {
@@ -1960,9 +2016,10 @@
                 for (let i = rocks.length - 1; i >= 0; i--) {
                     const r = rocks[i];
                     r.x -= speed * dt;
-                    if (hit(pBox, { x: r.x + 5, y: r.y + 4, w: r.w - 10, h: r.h - 8 })) {
-                        gameOver('Je vloog tegen een gestapeld obstakel!');
-                        return;
+                    if (invulnTimer <= 0 && hit(pBox, { x: r.x + 5, y: r.y + 4, w: r.w - 10, h: r.h - 8 })) {
+                        loseLife('Je vloog tegen een gestapeld obstakel!', false);
+                        if (state === 'GAMEOVER') return;
+                        break;
                     }
                     if (r.x + r.w < -60) rocks.splice(i, 1);
                 }
@@ -1973,9 +2030,10 @@
                     b.wave += dt * 4.6;
                     b.wing += dt * 16;
                     b.y = b.baseY + Math.sin(b.wave) * b.amp;
-                    if (hit(pBox, { x: b.x + 4 * scale, y: b.y + 4 * scale, w: b.w - 8 * scale, h: b.h - 8 * scale })) {
-                        gameOver('Oei! Je botste onderweg tegen een vijand!');
-                        return;
+                    if (invulnTimer <= 0 && hit(pBox, { x: b.x + 4 * scale, y: b.y + 4 * scale, w: b.w - 8 * scale, h: b.h - 8 * scale })) {
+                        loseLife('Oei! Je botste onderweg tegen een vijand!', false);
+                        if (state === 'GAMEOVER') return;
+                        break;
                     }
                     if (b.x + b.w < -60) birds.splice(i, 1);
                 }
@@ -2025,12 +2083,15 @@
                 }
             }
 
-            // 12. Starten, Pauzeren & Audio Toggles
+            // 11. Starten, Pauzeren & Audio Toggles
             function startGame() {
                 SFX.init();
                 resize();
                 score = 0;
                 levelTier = 0;
+                lives = 3;
+                invulnTimer = 0;
+                syncLivesUI();
                 hudScore.textContent = '0';
                 hudLevel.textContent = 'LVL 1';
                 hudWorld.textContent = 'TILBURG';
@@ -2057,7 +2118,6 @@
                 startScreen.classList.add('hidden');
                 pauseScreen.classList.add('hidden');
                 gameoverScreen.classList.add('hidden');
-                downloadModal.classList.add('hidden');
 
                 state = 'PLAYING';
                 btnPause.textContent = '⏸ PAUZE';
@@ -2120,15 +2180,7 @@
             btnSfxTop.addEventListener('click', toggleSfx);
             btnSfxStart.addEventListener('click', toggleSfx);
 
-            document.getElementById('btn-download-start').addEventListener('click', (e) => { e.stopPropagation(); downloadGame(); });
-            document.getElementById('btn-download-end').addEventListener('click', (e) => { e.stopPropagation(); downloadGame(); });
-            document.getElementById('btn-close-download').addEventListener('click', (e) => { e.stopPropagation(); downloadModal.classList.add('hidden'); });
-
             window.addEventListener('keydown', (e) => {
-                if (!downloadModal.classList.contains('hidden')) {
-                    if (e.code === 'Escape' || e.code === 'Enter') downloadModal.classList.add('hidden');
-                    return;
-                }
                 if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                     e.preventDefault();
                     if (state === 'START' || state === 'GAMEOVER') {
@@ -2168,7 +2220,7 @@
             window.addEventListener('touchcancel', () => { pressing = false; });
             window.addEventListener('blur', () => { pressing = false; });
 
-            // 13. Hoofd Animatielus
+            // 12. Hoofd Animatielus
             function loop(now) {
                 const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
                 lastTime = now;
