@@ -324,7 +324,7 @@
         <div class="title-logo">FLYIN' BRICK</div><br />
         <div class="credit-badge">Gemaakt door Manoah B.</div>
         <p class="short-desc">
-          Houd <strong>Spatie</strong>, <strong>Omhoog</strong>, <strong>Muis</strong> of <strong>Scherm</strong> ingedrukt om boven Tilburg te vliegen. Ontwijk vogels &amp; rotsen en pak gouden nopjes!
+          Houd <strong>Spatie</strong>, <strong>Omhoog</strong>, <strong>Muis</strong> of <strong>Scherm</strong> ingedrukt om boven Tilburg te vliegen. Ontwijk vogels &amp; rotsen en pak gouden nopjes &amp; speciale brick-helden!
         </p>
 
         <div class="toggle-row">
@@ -707,6 +707,15 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
           osc.start(now);
           osc.stop(now + 0.22);
+        } else if (type === "cameo") {
+          osc.type = "square";
+          [659, 784, 988, 1319, 1568].forEach((f, i) => {
+            osc.frequency.setValueAtTime(f, now + i * 0.055);
+          });
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.34);
         } else if (type === "levelup") {
           osc.type = "square";
           [523, 659, 784, 1046].forEach((f, i) => {
@@ -775,6 +784,7 @@
       let distancePoints = 0;
       let currentLevel = 1;
       let levelUpBannerTimer = 0;
+      let floatingPopups = []; // [{ x, y, text, color, life }]
       let isHoldingFly = false;
       let frameCount = 0;
       let lastTime = 0;
@@ -782,6 +792,10 @@
       let rocks = [];
       let birds = [];
       let studs = [];
+      let cameos = []; // Groot, Luffy, Calcifer per level 1x
+      let levelCameoQueue = [];
+      let levelCameoTimer = 0;
+      let extraCoinTimer = 0;
       let particles = [];
       let clouds = [];
       let skylineScroll = 0;
@@ -1118,15 +1132,217 @@
         ctx.restore();
       }
 
+      // Teken Speciale Brick-Cameo's (Groot, Luffy, Calcifer)
+      function drawCameo(c) {
+        const bobY = Math.sin(frameCount * 0.12 + c.phase) * 6;
+        ctx.save();
+        ctx.translate(c.x + c.w / 2, c.y + c.h / 2 + bobY);
+
+        // Glimmende aura-ring zodat je ziet dat dit een bonus-poppetje is
+        ctx.strokeStyle = "rgba(255, 213, 0, 0.85)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28 + Math.sin(frameCount * 0.18) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#111";
+
+        if (c.type === "GROOT") {
+          // Benen (houtbruin)
+          ctx.fillStyle = "#6d4c41";
+          ctx.fillRect(-8, 10, 7, 11);
+          ctx.strokeRect(-8, 10, 7, 11);
+          ctx.fillRect(1, 10, 7, 11);
+          ctx.strokeRect(1, 10, 7, 11);
+
+          // Torso met boomschors-lijnen
+          ctx.fillStyle = "#8d6e63";
+          ctx.fillRect(-10, -4, 20, 14);
+          ctx.strokeRect(-10, -4, 20, 14);
+          ctx.beginPath();
+          ctx.moveTo(-4, -2);
+          ctx.lineTo(-4, 8);
+          ctx.moveTo(4, 0);
+          ctx.lineTo(4, 9);
+          ctx.stroke();
+
+          // Tak-armpjes
+          ctx.fillStyle = "#6d4c41";
+          ctx.fillRect(-15, -3, 5, 11);
+          ctx.strokeRect(-15, -3, 5, 11);
+          ctx.fillRect(10, -3, 5, 11);
+          ctx.strokeRect(10, -3, 5, 11);
+
+          // Hoofd (hoge houten kroon met pieken)
+          ctx.fillStyle = "#8d6e63";
+          ctx.fillRect(-9, -22, 18, 18);
+          ctx.strokeRect(-9, -22, 18, 18);
+          // Schors-pieken bovenop
+          ctx.fillRect(-9, -26, 4, 4);
+          ctx.fillRect(-2, -27, 4, 5);
+          ctx.fillRect(5, -26, 4, 4);
+
+          // Groene blaadjes op zijn hoofd!
+          ctx.fillStyle = "#43a047";
+          ctx.beginPath();
+          ctx.ellipse(7, -25, 6, 3.5, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Grote lieve zwarte oogjes & glimlach
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.arc(-4, -14, 2.3, 0, Math.PI * 2);
+          ctx.arc(4, -14, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, -10, 3, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+
+          drawLandmarkLabel("GROOT +75", 0, 26);
+
+        } else if (c.type === "LUFFY") {
+          // Blauwe korte broek & sandalen
+          ctx.fillStyle = "#1565c0";
+          ctx.fillRect(-8, 10, 7, 8);
+          ctx.strokeRect(-8, 10, 7, 8);
+          ctx.fillRect(1, 10, 7, 8);
+          ctx.strokeRect(1, 10, 7, 8);
+          ctx.fillStyle = "#ffcc80";
+          ctx.fillRect(-8, 18, 7, 4);
+          ctx.fillRect(1, 18, 7, 4);
+
+          // Rood vestje met gele knoopjes & gele sjerp
+          ctx.fillStyle = "#e53935";
+          ctx.fillRect(-10, -4, 20, 12);
+          ctx.strokeRect(-10, -4, 20, 12);
+          ctx.fillStyle = "#ffcc80";
+          ctx.fillRect(-3, -4, 6, 11);
+          ctx.fillStyle = "#ffd500";
+          ctx.fillRect(-10, 7, 20, 4);
+          ctx.strokeRect(-10, 7, 20, 4);
+
+          // Armpjes
+          ctx.fillStyle = "#ffcc80";
+          ctx.fillRect(-14, -3, 4, 11);
+          ctx.strokeRect(-14, -3, 4, 11);
+          ctx.fillRect(10, -3, 4, 11);
+          ctx.strokeRect(10, -3, 4, 11);
+
+          // Hoofd + grote glimlach
+          ctx.fillStyle = "#ffcc80";
+          ctx.fillRect(-8, -18, 16, 14);
+          ctx.strokeRect(-8, -18, 16, 14);
+          ctx.fillStyle = "#111";
+          ctx.fillRect(-5, -14, 2.5, 2.5);
+          ctx.fillRect(2.5, -14, 2.5, 2.5);
+          // Brede Luffy grijns
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(-5, -9, 10, 3.5);
+          ctx.strokeRect(-5, -9, 10, 3.5);
+
+          // Zwart haar onder de hoed
+          ctx.fillStyle = "#111";
+          ctx.fillRect(-9, -19, 18, 4);
+
+          // Gele Strohoed met rood lint!
+          ctx.fillStyle = "#fdd835";
+          ctx.fillRect(-15, -21, 30, 4);
+          ctx.strokeRect(-15, -21, 30, 4);
+          ctx.fillRect(-9, -28, 18, 7);
+          ctx.strokeRect(-9, -28, 18, 7);
+          ctx.fillStyle = "#e53935";
+          ctx.fillRect(-9, -24, 18, 3);
+
+          drawLandmarkLabel("LUFFY +75", 0, 26);
+
+        } else if (c.type === "CALCIFER") {
+          // Houtblokjes onder Calcifer
+          drawBrickRect(-14, 12, 28, 7, "#6d4c41", 0);
+          drawBrickRect(-10, 7, 20, 6, "#4e342e", 0);
+
+          // Flikkerende vlamvorm (oranje buitenkant + gele kern)
+          const flicker = Math.sin(frameCount * 0.4) * 3;
+          ctx.fillStyle = "#ff5722";
+          ctx.beginPath();
+          ctx.moveTo(0, -24 + flicker);
+          ctx.quadraticCurveTo(18, -10, 14, 8);
+          ctx.lineTo(-14, 8);
+          ctx.quadraticCurveTo(-18, -10, 0, -24 + flicker);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffd500";
+          ctx.beginPath();
+          ctx.moveTo(0, -14 + flicker * 0.6);
+          ctx.quadraticCurveTo(10, -4, 8, 7);
+          ctx.lineTo(-8, 7);
+          ctx.quadraticCurveTo(-10, -4, 0, -14 + flicker * 0.6);
+          ctx.closePath();
+          ctx.fill();
+
+          // Grote witte Calcifer oogjes
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(-4.5, -2, 4.2, 0, Math.PI * 2);
+          ctx.arc(4.5, -2, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.arc(-4.5, -2, 1.8, 0, Math.PI * 2);
+          ctx.arc(4.5, -2, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Vrolijk mondje
+          ctx.beginPath();
+          ctx.arc(0, 3, 3.5, 0, Math.PI);
+          ctx.stroke();
+
+          drawLandmarkLabel("CALCIFER +75", 0, 24);
+        }
+
+        ctx.restore();
+      }
+
       /* =========================================================
-         4. SPEL LOGICA, SPAWNING & MOEILIJKHEIDSGRAAD (ELKE 200 PT)
+         4. SPEL LOGICA, SPAWNING (SETJES VAN 3 & CAMEO'S PER LEVEL)
          ========================================================= */
+      function prepareLevelCameos() {
+        // Elk level 1x Groot, 1x Luffy en 1x Calcifer in willekeurige volgorde
+        const list = ["GROOT", "LUFFY", "CALCIFER"];
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = list[i];
+          list[i] = list[j];
+          list[j] = tmp;
+        }
+        levelCameoQueue = list;
+        levelCameoTimer = 1.6;
+      }
+
+      function spawnStudCluster(startX, baseY, count) {
+        for (let i = 0; i < count; i++) {
+          const arcY = count === 3 ? -Math.sin((i / 2) * Math.PI) * 18 : 0;
+          const sy = Math.max(45, Math.min(PLAY_H - 45, baseY + arcY));
+          studs.push({
+            x: startX + i * 36,
+            y: sy,
+            r: 13
+          });
+        }
+      }
+
       function resetGame() {
         score = 0;
         bonusPoints = 0;
         distancePoints = 0;
         currentLevel = 1;
         levelUpBannerTimer = 0;
+        floatingPopups = [];
 
         updatePlayerHorizontalAnchor();
         player.y = 260;
@@ -1136,9 +1352,12 @@
         rocks = [];
         birds = [];
         studs = [];
+        cameos = [];
         particles = [];
         spawnTimer = 1.25;
+        extraCoinTimer = 1.5;
 
+        prepareLevelCameos();
         updateHud();
       }
 
@@ -1176,11 +1395,10 @@
             });
           }
 
-          studs.push({
-            x: W + 95,
-            y: baseY > PLAY_H / 2 ? baseY - 95 : baseY + 95,
-            r: 13
-          });
+          // Vaker munten: regelmatig een setje van 3 op een veilige hoogte!
+          const safeY = baseY > PLAY_H / 2 ? baseY - 105 : baseY + 105;
+          const coinCount = Math.random() < 0.55 ? 3 : 1;
+          spawnStudCluster(W + 85, safeY, coinCount);
         } else {
           const fromTop = Math.random() < 0.42;
           const rh = 130 + Math.random() * 145;
@@ -1192,11 +1410,10 @@
             fromTop
           });
 
-          studs.push({
-            x: W + 73,
-            y: fromTop ? rh + 62 : PLAY_H - rh - 62,
-            r: 13
-          });
+          // Setje van 3 munten of enkele munt boven/onder de rots
+          const safeY = fromTop ? rh + 68 : PLAY_H - rh - 68;
+          const coinCount = Math.random() < 0.55 ? 3 : 1;
+          spawnStudCluster(W + 55, safeY, coinCount);
         }
       }
 
@@ -1284,15 +1501,43 @@
           currentLevel = newLevel;
           levelUpBannerTimer = 2.2;
           playSfx("levelup");
+          prepareLevelCameos();
         }
         if (levelUpBannerTimer > 0) levelUpBannerTimer -= dt;
         updateHud();
 
+        // Spawn van rotsen/vogels
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnObstacles();
           const minGap = Math.max(1.0, 1.9 - (currentLevel - 1) * 0.14);
           spawnTimer = minGap + Math.random() * 0.55;
+        }
+
+        // Extra tussentijdse setjes van 3 gouden munten
+        extraCoinTimer -= dt;
+        if (extraCoinTimer <= 0) {
+          const cy = 75 + Math.random() * (PLAY_H - 160);
+          spawnStudCluster(W + 60, cy, 3);
+          extraCoinTimer = 3.2 + Math.random() * 1.8;
+        }
+
+        // Spawn per level 1x Groot, 1x Luffy en 1x Calcifer
+        if (levelCameoQueue.length > 0) {
+          levelCameoTimer -= dt;
+          if (levelCameoTimer <= 0) {
+            const type = levelCameoQueue.shift();
+            const cy = 85 + Math.random() * (PLAY_H - 190);
+            cameos.push({
+              x: W + 65,
+              y: cy,
+              w: 36,
+              h: 48,
+              type,
+              phase: Math.random() * Math.PI * 2
+            });
+            levelCameoTimer = 2.1 + Math.random() * 0.9;
+          }
         }
 
         const hitBox = { x: player.x + 7, y: player.y + 7, w: player.w - 14, h: player.h - 14 };
@@ -1323,6 +1568,7 @@
           if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)) {
             bonusPoints += 25;
             playSfx("coin");
+            floatingPopups.push({ x: s.x, y: s.y - 10, text: "+25", color: "#ffd500", life: 0.75 });
             for (let p = 0; p < 8; p++) {
               particles.push({
                 x: s.x,
@@ -1340,12 +1586,45 @@
           if (s.x < -30) studs.splice(i, 1);
         }
 
+        // Speciale Brick-Cameo's (Groot, Luffy, Calcifer) oppakken
+        for (let i = cameos.length - 1; i >= 0; i--) {
+          const c = cameos[i];
+          c.x -= baseSpeed * 0.92 * dt;
+          if (rectsOverlap(hitBox.x - 6, hitBox.y - 6, hitBox.w + 12, hitBox.h + 12, c.x - 6, c.y - 6, c.w + 12, c.h + 12)) {
+            bonusPoints += 75;
+            playSfx("cameo");
+            const labelMap = { GROOT: "GROOT +75!", LUFFY: "LUFFY +75!", CALCIFER: "CALCIFER +75!" };
+            floatingPopups.push({ x: c.x + 18, y: c.y - 12, text: labelMap[c.type] || "+75!", color: "#ff6f00", life: 1.1 });
+            for (let p = 0; p < 14; p++) {
+              particles.push({
+                x: c.x + c.w / 2,
+                y: c.y + c.h / 2,
+                vx: (Math.random() - 0.5) * 240,
+                vy: (Math.random() - 0.5) * 240,
+                size: 7,
+                color: p % 2 === 0 ? "#ffd500" : "#ff6f00",
+                life: 0.55
+              });
+            }
+            cameos.splice(i, 1);
+            continue;
+          }
+          if (c.x + c.w < -50) cameos.splice(i, 1);
+        }
+
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.life -= dt;
           if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = floatingPopups.length - 1; i >= 0; i--) {
+          const fp = floatingPopups[i];
+          fp.y -= 42 * dt;
+          fp.life -= dt;
+          if (fp.life <= 0) floatingPopups.splice(i, 1);
         }
       }
 
@@ -1370,15 +1649,29 @@
         drawTilburgSkyline(skylineScroll + SKYLINE_WIDTH);
         drawTilburgSkyline(skylineScroll + SKYLINE_WIDTH * 2);
 
-        // Obstakels & Bonus
+        // Obstakels, Munten & Speciale Brick-Cameo's
         for (const r of rocks) drawRock(r);
         for (const s of studs) drawStud(s);
+        for (const c of cameos) drawCameo(c);
         for (const b of birds) drawBird(b);
 
         // Deeltjes
         for (const p of particles) {
           ctx.fillStyle = p.color;
           ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+
+        // Zwevende score-popups (+25 / +75)
+        for (const fp of floatingPopups) {
+          ctx.save();
+          ctx.font = "900 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "#111";
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(fp.text, fp.x, fp.y);
+          ctx.fillStyle = fp.color;
+          ctx.fillText(fp.text, fp.x, fp.y);
+          ctx.restore();
         }
 
         // Speler
