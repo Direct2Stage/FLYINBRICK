@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Flyin' Brick - Gemaakt door Manoah B.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           BASIS, MOBIEL/TABLET & BOUWSTEENTJES STIJL
+           ========================================= */
+        :root {
+            --brick-red: #e3000b;
+            --brick-red-dark: #a60008;
+            --brick-yellow: #ffd500;
+            --brick-yellow-dark: #d9a300;
+            --brick-blue: #006cb7;
+            --brick-blue-dark: #00497d;
+            --brick-green: #00852b;
+            --brick-green-dark: #00591d;
+            --brick-orange: #f97316;
+            --brick-black: #1b1d21;
+            --brick-white: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #2b7de9;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+
+        /* =========================================
+           BOVENSTE HUD & KNOPPEN (SAFE-AREA PROOF)
+           ========================================= */
+        .top-bar {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
+            max-width: 1160px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .hud-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+
+        /* Brick-stijl score- en levelbordjes */
+        .brick-badge {
+            background: var(--brick-yellow);
+            color: #1e293b;
+            border: 3px solid #1e293b;
+            border-bottom-width: 6px;
+            border-radius: 12px;
+            padding: 5px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2), inset 0 3px 0 rgba(255, 255, 255, 0.6);
+            position: relative;
+        }
+
+        .brick-badge::before {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: 12px;
+            right: 12px;
+            height: 5px;
+            background-image: radial-gradient(circle, var(--brick-yellow) 45%, #1e293b 48%, transparent 52%);
+            background-size: 15px 6px;
+            background-repeat: repeat-x;
+        }
+
+        .brick-badge.blue {
+            background: var(--brick-blue);
+            color: #ffffff;
+        }
+
+        .brick-badge.blue::before {
+            background-image: radial-gradient(circle, var(--brick-blue) 45%, #1e293b 48%, transparent 52%);
+        }
+
+        .brick-badge.orange {
+            background: var(--brick-orange);
+            color: #ffffff;
+        }
+
+        .brick-badge.orange::before {
+            background-image: radial-gradient(circle, var(--brick-orange) 45%, #1e293b 48%, transparent 52%);
+        }
+
+        .badge-label {
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            opacity: 0.92;
+        }
+
+        .badge-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        /* Brick Knoppen */
+        .brick-btn {
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #ffffff;
+            background: var(--brick-red);
+            border: 3px solid #1e293b;
+            border-bottom-width: 6px;
+            border-radius: 14px;
+            padding: 10px 16px;
+            min-height: 44px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.4);
+            transition: transform 0.08s ease, filter 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        .brick-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .brick-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 3px;
+        }
+
+        .brick-btn.green {
+            background: var(--brick-green);
+        }
+
+        .brick-btn.yellow {
+            background: var(--brick-yellow);
+            color: #1e293b;
+        }
+
+        .brick-btn.blue {
+            background: var(--brick-blue);
+            color: #ffffff;
+        }
+
+        .brick-btn.gray {
+            background: #64748b;
+            color: #ffffff;
+        }
+
+        .brick-btn.large {
+            font-size: 1.22rem;
+            padding: 14px 26px;
+            min-height: 54px;
+            border-radius: 16px;
+        }
+
+        /* =========================================
+           GAME CANVAS
+           ========================================= */
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* =========================================
+           OVERLAY SCHERMEN (START, PAUZE, GAME OVER, DOWNLOAD INFO)
+           ========================================= */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.66);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+            overflow-y: auto;
+            touch-action: pan-y;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* Brick Baseplate Kaart */
+        .brick-card {
+            background: #ffffff;
+            border: 4px solid #1e293b;
+            border-bottom-width: 10px;
+            border-radius: 24px;
+            padding: 24px 22px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35), inset 0 4px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            margin: auto;
+        }
+
+        .brick-header-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mini-stud {
+            width: 24px;
+            height: 12px;
+            border-radius: 6px 6px 2px 2px;
+            border: 2.5px solid #1e293b;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .game-title {
+            font-size: clamp(1.9rem, 5.5vw, 3rem);
+            font-weight: 700;
+            color: var(--brick-red);
+            -webkit-text-stroke: 2px #1e293b;
+            text-shadow:
+                0 3px 0 #1e293b,
+                0 6px 0 var(--brick-yellow),
+                0 9px 0 #1e293b;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            line-height: 1.15;
+        }
+
+        .game-subtitle {
+            font-size: 1rem;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .rules-box {
+            background: #f1f5f9;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .rule-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.92rem;
+            color: #1e293b;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .rule-icon {
+            font-size: 1.25rem;
+            min-width: 32px;
+            height: 32px;
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-row-center {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .score-board-end {
+            display: flex;
+            justify-content: space-around;
+            background: #f8fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px;
+            margin: 14px 0 16px;
+        }
+
+        .end-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .end-stat span:first-child {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .end-stat span:last-child {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .record-pill {
+            display: inline-block;
+            background: var(--brick-yellow);
+            color: #1e293b;
+            border: 2.5px solid #1e293b;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            animation: bouncePop 0.6s infinite alternate;
+        }
+
+        @keyframes bouncePop {
+            from { transform: scale(0.96); }
+            to { transform: scale(1.05); }
+        }
+
+        /* Brick-stijl maker-badge */
+        .creator-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--brick-blue);
+            color: #ffffff;
+            border: 2.5px solid #1e293b;
+            border-bottom-width: 5px;
+            border-radius: 12px;
+            padding: 5px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+            margin-bottom: 12px;
+        }
+
+        .creator-badge .stud-dot {
+            width: 9px;
+            height: 9px;
+            background: var(--brick-yellow);
+            border: 2px solid #1e293b;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Subtiele HUD/Footer vermelding onderaan het scherm */
+        .hud-footer-credit {
+            position: fixed;
+            bottom: max(8px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(27, 29, 33, 0.9);
+            color: #f8fafc;
+            border: 2.5px solid #1e293b;
+            border-bottom-width: 4px;
+            border-radius: 12px;
+            padding: 4px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            z-index: 20;
+            pointer-events: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+            white-space: nowrap;
+        }
+
+        .hud-footer-credit span {
+            color: var(--brick-yellow);
+            font-weight: 700;
+        }
+
+        /* Aanpassingen voor kleine mobiele schermen */
+        @media (max-width: 680px) {
+            .top-bar {
+                top: max(8px, env(safe-area-inset-top));
+                gap: 6px;
+            }
+            .hud-group {
+                gap: 5px;
+            }
+            .brick-badge {
+                padding: 4px 9px;
+                border-bottom-width: 4px;
+            }
+            .brick-badge::before {
+                display: none;
+            }
+            .badge-label {
+                font-size: 0.58rem;
+            }
+            .badge-value {
+                font-size: 1rem;
+            }
+            .brick-btn {
+                padding: 7px 10px;
+                font-size: 0.78rem;
+                min-height: 38px;
+                border-bottom-width: 4px;
+            }
+            .brick-btn.large {
+                font-size: 1.08rem;
+                padding: 12px 20px;
+                min-height: 48px;
+            }
+            .brick-card {
+                padding: 18px 14px;
+            }
+            .hud-footer-credit {
+                font-size: 0.74rem;
+                padding: 3px 10px;
+            }
+        }
+
+        /* Compacte weergave in liggende stand (landscape) op telefoon */
+        @media (max-height: 460px) {
+            .brick-card {
+                padding: 14px 16px;
+            }
+            .brick-header-bar {
+                display: none;
+            }
+            .game-title {
+                font-size: 1.7rem;
+                margin-bottom: 6px;
+            }
+            .game-subtitle {
+                font-size: 0.85rem;
+                margin-bottom: 8px;
+            }
+            .rules-box {
+                padding: 8px 10px;
+                margin-bottom: 10px;
+                gap: 5px;
+            }
+            .rule-row {
+                font-size: 0.8rem;
+            }
+            .rule-icon {
+                min-width: 26px;
+                height: 26px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Bovenste HUD & Knoppen -->
+    <div class="top-bar">
+        <div class="hud-group">
+            <div class="brick-badge">
+                <span class="badge-label">Score</span>
+                <span class="badge-value" id="hud-score">0</span>
+            </div>
+            <div class="brick-badge blue">
+                <span class="badge-label">Record</span>
+                <span class="badge-value" id="hud-highscore">0</span>
+            </div>
+            <div class="brick-badge orange">
+                <span class="badge-label">Vogel-Lvl</span>
+                <span class="badge-value" id="hud-level">LVL 1</span>
+            </div>
+        </div>
+
+        <div class="hud-group">
+            <button id="btn-music" type="button" class="brick-btn green" title="Achtergrondmuziek aan/uit">🎵 MUZIEK: AAN</button>
+            <button id="btn-sound" type="button" class="brick-btn yellow" title="Geluidseffecten aan/uit">🔊 SFX: AAN</button>
+            <button id="btn-pause" type="button" class="brick-btn" title="Pauze">⏸ PAUZE</button>
+        </div>
+    </div>
+
+    <!-- Hoofd Game Canvas -->
+    <div id="canvas-container">
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- HUD / Footer Maker Vermelding -->
+    <div class="hud-footer-credit">
+        🧱 <span>Flyin' Brick</span> • Gemaakt door <span>Manoah B.</span>
+    </div>
+
+    <!-- STARTSCHERM -->
+    <div id="start-screen" class="overlay">
+        <div class="brick-card">
+            <div class="brick-header-bar">
+                <div class="mini-stud" style="background: var(--brick-red);"></div>
+                <div class="mini-stud" style="background: var(--brick-yellow);"></div>
+                <div class="mini-stud" style="background: var(--brick-blue);"></div>
+                <div class="mini-stud" style="background: var(--brick-green);"></div>
+            </div>
+            <h1 class="game-title">FLYIN' BRICK</h1>
+            <div class="creator-badge">
+                <span class="stud-dot"></span>
+                Gemaakt door Manoah B.
+                <span class="stud-dot"></span>
+            </div>
+            <p class="game-subtitle">Vlieg met jouw cape boven Tilburg in een wereld van bouwsteentjes!</p>
+
+            <div class="rules-box">
+                <div class="rule-row">
+                    <div class="rule-icon">🦸</div>
+                    <div><strong>Vliegen:</strong> Houd je <b>vinger op het scherm</b> (mobiel/tablet), <b>muisknop</b>, <b>Spatie</b> of <b>Pijltje Omhoog</b> ingedrukt om te zweven!</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-icon">🐦</div>
+                    <div><strong>Steeds pittiger:</strong> Elke <b>200 punten</b> gaat het level omhoog en vliegen er meer brick-vogels in formaties!</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-icon">🏆</div>
+                    <div><strong>Bonus & Record:</strong> Verzamel gouden nopjes (+15) en verbeter je blijvende toestel-record!</div>
+                </div>
+            </div>
+
+            <div class="btn-row-center">
+                <button id="btn-start" type="button" class="brick-btn green large">
+                    ▶ START VLUCHT
+                </button>
+                <button id="btn-download-start" type="button" class="brick-btn green large" title="Download Flyin' Brick om offline te spelen">
+                    DOWNLOAD
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAUZESCHERM -->
+    <div id="pause-screen" class="overlay hidden">
+        <div class="brick-card">
+            <div class="brick-header-bar">
+                <div class="mini-stud" style="background: var(--brick-blue);"></div>
+                <div class="mini-stud" style="background: var(--brick-yellow);"></div>
+                <div class="mini-stud" style="background: var(--brick-blue);"></div>
+            </div>
+            <h2 class="game-title" style="color: var(--brick-blue);">GEPAUZEERD</h2>
+            <div class="creator-badge">
+                <span class="stud-dot"></span>
+                Flyin' Brick • Gemaakt door Manoah B.
+                <span class="stud-dot"></span>
+            </div>
+            <p class="game-subtitle">Even je cape rechthangen boven Tilburg...</p>
+            <div class="btn-row-center">
+                <button id="btn-resume" type="button" class="brick-btn green large">
+                    ▶ VERDER SPELEN
+                </button>
+                <button id="btn-restart-pause" type="button" class="brick-btn yellow large">
+                    🔄 OPNIEUW
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCHERM -->
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="brick-card">
+            <div id="new-record-badge" class="record-pill hidden">🏆 NIEUW RECORD!</div>
+            <h2 class="game-title">UIT ELKAAR GEVALLEN!</h2>
+            <p class="game-subtitle" id="crash-reason">Je botste tegen een obstakel!</p>
+
+            <div class="score-board-end">
+                <div class="end-stat">
+                    <span>Jouw Score</span>
+                    <span id="final-score">0</span>
+                </div>
+                <div class="end-stat">
+                    <span>Toestel Record</span>
+                    <span id="final-highscore" style="color: var(--brick-blue);">0</span>
+                </div>
+                <div class="end-stat">
+                    <span>Bereikt Level</span>
+                    <span id="final-level" style="color: var(--brick-orange);">LVL 1</span>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <div class="creator-badge" style="margin-bottom: 0;">
+                    <span class="stud-dot"></span>
+                    Gemaakt door Manoah B.
+                    <span class="stud-dot"></span>
+                </div>
+            </div>
+
+            <div class="btn-row-center">
+                <button id="btn-restart" type="button" class="brick-btn green large">
+                    🔄 OPNIEUW SPELEN
+                </button>
+                <button id="btn-download-end" type="button" class="brick-btn green large" title="Download Flyin' Brick om offline te spelen">
+                    DOWNLOAD
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OFFLINE DOWNLOAD UITLEG POP-UP -->
+    <div id="download-modal" class="overlay hidden" style="z-index: 40;">
+        <div class="brick-card">
+            <div class="brick-header-bar">
+                <div class="mini-stud" style="background: var(--brick-green);"></div>
+                <div class="mini-stud" style="background: var(--brick-yellow);"></div>
+                <div class="mini-stud" style="background: var(--brick-blue);"></div>
+            </div>
+            <h2 class="game-title" style="color: var(--brick-green); font-size: clamp(1.5rem, 4.5vw, 2.2rem);">OFFLINE SPELEN</h2>
+            <p class="game-subtitle" id="download-status-text">Het bestand <b>Flyin-Brick-Manoah-B.html</b> is klaar om offline te spelen!</p>
+
+            <div class="rules-box">
+                <div class="rule-row">
+                    <div class="rule-icon">📱</div>
+                    <div><strong>iPhone & iPad (Safari):</strong> Tik bovenaan/onderaan op <b>Downloads</b> (blauwe pijl) en open <b>Flyin-Brick-Manoah-B.html</b> in Safari om zonder internet te spelen.</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-icon">🤖</div>
+                    <div><strong>Android (Chrome):</strong> Open de app <b>Bestanden</b> → <b>Downloads</b> en tik op <b>Flyin-Brick-Manoah-B.html</b> om direct offline te spelen.</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-icon">💻</div>
+                    <div><strong>PC & Mac:</strong> Dubbelklik op <b>Flyin-Brick-Manoah-B.html</b> in je map <b>Downloads</b>. Alle graphics en muziek werken 100% offline!</div>
+                </div>
+            </div>
+
+            <div class="btn-row-center">
+                <button id="btn-close-download" type="button" class="brick-btn blue large">
+                    ✔ BEGREPEN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * FLYIN' BRICK - GEMAAKT DOOR MANOAH B.
+         * VOLLEDIGE SINGLE-FILE HTML5 ARCADE GAME
+         * ============================================================================
+         */
+        (function () {
+            const HIGHSCORE_KEY = 'flyin_brick_highscore_manoah_v1';
+
+            // 1. Blijvende Highscore-opslag op het toestel (met veilige geheugen-fallback)
+            const DeviceStorage = {
+                memoryFallback: 0,
+                getHighScore() {
+                    let best = this.memoryFallback;
+                    try {
+                        const raw = window.localStorage.getItem(HIGHSCORE_KEY);
+                        if (raw !== null) {
+                            const parsed = parseInt(raw, 10);
+                            if (!Number.isNaN(parsed) && parsed > best) {
+                                best = parsed;
+                            }
+                        }
+                    } catch (e) {
+                        // Gebruik fallback indien localStorage afgeschermd is
+                    }
+                    return best;
+                },
+                saveHighScore(value) {
+                    const cleanVal = Math.max(0, Math.floor(value));
+                    if (cleanVal > this.memoryFallback) {
+                        this.memoryFallback = cleanVal;
+                    }
+                    try {
+                        window.localStorage.setItem(HIGHSCORE_KEY, String(cleanVal));
+                    } catch (e) {
+                        // Negeer opslagfouten in strikte sandbox-omgevingen
+                    }
+                }
+            };
+
+            // 2. Web Audio API Geluidssynthesizer (SFX)
+            const SoundFX = {
+                ctx: null,
+                enabled: true,
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(function () {});
+                        }
+                    } catch (e) {
+                        this.ctx = null;
+                    }
+                    return this.ctx;
+                },
+                playTone(freq, type, duration, vol = 0.12, slideTo = null, delay = 0) {
+                    if (!this.enabled) return;
+                    const ctx = this.init();
+                    if (!ctx) return;
+                    try {
+                        const startTime = ctx.currentTime + delay;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        if (slideTo) {
+                            osc.frequency.exponentialRampToValueAtTime(slideTo, startTime + duration);
+                        }
+                        gain.gain.setValueAtTime(0.001, startTime);
+                        gain.gain.linearRampToValueAtTime(vol, startTime + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + duration + 0.01);
+                    } catch (e) {}
+                },
+                flap() {
+                    this.playTone(245, 'triangle', 0.09, 0.08, 395);
+                },
+                coin() {
+                    this.playTone(987.77, 'square', 0.07, 0.09, null, 0);
+                    this.playTone(1318.51, 'square', 0.16, 0.09, null, 0.065);
+                },
+                levelUp() {
+                    this.playTone(523.25, 'square', 0.08, 0.10, null, 0);
+                    this.playTone(659.25, 'square', 0.08, 0.10, null, 0.075);
+                    this.playTone(783.99, 'square', 0.08, 0.10, null, 0.15);
+                    this.playTone(1046.50, 'square', 0.22, 0.12, null, 0.225);
+                },
+                crash() {
+                    this.playTone(185, 'sawtooth', 0.32, 0.16, 48);
+                }
+            };
+
+            // 3. 16-bit SNES Super Mario-stijl Chiptune Achtergrondmuziek
+            const SnesMusic = {
+                enabled: true,
+                isPlaying: false,
+                stepIndex: 0,
+                timerId: null,
+                nextNoteTime: 0,
+                masterGain: null,
+                noiseBuffer: null,
+                tempo: 146,
+
+                N: {
+                    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+                    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+                    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50
+                },
+
+                getPattern() {
+                    const n = this.N;
+                    return [
+                        // Maat 1
+                        [n.E5, n.C3, 'k'], [null, null, null], [n.G5, null, 'h'], [n.E5, null, null],
+                        [n.C5, n.G3, 's'], [n.D5, null, null], [n.E5, null, 'h'], [null, null, null],
+                        [n.G5, n.C3, 'k'], [n.A5, null, null], [n.G5, null, 'h'], [n.E5, null, null],
+                        [n.D5, n.G3, 's'], [null, null, null], [n.B4, null, 'h'], [n.D5, null, null],
+
+                        // Maat 2
+                        [n.C5, n.F3, 'k'], [null, null, null], [n.A4, null, 'h'], [n.C5, null, null],
+                        [n.F5, n.C4, 's'], [null, null, null], [n.E5, null, 'h'], [n.D5, null, null],
+                        [n.C5, n.G3, 'k'], [n.D5, null, null], [n.E5, null, 'h'], [n.C5, null, null],
+                        [n.G4, n.G3, 's'], [null, null, null], [null, null, 'h'], [null, null, null],
+
+                        // Maat 3
+                        [n.E5, n.C3, 'k'], [n.G5, null, null], [n.A5, null, 'h'], [n.G5, null, null],
+                        [n.E5, n.E3, 's'], [n.C5, null, null], [n.D5, null, 'h'], [n.E5, null, null],
+                        [n.F5, n.F3, 'k'], [n.E5, null, null], [n.D5, null, 'h'], [n.C5, null, null],
+                        [n.B4, n.D3, 's'], [n.C5, null, null], [n.D5, null, 'h'], [null, null, null],
+
+                        // Maat 4
+                        [n.E5, n.G3, 'k'], [null, null, null], [n.G5, null, 'h'], [n.A5, null, null],
+                        [n.G5, n.B3, 's'], [n.E5, null, null], [n.D5, null, 'h'], [n.B4, null, null],
+                        [n.C5, n.C3, 'k'], [null, null, null], [n.G4, n.G3, 'h'], [null, null, null],
+                        [n.C5, n.C3, 's'], [null, null, null], [null, null, 'h'], [null, null, null]
+                    ];
+                },
+
+                ensureGraph(ctx) {
+                    if (!ctx) return false;
+                    try {
+                        if (!this.masterGain) {
+                            this.masterGain = ctx.createGain();
+                            this.masterGain.gain.setValueAtTime(this.enabled ? 0.22 : 0.0001, ctx.currentTime);
+                            this.masterGain.connect(ctx.destination);
+                        }
+                        if (!this.noiseBuffer) {
+                            const sampleRate = ctx.sampleRate;
+                            const length = Math.floor(sampleRate * 0.12);
+                            const buffer = ctx.createBuffer(1, length, sampleRate);
+                            const data = buffer.getChannelData(0);
+                            for (let i = 0; i < length; i++) {
+                                data[i] = Math.random() * 2 - 1;
+                            }
+                            this.noiseBuffer = buffer;
+                        }
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+
+                scheduleLead(ctx, freq, time, stepDur) {
+                    try {
+                        const osc1 = ctx.createOscillator();
+                        const osc2 = ctx.createOscillator();
+                        const filter = ctx.createBiquadFilter();
+                        const gain = ctx.createGain();
+
+                        osc1.type = 'square';
+                        osc2.type = 'triangle';
+                        osc1.frequency.setValueAtTime(freq, time);
+                        osc2.frequency.setValueAtTime(freq * 2, time);
+
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(2400, time);
+                        filter.frequency.exponentialRampToValueAtTime(1100, time + stepDur * 1.4);
+
+                        gain.gain.setValueAtTime(0.001, time);
+                        gain.gain.linearRampToValueAtTime(0.15, time + 0.012);
+                        gain.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 1.45);
+
+                        osc1.connect(filter);
+                        osc2.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.masterGain);
+
+                        osc1.start(time);
+                        osc2.start(time);
+                        osc1.stop(time + stepDur * 1.5);
+                        osc2.stop(time + stepDur * 1.5);
+                    } catch (e) {}
+                },
+
+                scheduleBass(ctx, freq, time, stepDur) {
+                    try {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, time);
+
+                        gain.gain.setValueAtTime(0.001, time);
+                        gain.gain.linearRampToValueAtTime(0.26, time + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 2.1);
+
+                        osc.connect(gain);
+                        gain.connect(this.masterGain);
+
+                        osc.start(time);
+                        osc.stop(time + stepDur * 2.2);
+                    } catch (e) {}
+                },
+
+                schedulePercussion(ctx, type, time) {
+                    try {
+                        if (type === 'k') {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(135, time);
+                            osc.frequency.exponentialRampToValueAtTime(48, time + 0.07);
+                            gain.gain.setValueAtTime(0.16, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+                            osc.connect(gain);
+                            gain.connect(this.masterGain);
+                            osc.start(time);
+                            osc.stop(time + 0.085);
+                        } else if (this.noiseBuffer && (type === 'h' || type === 's')) {
+                            const src = ctx.createBufferSource();
+                            src.buffer = this.noiseBuffer;
+
+                            const filter = ctx.createBiquadFilter();
+                            filter.type = type === 'h' ? 'highpass' : 'bandpass';
+                            filter.frequency.setValueAtTime(type === 'h' ? 6500 : 1800, time);
+
+                            const gain = ctx.createGain();
+                            const dur = type === 'h' ? 0.035 : 0.09;
+                            gain.gain.setValueAtTime(type === 'h' ? 0.04 : 0.08, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+                            src.connect(filter);
+                            filter.connect(gain);
+                            gain.connect(this.masterGain);
+
+                            src.start(time);
+                            src.stop(time + dur + 0.01);
+                        }
+                    } catch (e) {}
+                },
+
+                scheduler() {
+                    if (!this.isPlaying || !this.enabled) return;
+                    const ctx = SoundFX.init();
+                    if (!ctx || !this.ensureGraph(ctx)) return;
+
+                    const pattern = this.getPattern();
+                    const sixteenth = 60 / this.tempo / 4;
+
+                    while (this.nextNoteTime < ctx.currentTime + 0.15) {
+                        const step = pattern[this.stepIndex % pattern.length];
+                        const swingOffset = (this.stepIndex % 2 === 1) ? sixteenth * 0.14 : 0;
+                        const playTime = this.nextNoteTime + swingOffset;
+
+                        if (step[0]) this.scheduleLead(ctx, step[0], playTime, sixteenth);
+                        if (step[1]) this.scheduleBass(ctx, step[1], playTime, sixteenth);
+                        if (step[2]) this.schedulePercussion(ctx, step[2], playTime);
+
+                        this.nextNoteTime += sixteenth;
+                        this.stepIndex = (this.stepIndex + 1) % pattern.length;
+                    }
+                },
+
+                start(reset = false) {
+                    if (reset) this.stepIndex = 0;
+                    if (!this.enabled) return;
+                    const ctx = SoundFX.init();
+                    if (!ctx || !this.ensureGraph(ctx)) return;
+
+                    this.setVolume(0.22);
+                    if (this.isPlaying) return;
+
+                    this.isPlaying = true;
+                    this.nextNoteTime = ctx.currentTime + 0.04;
+                    this.scheduler();
+                    this.timerId = setInterval(() => this.scheduler(), 35);
+                },
+
+                stop() {
+                    this.isPlaying = false;
+                    if (this.timerId) {
+                        clearInterval(this.timerId);
+                        this.timerId = null;
+                    }
+                },
+
+                setVolume(val) {
+                    try {
+                        if (this.masterGain && SoundFX.ctx) {
+                            this.masterGain.gain.setTargetAtTime(
+                                this.enabled ? val : 0.0001,
+                                SoundFX.ctx.currentTime,
+                                0.04
+                            );
+                        }
+                    } catch (e) {}
+                },
+
+                playGameOverJingle() {
+                    this.stop();
+                    if (!this.enabled) return;
+                    const ctx = SoundFX.init();
+                    if (!ctx || !this.ensureGraph(ctx)) return;
+
+                    this.setVolume(0.24);
+                    const n = this.N;
+                    const notes = [
+                        { f: n.C5, t: 0.00, d: 0.13 },
+                        { f: n.G4, t: 0.14, d: 0.13 },
+                        { f: n.E4, t: 0.28, d: 0.16 },
+                        { f: n.A4, t: 0.46, d: 0.13 },
+                        { f: n.B4, t: 0.60, d: 0.13 },
+                        { f: n.A4, t: 0.74, d: 0.13 },
+                        { f: n.Gs4, t: 0.88, d: 0.14 },
+                        { f: n.Bb4, t: 1.03, d: 0.14 },
+                        { f: n.Gs4, t: 1.18, d: 0.14 },
+                        { f: n.G4, t: 1.34, d: 0.42 }
+                    ];
+                    const now = ctx.currentTime + 0.05;
+                    notes.forEach((item) => {
+                        this.scheduleLead(ctx, item.f, now + item.t, item.d);
+                    });
+                }
+            };
+
+            // 4. DOM Elementen ophalen
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const hudScore = document.getElementById('hud-score');
+            const hudHighscore = document.getElementById('hud-highscore');
+            const hudLevel = document.getElementById('hud-level');
+            const btnMusic = document.getElementById('btn-music');
+            const btnSound = document.getElementById('btn-sound');
+            const btnPause = document.getElementById('btn-pause');
+
+            const startScreen = document.getElementById('start-screen');
+            const pauseScreen = document.getElementById('pause-screen');
+            const gameoverScreen = document.getElementById('gameover-screen');
+            const downloadModal = document.getElementById('download-modal');
+            const downloadStatusText = document.getElementById('download-status-text');
+
+            const btnStart = document.getElementById('btn-start');
+            const btnResume = document.getElementById('btn-resume');
+            const btnRestartPause = document.getElementById('btn-restart-pause');
+            const btnRestart = document.getElementById('btn-restart');
+            const btnDownloadStart = document.getElementById('btn-download-start');
+            const btnDownloadEnd = document.getElementById('btn-download-end');
+            const btnCloseDownload = document.getElementById('btn-close-download');
+
+            const finalScoreEl = document.getElementById('final-score');
+            const finalHighscoreEl = document.getElementById('final-highscore');
+            const finalLevelEl = document.getElementById('final-level');
+            const newRecordBadge = document.getElementById('new-record-badge');
+            const crashReasonEl = document.getElementById('crash-reason');
+
+            // 5. Offline Download Functie (100% veilig zonder inline Service Worker / Manifest blobs)
+            function downloadOfflineHtml() {
+                try {
+                    const cloneDoc = document.documentElement.cloneNode(true);
+                    const overlaysToHide = ['pause-screen', 'gameover-screen', 'download-modal'];
+                    overlaysToHide.forEach((id) => {
+                        const el = cloneDoc.querySelector('#' + id);
+                        if (el) el.classList.add('hidden');
+                    });
+                    const clonedStart = cloneDoc.querySelector('#start-screen');
+                    if (clonedStart) clonedStart.classList.remove('hidden');
+
+                    const htmlSource = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+                    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'Flyin-Brick-Manoah-B.html';
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+
+                    setTimeout(() => {
+                        if (link.parentNode) {
+                            link.parentNode.removeChild(link);
+                        }
+                        URL.revokeObjectURL(url);
+                    }, 1200);
+
+                    downloadStatusText.innerHTML = 'De download van <b>Flyin-Brick-Manoah-B.html</b> is gestart! Volg hieronder de stappen om offline te spelen:';
+                    downloadModal.classList.remove('hidden');
+                } catch (err) {
+                    downloadStatusText.innerHTML = 'Je browser blokkeert directe downloads in dit venster. Gebruik in je browsermenu <b>Pagina opslaan als...</b> (Ctrl+S / Cmd+S) om het bestand als <b>Flyin-Brick-Manoah-B.html</b> op te slaan.';
+                    downloadModal.classList.remove('hidden');
+                }
+            }
+
+            // 6. Spelstatus & Variabelen
+            let gameState = 'START'; // 'START', 'PLAYING', 'PAUSED', 'GAMEOVER'
+            let score = 0;
+            let birdDifficultyTier = 0; // Stijgt elke 200 punten (+1)
+            let highScore = DeviceStorage.getHighScore();
+            hudHighscore.textContent = highScore;
+
+            let isPressing = false;
+            let lastTime = 0;
+            let flapSoundTimer = 0;
+            let worldDistance = 0;
+            let gameSpeed = 285;
+            let deviceScale = 1;
+
+            let rockSpawnTimer = 1.2;
+            let birdSpawnTimer = 1.6;
+            let coinSpawnTimer = 1.4;
+
+            // Brick Kleurenpalet
+            const COLORS = {
+                red: '#e3000b',
+                redDark: '#9e0007',
+                yellow: '#ffd500',
+                yellowDark: '#c99b00',
+                blue: '#006cb7',
+                green: '#00852b',
+                greenDark: '#00591d',
+                greenLight: '#4cc417',
+                rockGray: '#7c858e',
+                rockDark: '#525960',
+                brown: '#7c4722',
+                brownDark: '#522d13',
+                black: '#1b1d21',
+                blackHighlight: '#363a42',
+                skinYellow: '#f7d117',
+                skinShadow: '#d9b100'
+            };
+
+            // Speler (Brick Minifiguur met zwart haar, zwarte kleding en rode cape)
+            const player = {
+                x: 130,
+                y: 250,
+                width: 44,
+                height: 62,
+                vy: 0,
+                gravity: 1150,
+                thrust: -2550,
+                maxFallSpeed: 540,
+                maxRiseSpeed: -460,
+                tilt: 0,
+                capeWave: 0
+            };
+
+            // Wereld Objecten
+            let clouds = [];
+            let tilburgSkylineOffset = 0;
+            let tilburgFarOffset = 0;
+            let hillsOffset = 0;
+            let smokePuffs = [];
+            let rocks = [];
+            let birds = [];
+            let coins = [];
+            let particles = [];
+            let floatingTexts = [];
+            let levelBannerTimer = 0;
+            let levelBannerText = '';
+
+            // ========================================================================
+            // CANVAS RESIZE & RESPONSIEVE SCHALING (MOBIEL, TABLET & DESKTOP)
+            // ========================================================================
+            function getViewWidth() {
+                return window.innerWidth || document.documentElement.clientWidth || 800;
+            }
+
+            function getViewHeight() {
+                return window.innerHeight || document.documentElement.clientHeight || 600;
+            }
+
+            function getGroundHeight() {
+                return Math.max(40, Math.round(getViewHeight() * 0.08));
+            }
+
+            function getHudSafeTop() {
+                return getViewWidth() < 680 ? 64 : 74;
+            }
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = getViewWidth();
+                const h = getViewHeight();
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const minDim = Math.min(w, h);
+                deviceScale = Math.max(0.76, Math.min(1.06, minDim / 640));
+
+                player.width = Math.round(44 * deviceScale);
+                player.height = Math.round(62 * deviceScale);
+                player.x = Math.max(54, Math.min(175, w * (w < 600 ? 0.14 : 0.16)));
+
+                const maxPlayerY = h - getGroundHeight() - player.height;
+                if (player.y > maxPlayerY) {
+                    player.y = Math.max(getHudSafeTop(), maxPlayerY);
+                }
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(resizeCanvas, 120);
+            });
+            resizeCanvas();
+
+            // ========================================================================
+            // BRICK TEKEN-HULPFUNCTIES
+            // ========================================================================
+            function drawBrickBlock(x, y, w, h, color, borderColor = '#1e293b', withStuds = true) {
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, w, h);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+                ctx.fillRect(x, y, w, Math.min(4, h * 0.25));
+                ctx.fillRect(x, y, Math.min(3, w * 0.15), h);
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                ctx.fillRect(x, y + h - Math.min(4, h * 0.25), w, Math.min(4, h * 0.25));
+
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, w, h);
+
+                if (withStuds && w >= 18) {
+                    const studW = 12;
+                    const studH = 5;
+                    const step = 22;
+                    const count = Math.max(1, Math.floor((w - 6) / step));
+                    const totalStudSpan = (count - 1) * step + studW;
+                    const startX = x + (w - totalStudSpan) / 2;
+
+                    for (let i = 0; i < count; i++) {
+                        const sx = startX + i * step;
+                        const sy = y - studH;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(sx, sy, studW, studH);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                        ctx.fillRect(sx, sy, studW, 2);
+                        ctx.strokeStyle = borderColor;
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeRect(sx, sy, studW, studH);
+                    }
+                }
+            }
+
+            // ========================================================================
+            // ACHTERGROND & TILBURG SKYLINE IN BRICK-STIJL
+            // ========================================================================
+            function initScenery() {
+                const w = getViewWidth();
+                const h = getViewHeight();
+                clouds = [];
+                smokePuffs = [];
+                tilburgSkylineOffset = 0;
+                tilburgFarOffset = 0;
+                hillsOffset = 0;
+
+                for (let i = 0; i < 6; i++) {
+                    clouds.push({
+                        x: (w / 5) * i + Math.random() * 80,
+                        y: 68 + Math.random() * (h * 0.30),
+                        blocks: 3 + Math.floor(Math.random() * 3),
+                        speed: 26 + Math.random() * 18
+                    });
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    smokePuffs.push({
+                        progress: i / 5
+                    });
+                }
+            }
+
+            function drawBrickWindowGrid(x, y, cols, rows, winW, winH, gapX, gapY, colorOn, colorOff = '#1e293b') {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const wx = x + c * (winW + gapX);
+                        const wy = y + r * (winH + gapY);
+                        const lit = ((r * 7 + c * 13) % 5 !== 0);
+                        ctx.fillStyle = lit ? colorOn : colorOff;
+                        ctx.fillRect(wx, wy, winW, winH);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                        ctx.fillRect(wx, wy, winW, 2);
+                    }
+                }
+            }
+
+            function drawBrickTree(x, baseY, scale = 1) {
+                const trunkW = 12 * scale;
+                const trunkH = 22 * scale;
+                drawBrickBlock(x - trunkW / 2, baseY - trunkH, trunkW, trunkH, '#6b3e26', '#2b1b12', false);
+                drawBrickBlock(x - 24 * scale, baseY - trunkH - 18 * scale, 48 * scale, 18 * scale, '#2e9e3b', '#1b5e20', true);
+                drawBrickBlock(x - 16 * scale, baseY - trunkH - 34 * scale, 32 * scale, 16 * scale, '#4cc417', '#1b5e20', true);
+            }
+
+            function drawTilburgSkylineSegment(startX, baseY, dt, isMoving) {
+                ctx.save();
+                ctx.translate(startX, 0);
+
+                // 1. WESTPOINT TOREN (Iconische slanke blauwgrijze brick-wolkenkrabber)
+                const wpX = 45;
+                const wpW = 78;
+                const wpH = 295;
+                drawBrickBlock(wpX, baseY - wpH, wpW, wpH, '#365578', '#1e293b', true);
+                drawBrickBlock(wpX + wpW - 6, baseY - 220, 26, 220, '#496e96', '#1e293b', true);
+                drawBrickBlock(wpX + 18, baseY - wpH - 22, 42, 22, '#273f59', '#1e293b', true);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(wpX + 37, baseY - wpH - 58, 4, 36);
+                ctx.fillStyle = COLORS.red;
+                ctx.fillRect(wpX + 36, baseY - wpH - 63, 6, 6);
+                drawBrickWindowGrid(wpX + 10, baseY - wpH + 14, 4, 15, 11, 11, 5, 7, '#ffe66d', '#22364d');
+
+                drawBrickTree(175, baseY, 0.95);
+                drawBrickTree(215, baseY, 0.8);
+
+                // 2. STATION TILBURG — HET ICONISCHE "KROEPOEKDAK"
+                const stX = 248;
+                const stW = 240;
+                const stColH = 74;
+                drawBrickBlock(stX + 14, baseY - stColH, stW - 28, stColH, '#7dd3fc', '#1e293b', false);
+                drawBrickWindowGrid(stX + 24, baseY - stColH + 10, 9, 3, 16, 15, 6, 5, '#e0f2fe', '#0284c7');
+                for (let p = 0; p < 5; p++) {
+                    drawBrickBlock(stX + 12 + p * 52, baseY - stColH - 4, 12, stColH + 4, COLORS.red, '#1e293b', false);
+                }
+                const zigCount = 12;
+                const zigW = stW / zigCount;
+                for (let z = 0; z < zigCount; z++) {
+                    const zx = stX + z * zigW;
+                    const isPeak = (z % 2 === 0);
+                    const zy = baseY - stColH - (isPeak ? 26 : 14);
+                    const zh = isPeak ? 26 : 14;
+                    drawBrickBlock(zx, zy, zigW + 2, zh, isPeak ? '#f8fafc' : '#cbd5e1', '#1e293b', true);
+                }
+                drawBrickBlock(stX + 76, baseY - stColH + 4, 88, 16, '#006cb7', '#1e293b', false);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 10px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('TILBURG', stX + 120, baseY - stColH + 15);
+
+                // 3. LOCHAL (Industriële glazen & stalen brick-hal met grote ruiten en oranje trapstructuur)
+                const locX = 522;
+                const locW = 210;
+                const locH = 148;
+                drawBrickBlock(locX, baseY - locH, locW, locH, '#334155', '#1e293b', true);
+                drawBrickBlock(locX + 22, baseY - locH - 22, locW - 44, 22, '#475569', '#1e293b', true);
+                drawBrickWindowGrid(locX + 12, baseY - locH + 14, 7, 5, 22, 18, 5, 6, '#67e8f9', '#1e293b');
+                drawBrickBlock(locX + 18, baseY - 38, 48, 38, '#f97316', '#1e293b', true);
+                drawBrickBlock(locX + 34, baseY - 62, 32, 24, '#fb923c', '#1e293b', true);
+                drawBrickBlock(locX + 144, baseY - 38, 48, 38, '#f97316', '#1e293b', true);
+
+                drawBrickTree(760, baseY, 1.0);
+
+                // 4. TEXTIELMUSEUM / TEXTIELFABRIEK (Rode baksteen, zaagtanddaken & hoge schoorsteen)
+                const fabX = 795;
+                const fabW = 215;
+                const fabH = 98;
+                drawBrickBlock(fabX, baseY - fabH, fabW, fabH, '#b93829', '#1e293b', false);
+                drawBrickWindowGrid(fabX + 14, baseY - fabH + 16, 6, 3, 24, 18, 8, 7, '#fde047', '#451a14');
+                for (let s = 0; s < 4; s++) {
+                    const sx = fabX + s * 52;
+                    drawBrickBlock(sx, baseY - fabH - 24, 52, 24, '#992b1e', '#1e293b', true);
+                    drawBrickBlock(sx + 4, baseY - fabH - 20, 14, 16, '#bae6fd', '#1e293b', false);
+                }
+                const chimX = fabX + fabW - 34;
+                const chimH = 195;
+                drawBrickBlock(chimX, baseY - chimH, 26, chimH, '#992b1e', '#1e293b', true);
+                drawBrickBlock(chimX - 3, baseY - chimH, 32, 12, '#e2e8f0', '#1e293b', true);
+
+                smokePuffs.forEach((puff) => {
+                    if (isMoving) {
+                        puff.progress += dt * 0.28;
+                        if (puff.progress >= 1) puff.progress -= 1;
+                    }
+                    const py = baseY - chimH - 14 - puff.progress * 72;
+                    const px = chimX + 13 - puff.progress * 38 + Math.sin(puff.progress * 6) * 6;
+                    const size = 14 + puff.progress * 14;
+                    ctx.globalAlpha = Math.max(0, 0.78 * (1 - puff.progress));
+                    drawBrickBlock(px - size / 2, py - size / 2, size, size * 0.65, '#f1f5f9', '#64748b', false);
+                    ctx.globalAlpha = 1;
+                });
+
+                // 5. HEUVELSE KERK (Neogotische dubbele hoge brick-torenspitsen)
+                const chX = 1055;
+                const chW = 148;
+                const naveH = 105;
+                drawBrickBlock(chX + 34, baseY - naveH, 80, naveH, '#c2593f', '#1e293b', false);
+                ctx.beginPath();
+                ctx.arc(chX + 74, baseY - naveH + 34, 15, 0, Math.PI * 2);
+                ctx.fillStyle = '#fde047';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                [chX, chX + chW - 38].forEach((tx) => {
+                    const tH = 175;
+                    drawBrickBlock(tx, baseY - tH, 38, tH, '#b84a32', '#1e293b', false);
+                    drawBrickWindowGrid(tx + 11, baseY - tH + 22, 1, 3, 16, 22, 0, 12, '#fef08a', '#3b1810');
+                    drawBrickBlock(tx + 4, baseY - tH - 22, 30, 22, '#334155', '#1e293b', true);
+                    drawBrickBlock(tx + 10, baseY - tH - 42, 18, 20, '#334155', '#1e293b', true);
+                    drawBrickBlock(tx + 15, baseY - tH - 58, 8, 16, '#475569', '#1e293b', false);
+                    ctx.fillStyle = COLORS.yellow;
+                    ctx.fillRect(tx + 18, baseY - tH - 72, 3, 14);
+                    ctx.fillRect(tx + 14, baseY - tH - 68, 11, 3);
+                });
+
+                drawBrickTree(1235, baseY, 0.9);
+
+                // 6. PALEIS-RAADHUIS & "013" STADSMARKERING
+                const palX = 1275;
+                const palW = 195;
+                const palH = 112;
+                drawBrickBlock(palX, baseY - palH, palW, palH, '#e9d8a6', '#1e293b', true);
+                drawBrickWindowGrid(palX + 16, baseY - palH + 18, 6, 3, 18, 18, 10, 8, '#fef9c3', '#5c4d28');
+                drawBrickBlock(palX + 76, baseY - palH - 36, 42, 36, '#d4be85', '#1e293b', true);
+                ctx.beginPath();
+                ctx.arc(palX + 97, baseY - palH - 18, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                drawBrickBlock(palX + 132, baseY - palH - 24, 52, 24, COLORS.yellow, '#1e293b', true);
+                ctx.fillStyle = '#1e293b';
+                ctx.font = '700 13px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('013', palX + 158, baseY - palH - 8);
+
+                // 7. INTERPOLIS / STADSHEER MODERNE BRICK TORENS
+                const intX = 1515;
+                drawBrickBlock(intX, baseY - 215, 86, 215, '#2563eb', '#1e293b', true);
+                drawBrickWindowGrid(intX + 10, baseY - 200, 4, 10, 13, 12, 5, 6, '#bae6fd', '#1e3a8a');
+
+                const shX = 1615;
+                drawBrickBlock(shX, baseY - 178, 72, 178, '#d97706', '#1e293b', true);
+                drawBrickBlock(shX + 12, baseY - 202, 48, 24, '#f59e0b', '#1e293b', true);
+                drawBrickWindowGrid(shX + 10, baseY - 164, 3, 8, 14, 12, 6, 6, '#fef3c7', '#78350f');
+
+                drawBrickTree(1735, baseY, 1.05);
+                drawBrickTree(1785, baseY, 0.85);
+                drawBrickBlock(1825, baseY - 56, 65, 56, '#e11d48', '#1e293b', true);
+                drawBrickWindowGrid(1835, baseY - 44, 2, 2, 18, 14, 8, 8, '#fef08a', '#881337');
+
+                ctx.restore();
+            }
+
+            function drawGreenBrickHills(w, groundY, dt, isMoving) {
+                const segW = 720;
+                if (isMoving) {
+                    hillsOffset = (hillsOffset + gameSpeed * 0.42 * dt) % segW;
+                }
+                for (let hx = -hillsOffset; hx < w + segW; hx += segW) {
+                    drawBrickBlock(hx + 40, groundY - 24, 180, 24, '#22a33a', '#14532d', true);
+                    drawBrickBlock(hx + 76, groundY - 44, 108, 20, '#34c749', '#14532d', true);
+                    drawBrickBlock(hx + 360, groundY - 20, 220, 20, '#1e9634', '#14532d', true);
+                    drawBrickBlock(hx + 405, groundY - 38, 130, 18, '#34c749', '#14532d', true);
+                    drawBrickBlock(hx + 440, groundY - 54, 60, 16, '#4ade80', '#14532d', true);
+                }
+            }
+
+            function drawBackground(dt, isMoving) {
+                const w = getViewWidth();
+                const h = getViewHeight();
+                const groundH = getGroundHeight();
+                const groundY = h - groundH;
+
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+                skyGrad.addColorStop(0, '#3898ec');
+                skyGrad.addColorStop(1, '#bce6ff');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Brick-zon rechtsboven
+                const sunX = w - 85;
+                const sunY = getHudSafeTop() + 45;
+                drawBrickBlock(sunX - 28, sunY - 28, 56, 56, '#ffe033', '#d97706', true);
+                drawBrickBlock(sunX - 18, sunY - 40, 36, 12, '#fef08a', '#d97706', true);
+                drawBrickBlock(sunX - 18, sunY + 28, 36, 12, '#facc15', '#d97706', false);
+
+                // Zwevende witte brick-wolken
+                clouds.forEach((c) => {
+                    if (isMoving) {
+                        c.x -= c.speed * dt;
+                        if (c.x < -180) {
+                            c.x = w + 60;
+                            c.y = getHudSafeTop() + 10 + Math.random() * (h * 0.28);
+                        }
+                    }
+                    const bw = c.blocks * 30;
+                    drawBrickBlock(c.x, c.y, bw, 22, '#ffffff', '#cbd5e1', true);
+                    drawBrickBlock(c.x + 15, c.y - 18, bw - 30, 18, '#ffffff', '#cbd5e1', true);
+                });
+
+                // Verre atmosferische brick-silhouetlaag
+                const farSegW = 640;
+                if (isMoving) {
+                    tilburgFarOffset = (tilburgFarOffset + gameSpeed * 0.08 * dt) % farSegW;
+                }
+                ctx.save();
+                ctx.globalAlpha = 0.25;
+                for (let fx = -tilburgFarOffset; fx < w + farSegW; fx += farSegW) {
+                    drawBrickBlock(fx + 30, groundY - 125, 90, 125, '#3b82f6', '#1e3a8a', true);
+                    drawBrickBlock(fx + 160, groundY - 90, 130, 90, '#60a5fa', '#1e3a8a', true);
+                    drawBrickBlock(fx + 340, groundY - 155, 75, 155, '#2563eb', '#1e3a8a', true);
+                    drawBrickBlock(fx + 460, groundY - 100, 120, 100, '#3b82f6', '#1e3a8a', true);
+                }
+                ctx.restore();
+
+                // Hoofd Parallax Tilburg Brick-Skyline
+                const skylineScale = h < 500 ? 0.72 : (h < 680 ? 0.86 : 1.0);
+                const skylineSegW = 1920 * skylineScale;
+                if (isMoving) {
+                    tilburgSkylineOffset = (tilburgSkylineOffset + gameSpeed * 0.24 * dt) % skylineSegW;
+                }
+                ctx.save();
+                ctx.globalAlpha = 0.92;
+                for (let sx = -tilburgSkylineOffset; sx < w + skylineSegW; sx += skylineSegW) {
+                    ctx.save();
+                    ctx.translate(sx, groundY);
+                    ctx.scale(skylineScale, skylineScale);
+                    drawTilburgSkylineSegment(0, 0, dt, isMoving);
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                // Groene brick-heuvels
+                drawGreenBrickHills(w, groundY, dt, isMoving);
+
+                // Groene Brick Grondplaat
+                ctx.fillStyle = COLORS.green;
+                ctx.fillRect(0, groundY, w, groundH);
+
+                ctx.fillStyle = COLORS.greenDark;
+                ctx.fillRect(0, groundY + 24, w, groundH - 24);
+
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(0, groundY);
+                ctx.lineTo(w, groundY);
+                ctx.stroke();
+
+                const studSpacing = 32;
+                const offset = isMoving ? (worldDistance % studSpacing) : 0;
+                for (let sx = -offset; sx < w + studSpacing; sx += studSpacing) {
+                    ctx.fillStyle = COLORS.greenLight;
+                    ctx.fillRect(sx, groundY - 7, 18, 7);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(sx, groundY - 7, 18, 7);
+                }
+            }
+
+            // ========================================================================
+            // SPELER TEKENEN: BRICK MINIFIGUUR MET ZWART HAAR, ZWARTE KLEREN & RODE CAPE
+            // ========================================================================
+            function drawPlayer(dt) {
+                const targetTilt = Math.max(-0.42, Math.min(0.45, player.vy * 0.00085));
+                player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 12);
+                player.capeWave += dt * (isPressing ? 18 : 11);
+
+                ctx.save();
+                const cx = player.x + player.width / 2;
+                const cy = player.y + player.height / 2;
+                ctx.translate(cx, cy);
+                ctx.rotate(player.tilt);
+                ctx.scale(deviceScale, deviceScale);
+
+                const w = 44;
+                const h = 62;
+                const left = -w / 2;
+                const top = -h / 2;
+
+                // 1. DYNAMISCH WAPPERENDE RODE CAPE
+                const wave1 = Math.sin(player.capeWave) * 7;
+                const wave2 = Math.cos(player.capeWave * 0.85) * 9;
+                const capeLength = isPressing ? 54 : 46;
+
+                ctx.beginPath();
+                ctx.moveTo(left + 12, top + 25);
+                ctx.bezierCurveTo(
+                    left - 18, top + 24 + wave1,
+                    left - 34, top + 34 + wave2,
+                    left - capeLength, top + 42 + wave1
+                );
+                ctx.lineTo(left - capeLength + 6, top + 58 + wave2);
+                ctx.bezierCurveTo(
+                    left - 28, top + 54 + wave1,
+                    left - 12, top + 46,
+                    left + 10, top + 43
+                );
+                ctx.closePath();
+                ctx.fillStyle = COLORS.red;
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                ctx.fillStyle = COLORS.redDark;
+                ctx.fillRect(left + 9, top + 23, 24, 5);
+                ctx.strokeRect(left + 9, top + 23, 24, 5);
+
+                // 2. ZWARTE BENEN
+                const legY = top + 45;
+                const legH = 17;
+                ctx.fillStyle = '#111317';
+                ctx.fillRect(left + 10, legY, 11, legH);
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(left + 10, legY, 11, legH);
+
+                ctx.fillStyle = COLORS.black;
+                ctx.fillRect(left + 18, legY - 1, 13, legH);
+                ctx.strokeRect(left + 18, legY - 1, 13, legH);
+
+                ctx.fillStyle = COLORS.blackHighlight;
+                ctx.fillRect(left + 25, legY + legH - 6, 8, 5);
+
+                // 3. ZWARTE TORSO
+                const torsoTopY = top + 26;
+                const torsoH = 20;
+                ctx.beginPath();
+                ctx.moveTo(left + 10, torsoTopY);
+                ctx.lineTo(left + 32, torsoTopY);
+                ctx.lineTo(left + 35, torsoTopY + torsoH);
+                ctx.lineTo(left + 7, torsoTopY + torsoH);
+                ctx.closePath();
+                ctx.fillStyle = COLORS.black;
+                ctx.fill();
+                ctx.lineWidth = 2.3;
+                ctx.strokeStyle = '#000000';
+                ctx.stroke();
+
+                ctx.fillStyle = COLORS.blackHighlight;
+                ctx.fillRect(left + 9, torsoTopY + torsoH - 4, 24, 3);
+                ctx.beginPath();
+                ctx.moveTo(left + 16, torsoTopY + 3);
+                ctx.lineTo(left + 21, torsoTopY + 9);
+                ctx.lineTo(left + 26, torsoTopY + 3);
+                ctx.strokeStyle = '#3f444e';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // 4. GEEL BRICK-HOOFD & GEZICHT
+                const headX = left + 10;
+                const headY = top + 7;
+                const headW = 22;
+                const headH = 18;
+
+                ctx.fillStyle = COLORS.skinShadow;
+                ctx.fillRect(headX + 5, headY + headH - 1, 12, 4);
+
+                ctx.beginPath();
+                ctx.roundRect(headX, headY, headW, headH, 4);
+                ctx.fillStyle = COLORS.skinYellow;
+                ctx.fill();
+                ctx.lineWidth = 2.2;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.fillRect(headX + 3, headY + 3, 3, 9);
+
+                ctx.fillStyle = '#111317';
+                ctx.beginPath();
+                ctx.arc(headX + 12, headY + 8, 2.1, 0, Math.PI * 2);
+                ctx.arc(headX + 18.5, headY + 8, 2.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(headX + 11.3, headY + 7, 1.2, 1.2);
+                ctx.fillRect(headX + 17.8, headY + 7, 1.2, 1.2);
+
+                ctx.beginPath();
+                ctx.arc(headX + 15.2, headY + 11.5, 4.2, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.strokeStyle = '#111317';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // 5. ZWART BRICK-HAAR MET NOPJE BOVENOP
+                ctx.fillStyle = COLORS.black;
+                ctx.fillRect(headX + 6, top - 2, 10, 5);
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(headX + 6, top - 2, 10, 5);
+
+                ctx.beginPath();
+                ctx.moveTo(headX - 2, headY + 9);
+                ctx.lineTo(headX - 2, headY + 1);
+                ctx.quadraticCurveTo(headX + 10, headY - 4, headX + headW + 3, headY + 1);
+                ctx.lineTo(headX + headW + 1, headY + 5);
+                ctx.lineTo(headX + 8, headY + 4);
+                ctx.lineTo(headX + 5, headY + 9);
+                ctx.closePath();
+                ctx.fillStyle = COLORS.black;
+                ctx.fill();
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.strokeStyle = '#4b5563';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(headX + 3, headY + 1);
+                ctx.lineTo(headX + 14, headY + 1);
+                ctx.stroke();
+
+                // 6. ZWARTE ARM & GEEL MINIFIG C-HANDJE
+                ctx.save();
+                ctx.translate(left + 24, torsoTopY + 5);
+                ctx.rotate(isPressing ? -0.55 : -0.25);
+
+                ctx.fillStyle = COLORS.black;
+                ctx.fillRect(0, -3, 15, 7);
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(0, -3, 15, 7);
+
+                ctx.beginPath();
+                ctx.arc(18, 0.5, 4.5, -0.75 * Math.PI, 0.75 * Math.PI);
+                ctx.strokeStyle = COLORS.skinYellow;
+                ctx.lineWidth = 3.2;
+                ctx.stroke();
+
+                ctx.restore();
+                ctx.restore();
+            }
+
+            // ========================================================================
+            // OBSTAKELS & VERZAMELITEMS TEKENEN
+            // ========================================================================
+            function drawRock(r) {
+                const brickH = Math.round(22 * deviceScale);
+                const rows = Math.max(1, Math.ceil(r.height / brickH));
+                for (let row = 0; row < rows; row++) {
+                    const y = r.fromTop
+                        ? r.y + row * brickH
+                        : r.y + r.height - (row + 1) * brickH;
+                    const actualH = Math.min(brickH, r.height - row * brickH);
+                    if (actualH <= 0) continue;
+
+                    const isTopCap = (row === rows - 1);
+                    const color = (row % 2 === 0) ? r.mainColor : r.altColor;
+                    const inset = isTopCap ? 4 : 0;
+
+                    drawBrickBlock(
+                        r.x + inset,
+                        y,
+                        r.width - inset * 2,
+                        actualH,
+                        color,
+                        '#1e293b',
+                        !r.fromTop && isTopCap
+                    );
+                }
+            }
+
+            function drawBird(b) {
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.scale(deviceScale, deviceScale);
+
+                const flapOffset = Math.sin(b.wingPhase) * 9;
+
+                // Staartblokje
+                drawBrickBlock(38, 8, 10, 8, b.wingColor, '#1e293b', false);
+
+                // Lichaam (Brick-blokje met nopje bovenop)
+                drawBrickBlock(8, 4, 28, 18, b.bodyColor, '#1e293b', true);
+
+                // Kopblokje
+                drawBrickBlock(2, 6, 12, 14, b.bodyColor, '#1e293b', false);
+
+                // Snavel (oranje brick-puntje)
+                ctx.fillStyle = '#ff922b';
+                ctx.fillRect(-6, 11, 8, 6);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-6, 11, 8, 6);
+
+                // Oogje
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(5, 8, 5, 5);
+                ctx.fillStyle = '#111317';
+                ctx.fillRect(5, 9, 3, 3);
+
+                // Klepperende brick-vleugel
+                drawBrickBlock(14, 10 + flapOffset * 0.5, 16, 8, b.wingColor, '#1e293b', false);
+
+                ctx.restore();
+            }
+
+            function drawCoin(c) {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+
+                const scaleX = 0.68 + Math.abs(Math.sin(c.spin)) * 0.32;
+                ctx.scale(scaleX, 1);
+
+                ctx.beginPath();
+                ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+                ctx.fillStyle = COLORS.yellow;
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(0, 0, c.radius * 0.56, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffe866';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = COLORS.yellowDark;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // ========================================================================
+            // SPEL LOGICA, OPLOPENDE VOGEL-MOEILIJKHEIDSGRAAD (ELKE 200 PUNTEN) & COLLISION
+            // ========================================================================
+            function spawnSingleBird(xOffset, yPos, speedBoost = 0) {
+                const birdPalettes = [
+                    { body: COLORS.red, wing: '#ff6b6b' },
+                    { body: COLORS.blue, wing: '#4dabf7' },
+                    { body: '#10b981', wing: '#6ee7b7' }
+                ];
+                const pal = birdPalettes[Math.floor(Math.random() * birdPalettes.length)];
+                const w = getViewWidth();
+
+                birds.push({
+                    x: w + 55 + xOffset,
+                    y: yPos,
+                    baseY: yPos,
+                    width: Math.round(44 * deviceScale),
+                    height: Math.round(26 * deviceScale),
+                    speedExtra: 88 + birdDifficultyTier * 14 + speedBoost + Math.random() * 55,
+                    waveOffset: Math.random() * Math.PI * 2,
+                    wingPhase: Math.random() * 6,
+                    waveAmp: Math.min(24, (14 + birdDifficultyTier * 1.5) * deviceScale),
+                    bodyColor: pal.body,
+                    wingColor: pal.wing
+                });
+            }
+
+            function spawnObstacles(dt) {
+                const w = getViewWidth();
+                const h = getViewHeight();
+                const playableH = h - getGroundHeight();
+                const safeTop = getHudSafeTop() + 10;
+
+                // 1. Brick-rotsformaties spawnen
+                rockSpawnTimer -= dt;
+                if (rockSpawnTimer <= 0) {
+                    const fromTop = Math.random() < 0.35;
+                    const minH = Math.max(58, playableH * 0.16);
+                    const maxH = Math.min(230 * deviceScale, playableH * 0.40);
+                    const rockH = minH + Math.random() * Math.max(16, maxH - minH);
+                    const rockW = Math.round((64 + Math.floor(Math.random() * 2) * 22) * deviceScale);
+                    const isBrown = Math.random() < 0.4;
+
+                    rocks.push({
+                        x: w + 45,
+                        y: fromTop ? 0 : playableH - rockH,
+                        width: rockW,
+                        height: rockH,
+                        fromTop,
+                        mainColor: isBrown ? COLORS.brown : COLORS.rockGray,
+                        altColor: isBrown ? COLORS.brownDark : COLORS.rockDark
+                    });
+
+                    const speedFactor = Math.max(0.95, 1.62 - (gameSpeed - 285) / 500);
+                    rockSpawnTimer = speedFactor + Math.random() * 0.65;
+                }
+
+                // 2. Vliegende brick-vogels spawnen — ELKE 200 PUNTEN MEER VOGELS & FORMATIES!
+                birdSpawnTimer -= dt;
+                if (birdSpawnTimer <= 0) {
+                    const safeBottom = playableH - Math.round(78 * deviceScale);
+                    const verticalRange = Math.max(60, safeBottom - safeTop);
+                    const baseBirdY = safeTop + Math.random() * verticalRange;
+
+                    spawnSingleBird(0, baseBirdY, 0);
+
+                    const doubleChance = Math.min(0.85, birdDifficultyTier * 0.22);
+                    if (birdDifficultyTier >= 1 && Math.random() < doubleChance) {
+                        const minGap = Math.max(88, 112 * deviceScale);
+                        let secondY = baseBirdY + (baseBirdY < safeTop + verticalRange * 0.5 ? minGap : -minGap);
+                        secondY = Math.max(safeTop, Math.min(safeBottom, secondY));
+                        spawnSingleBird(65 + Math.random() * 45, secondY, 10);
+                    }
+
+                    const tripleChance = Math.min(0.55, Math.max(0, (birdDifficultyTier - 2) * 0.16));
+                    if (birdDifficultyTier >= 3 && Math.random() < tripleChance) {
+                        const thirdY = safeTop + Math.random() * verticalRange;
+                        spawnSingleBird(145 + Math.random() * 40, thirdY, 18);
+                    }
+
+                    const baseInterval = Math.max(0.72, 1.95 - birdDifficultyTier * 0.22);
+                    birdSpawnTimer = baseInterval + Math.random() * 0.55;
+                }
+
+                // 3. Glimmende gouden brick-nopjes (+15 punten) spawnen
+                coinSpawnTimer -= dt;
+                if (coinSpawnTimer <= 0) {
+                    const coinY = safeTop + 14 + Math.random() * Math.max(50, playableH - safeTop - 110);
+                    const count = 1 + Math.floor(Math.random() * 3);
+                    const coinR = Math.round(14 * deviceScale);
+                    for (let i = 0; i < count; i++) {
+                        coins.push({
+                            x: w + 45 + i * Math.round(38 * deviceScale),
+                            y: coinY + Math.sin(i) * 14,
+                            radius: coinR,
+                            spin: i * 0.5
+                        });
+                    }
+                    coinSpawnTimer = 1.7 + Math.random() * 1.1;
+                }
+            }
+
+            function rectsOverlap(a, b) {
+                return (
+                    a.x < b.x + b.w &&
+                    a.x + a.w > b.x &&
+                    a.y < b.y + b.h &&
+                    a.y + a.h > b.y
+                );
+            }
+
+            function addFloatingText(x, y, text, color = '#ffd500') {
+                floatingTexts.push({
+                    x,
+                    y,
+                    text,
+                    color,
+                    life: 0.9
+                });
+            }
+
+            function createCrashExplosion(x, y) {
+                const explosionColors = [
+                    COLORS.black,
+                    COLORS.red,
+                    COLORS.skinYellow,
+                    COLORS.yellow,
+                    COLORS.blue
+                ];
+                for (let i = 0; i < 28; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 130 + Math.random() * 340;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 180,
+                        size: (8 + Math.random() * 10) * deviceScale,
+                        color: explosionColors[i % explosionColors.length],
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 14,
+                        life: 0.8 + Math.random() * 0.5
+                    });
+                }
+            }
+
+            function triggerGameOver(reasonText) {
+                if (gameState === 'GAMEOVER') return;
+                gameState = 'GAMEOVER';
+                isPressing = false;
+
+                SoundFX.crash();
+                SnesMusic.playGameOverJingle();
+                createCrashExplosion(player.x + player.width / 2, player.y + player.height / 2);
+
+                const finalScore = Math.floor(score);
+                let isNewRecord = false;
+                if (finalScore > highScore) {
+                    highScore = finalScore;
+                    DeviceStorage.saveHighScore(highScore);
+                    hudHighscore.textContent = highScore;
+                    isNewRecord = true;
+                }
+
+                crashReasonEl.textContent = reasonText;
+                finalScoreEl.textContent = finalScore;
+                finalHighscoreEl.textContent = highScore;
+                finalLevelEl.textContent = `LVL ${birdDifficultyTier + 1}`;
+
+                if (isNewRecord && finalScore > 0) {
+                    newRecordBadge.classList.remove('hidden');
+                } else {
+                    newRecordBadge.classList.add('hidden');
+                }
+
+                gameoverScreen.classList.remove('hidden');
+            }
+
+            function updateGame(dt) {
+                const h = getViewHeight();
+                const playableH = h - getGroundHeight();
+
+                const targetMaxSpeed = Math.min(580, 480 + birdDifficultyTier * 18);
+                gameSpeed = Math.min(targetMaxSpeed, gameSpeed + dt * (6.2 + birdDifficultyTier * 0.8));
+                worldDistance += gameSpeed * dt;
+                score += dt * 10;
+
+                const currentIntScore = Math.floor(score);
+                hudScore.textContent = currentIntScore;
+
+                // Elke 200 punten: Vogel-Level omhoog!
+                const newTier = Math.floor(currentIntScore / 200);
+                if (newTier > birdDifficultyTier) {
+                    birdDifficultyTier = newTier;
+                    const levelNum = birdDifficultyTier + 1;
+                    hudLevel.textContent = `LVL ${levelNum}`;
+                    SoundFX.levelUp();
+                    levelBannerText = `LEVEL UP! LEVEL ${levelNum} - MEER VOGELS!`;
+                    levelBannerTimer = 2.4;
+                    addFloatingText(player.x + 30, player.y - 18, `LEVEL UP! LVL ${levelNum}`, '#fb923c');
+                }
+
+                // Speler fysica (vliegen met cape)
+                if (isPressing) {
+                    player.vy += player.thrust * dt;
+                    flapSoundTimer -= dt;
+                    if (flapSoundTimer <= 0) {
+                        SoundFX.flap();
+                        flapSoundTimer = 0.16;
+                    }
+                } else {
+                    player.vy += player.gravity * dt;
+                }
+
+                player.vy = Math.max(player.maxRiseSpeed, Math.min(player.maxFallSpeed, player.vy));
+                player.y += player.vy * dt;
+
+                // Bovenkant scherm begrenzen
+                const topLimit = 10;
+                if (player.y < topLimit) {
+                    player.y = topLimit;
+                    if (player.vy < 0) player.vy = 0;
+                }
+
+                // Grond raken = game over
+                if (player.y + player.height >= playableH) {
+                    player.y = playableH - player.height;
+                    triggerGameOver('Je botste hard op de groene brick-grondplaat!');
+                    return;
+                }
+
+                // Vergevingsgezinde hitbox voor eerlijke gameplay
+                const pBox = {
+                    x: player.x + 9 * deviceScale,
+                    y: player.y + 8 * deviceScale,
+                    w: player.width - 17 * deviceScale,
+                    h: player.height - 14 * deviceScale
+                };
+
+                spawnObstacles(dt);
+
+                // Update rotsen
+                for (let i = rocks.length - 1; i >= 0; i--) {
+                    const r = rocks[i];
+                    r.x -= gameSpeed * dt;
+
+                    const rBox = {
+                        x: r.x + 5,
+                        y: r.y + 4,
+                        w: r.width - 10,
+                        h: r.height - 8
+                    };
+
+                    if (rectsOverlap(pBox, rBox)) {
+                        triggerGameOver('Je vloog tegen een gestapelde brick-rots!');
+                        return;
+                    }
+
+                    if (r.x + r.width < -60) {
+                        rocks.splice(i, 1);
+                    }
+                }
+
+                // Update vogels
+                for (let i = birds.length - 1; i >= 0; i--) {
+                    const b = birds[i];
+                    b.x -= (gameSpeed + b.speedExtra) * dt;
+                    b.waveOffset += dt * 4.6;
+                    b.wingPhase += dt * 16;
+                    b.y = b.baseY + Math.sin(b.waveOffset) * b.waveAmp;
+
+                    const bBox = {
+                        x: b.x + 4 * deviceScale,
+                        y: b.y + 4 * deviceScale,
+                        w: b.width - 8 * deviceScale,
+                        h: b.height - 8 * deviceScale
+                    };
+
+                    if (rectsOverlap(pBox, bBox)) {
+                        triggerGameOver('Oei! Je botste tegen een vliegende brick-vogel!');
+                        return;
+                    }
+
+                    if (b.x + b.width < -60) {
+                        birds.splice(i, 1);
+                    }
+                }
+
+                // Update gouden nopjes (+15 punten)
+                for (let i = coins.length - 1; i >= 0; i--) {
+                    const c = coins[i];
+                    c.x -= gameSpeed * dt;
+                    c.spin += dt * 6;
+
+                    const cBox = {
+                        x: c.x - c.radius,
+                        y: c.y - c.radius,
+                        w: c.radius * 2,
+                        h: c.radius * 2
+                    };
+
+                    if (rectsOverlap(pBox, cBox)) {
+                        score += 15;
+                        hudScore.textContent = Math.floor(score);
+                        SoundFX.coin();
+                        addFloatingText(c.x, c.y - 10, '+15', '#ffd500');
+                        coins.splice(i, 1);
+                        continue;
+                    }
+
+                    if (c.x < -40) {
+                        coins.splice(i, 1);
+                    }
+                }
+            }
+
+            function updateParticlesAndPopups(dt) {
+                if (levelBannerTimer > 0) {
+                    levelBannerTimer -= dt;
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 920 * dt;
+                    p.rot += p.vRot * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y -= 48 * dt;
+                    ft.life -= dt;
+                    if (ft.life <= 0) {
+                        floatingTexts.splice(i, 1);
+                    }
+                }
+            }
+
+            // ========================================================================
+            // SPEL STARTEN, PAUZEREN & HERSTARTEN
+            // ========================================================================
+            function startGame() {
+                SoundFX.init();
+                resizeCanvas();
+                const h = getViewHeight();
+
+                score = 0;
+                birdDifficultyTier = 0;
+                hudScore.textContent = '0';
+                hudLevel.textContent = 'LVL 1';
+                levelBannerTimer = 0;
+                gameSpeed = 285;
+                isPressing = false;
+                flapSoundTimer = 0;
+
+                rocks = [];
+                birds = [];
+                coins = [];
+                particles = [];
+                floatingTexts = [];
+
+                rockSpawnTimer = 1.1;
+                birdSpawnTimer = 1.6;
+                coinSpawnTimer = 1.3;
+
+                player.y = Math.max(getHudSafeTop() + 12, (h - getGroundHeight()) * 0.38);
+                player.vy = -120;
+                player.tilt = 0;
+
+                startScreen.classList.add('hidden');
+                pauseScreen.classList.add('hidden');
+                gameoverScreen.classList.add('hidden');
+                downloadModal.classList.add('hidden');
+
+                gameState = 'PLAYING';
+                btnPause.textContent = '⏸ PAUZE';
+                SnesMusic.start(true);
+            }
+
+            function togglePause() {
+                if (gameState === 'PLAYING') {
+                    gameState = 'PAUSED';
+                    isPressing = false;
+                    pauseScreen.classList.remove('hidden');
+                    btnPause.textContent = '▶ VERDER';
+                    SnesMusic.stop();
+                } else if (gameState === 'PAUSED') {
+                    gameState = 'PLAYING';
+                    pauseScreen.classList.add('hidden');
+                    btnPause.textContent = '⏸ PAUZE';
+                    lastTime = performance.now();
+                    SnesMusic.start(false);
+                }
+            }
+
+            // ========================================================================
+            // BESTURING & EVENT LISTENERS
+            // ========================================================================
+            btnStart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startGame();
+            });
+
+            btnRestart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startGame();
+            });
+
+            btnRestartPause.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startGame();
+            });
+
+            btnResume.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (gameState === 'PAUSED') togglePause();
+            });
+
+            btnPause.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                    togglePause();
+                }
+            });
+
+            btnDownloadStart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                downloadOfflineHtml();
+            });
+
+            btnDownloadEnd.addEventListener('click', (e) => {
+                e.stopPropagation();
+                downloadOfflineHtml();
+            });
+
+            btnCloseDownload.addEventListener('click', (e) => {
+                e.stopPropagation();
+                downloadModal.classList.add('hidden');
+            });
+
+            btnMusic.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SnesMusic.enabled = !SnesMusic.enabled;
+                if (SnesMusic.enabled) {
+                    btnMusic.textContent = '🎵 MUZIEK: AAN';
+                    btnMusic.classList.remove('gray');
+                    btnMusic.classList.add('green');
+                    if (gameState === 'PLAYING') {
+                        SnesMusic.start(false);
+                    }
+                } else {
+                    btnMusic.textContent = '🔇 MUZIEK: UIT';
+                    btnMusic.classList.remove('green');
+                    btnMusic.classList.add('gray');
+                    SnesMusic.stop();
+                }
+            });
+
+            btnSound.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.enabled = !SoundFX.enabled;
+                if (SoundFX.enabled) {
+                    btnSound.textContent = '🔊 SFX: AAN';
+                    btnSound.classList.remove('gray');
+                    btnSound.classList.add('yellow');
+                    SoundFX.coin();
+                } else {
+                    btnSound.textContent = '🔇 SFX: UIT';
+                    btnSound.classList.remove('yellow');
+                    btnSound.classList.add('gray');
+                }
+            });
+
+            // Toetsenbord besturing
+            window.addEventListener('keydown', (e) => {
+                if (!downloadModal.classList.contains('hidden')) {
+                    if (e.code === 'Escape' || e.code === 'Enter') {
+                        e.preventDefault();
+                        downloadModal.classList.add('hidden');
+                    }
+                    return;
+                }
+
+                const code = e.code;
+                if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
+                    e.preventDefault();
+                    if (gameState === 'START' || gameState === 'GAMEOVER') {
+                        startGame();
+                        isPressing = true;
+                        return;
+                    }
+                    if (gameState === 'PLAYING') {
+                        isPressing = true;
+                    }
+                } else if (code === 'Enter') {
+                    if (gameState === 'START' || gameState === 'GAMEOVER') {
+                        e.preventDefault();
+                        startGame();
+                    } else if (gameState === 'PAUSED') {
+                        e.preventDefault();
+                        togglePause();
+                    }
+                } else if (code === 'Escape' || code === 'KeyP') {
+                    if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                        e.preventDefault();
+                        togglePause();
+                    }
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                const code = e.code;
+                if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
+                    isPressing = false;
+                }
+            });
+
+            // Muis & Touch besturing
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                if (gameState === 'PLAYING') {
+                    isPressing = true;
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                isPressing = false;
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (gameState === 'PLAYING') {
+                    e.preventDefault();
+                    SoundFX.init();
+                    isPressing = true;
+                }
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (gameState === 'PLAYING') {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', (e) => {
+                if (!e.touches || e.touches.length === 0) {
+                    isPressing = false;
+                }
+            });
+
+            window.addEventListener('touchcancel', () => {
+                isPressing = false;
+            });
+
+            window.addEventListener('blur', () => {
+                isPressing = false;
+            });
+
+            // ========================================================================
+            // HOOFD RENDER LOOP
+            // ========================================================================
+            function render(now) {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
+
+                const isMoving = gameState === 'PLAYING' || gameState === 'START';
+
+                if (gameState === 'START') {
+                    const h = getViewHeight();
+                    worldDistance += 125 * dt;
+                    player.y = (h - getGroundHeight()) * 0.44 + Math.sin(now * 0.004) * 18;
+                    player.vy = Math.cos(now * 0.004) * 40;
+                } else if (gameState === 'PLAYING') {
+                    updateGame(dt);
+                }
+
+                updateParticlesAndPopups(dt);
+
+                // Alles tekenen
+                drawBackground(dt, isMoving);
+
+                rocks.forEach(drawRock);
+                coins.forEach(drawCoin);
+                birds.forEach(drawBird);
+
+                if (gameState !== 'GAMEOVER') {
+                    drawPlayer(dt);
+                }
+
+                // Crash brick-stukjes tekenen
+                particles.forEach((p) => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                // Zwevende score-popups tekenen (+15 / Level-up)
+                floatingTexts.forEach((ft) => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, ft.life * 1.4));
+                    ctx.font = `700 ${Math.round(20 * deviceScale)}px Fredoka, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.strokeText(ft.text, ft.x, ft.y);
+                    ctx.fillStyle = ft.color;
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                    ctx.restore();
+                });
+
+                // Level-Up Banner elke 200 punten
+                if (levelBannerTimer > 0 && gameState === 'PLAYING') {
+                    const w = getViewWidth();
+                    const bannerY = getHudSafeTop() + 34;
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, levelBannerTimer * 1.5);
+                    ctx.font = `700 ${w < 540 ? 16 : 22}px Fredoka, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 5;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.strokeText(levelBannerText, w / 2, bannerY);
+                    ctx.fillStyle = '#ffd500';
+                    ctx.fillText(levelBannerText, w / 2, bannerY);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(render);
+            }
+
+            // Direct starten bij laden van de pagina
+            initScenery();
+            lastTime = performance.now();
+            requestAnimationFrame(render);
+        })();
+    </script>
+</body>
+</html>
